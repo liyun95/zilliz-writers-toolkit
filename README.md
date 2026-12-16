@@ -31,17 +31,17 @@ Every build generates clean, zero-JSX Markdown outputs from the same source as t
 
 ## Team Agent Skill (`zdoc-guides-writer`)
 
-This repository also ships a thin, cross-agent skill at [`skills/zdoc-guides-writer/SKILL.md`](./skills/zdoc-guides-writer/SKILL.md).
+The canonical `zdoc-guides-writer` skill lives directly in [`zilliztech/zdoc`](https://github.com/zilliztech/zdoc) (`master`) at [`.agents/skills/zdoc-guides-writer/SKILL.md`](https://github.com/zilliztech/zdoc/blob/master/.agents/skills/zdoc-guides-writer/SKILL.md) (with a `.claude/skills/zdoc-guides-writer` symlink for Claude Code), and links on demand to this handbook's live `/*.md` pages.
 
-- **Zero-config rollout inside `zdoc`**: Copy `skills/zdoc-guides-writer/` into `zilliztech/zdoc` at `.agents/skills/zdoc-guides-writer/` and add a symlink at `.claude/skills/zdoc-guides-writer -> ../../.agents/skills/zdoc-guides-writer`. Every writer automatically gets the skill on `git pull`.
-- **Cross-repo or global installation**: Writers can install it globally for Claude Code, Cursor, Codex, or Antigravity via:
+- **Working inside `zilliztech/zdoc` (zero setup)**: Every writer gets the latest skill automatically on `git pull`.
+- **Cross-repo or global installation**: Install once across supported coding agents via:
 
 ```bash
-npx skills add liyun95/zilliz-writers-toolkit
+npx skills add zilliztech/zdoc --skill zdoc-guides-writer
 ```
 
 ## Repository boundaries
 
-- **`zilliz-writers-toolkit`** (this repo): writer-facing handbook for User Guides (Shared, Cloud-Only, Chinese localization) and the thin writer Agent Skill.
-- **`zilliztech/zdoc`** (`README.md` and `runbook/`): engineering and operator runbooks, API Reference pipelines (SDK, REST, CLI, Terraform), Japanese translation operations, and recovery contracts.
+- **`zilliz-writers-toolkit`** (this repo): writer-facing handbook for User Guides (Shared, Cloud-only, Chinese localization) and its AI-ready Markdown outputs (`/llms.txt`, `/*.md`).
+- **`zilliztech/zdoc`** (`.agents/skills/zdoc-guides-writer/`, `README.md`, and `runbook/`): canonical `zdoc-guides-writer` Agent Skill, engineering and operator runbooks, API Reference pipelines (SDK, REST, CLI, Terraform), Japanese translation operations, and recovery contracts.
 - **`milvus-zilliz-docs-design`**: product PRDs, technical designs, and implementation history.

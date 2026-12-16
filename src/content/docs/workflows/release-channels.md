@@ -23,7 +23,7 @@ Use `channel: next` in `toc/` when a feature has not launched yet and the whole 
      channel: next                     # UAT only; hidden (404) on Prod
    ```
 
-   On Production, `channel: next` entries are excluded from sidebars, search, sitemaps, `.md` copies, and `llms.txt`, and direct URLs return 404.
+   On Production, `channel: next` entries are excluded from sidebars, search, sitemaps, `.md` copies, and `llms.txt`, and direct URLs return 404. If a PR adds a brand-new page to `toc/` without `channel: next`, `toc-validate` posts an inline warning in **Files changed** and a PR summary table so you can confirm whether it should ship straight to Production.
 
 2. **Launch to Production**: When the feature ships, remove the `channel: next` line so the entry returns to default `current`, and merge to `master`:
 

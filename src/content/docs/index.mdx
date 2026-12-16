@@ -1,0 +1,56 @@
+---
+title: Zilliz Writers' Toolkit
+description: Practical handbook for technical writers and AI agents maintaining Zilliz Cloud shared guides, cloud-only guides, and Chinese localized guides in zdoc.
+template: splash
+hero:
+  tagline: Everything technical writers and their AI agents need to understand, maintain, and write Zilliz Cloud user guides in the Git-first zdoc workflow.
+  actions:
+    - text: Start with the routing map
+      link: /zilliz-writers-toolkit/get-started/routing-map/
+      icon: right-arrow
+---
+
+export const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+## Explore the toolkit
+
+<div class="zwt-hub-grid">
+  <section class="zwt-hub-col">
+    <h3>Get Started</h3>
+    <p class="zwt-hub-desc">Architecture, repo boundaries, PR flow, and AI agent pairing.</p>
+    <ul class="zwt-hub-links">
+      <li><a href={`${base}/get-started/routing-map/`}>Docs architecture and routing map</a></li>
+      <li><a href={`${base}/get-started/branches-and-prs/`}>Branches, PRs, and automation</a></li>
+      <li><a href={`${base}/get-started/ai-agents/`}>Work with AI agents</a></li>
+    </ul>
+  </section>
+
+  <section class="zwt-hub-col">
+    <h3>Workflows</h3>
+    <p class="zwt-hub-desc">Day-to-day maintenance by documentation track.</p>
+    <ul class="zwt-hub-links">
+      <li><a href={`${base}/workflows/shared-guides/`}>Shared user guides</a></li>
+      <li><a href={`${base}/workflows/cloud-only-guides/`}>Cloud-only user guides</a></li>
+      <li><a href={`${base}/workflows/chinese-guides/`}>Chinese user guides (zh-CN)</a></li>
+      <li><a href={`${base}/workflows/sidebar-navigation/`}>Sidebar navigation</a></li>
+      <li><a href={`${base}/workflows/release-channels/`}>Release channels and retirement</a></li>
+      <li><a href={`${base}/workflows/troubleshooting/`}>Troubleshooting</a></li>
+    </ul>
+  </section>
+
+  <section class="zwt-hub-col">
+    <h3>Write</h3>
+    <p class="zwt-hub-desc">Markdown rules, components, <code>page.yaml</code>, and screenshots.</p>
+    <ul class="zwt-hub-links">
+      <li><a href={`${base}/write/markdown-and-links/`}>Markdown, front matter, and links</a></li>
+      <li><a href={`${base}/write/components-and-embeds/`}>Components and embeds</a></li>
+      <li><a href={`${base}/write/reuse-and-config/`}>Reuse, variables, and page.yaml</a></li>
+      <li><a href={`${base}/write/images-and-screenshots/`}>Images and screenshots</a></li>
+    </ul>
+  </section>
+</div>
+
+## Use with your AI agent
+
+- **Use the `zdoc-guides-writer` skill (recommended)**: Give your coding agent (Codex, Gemini, Claude Code, Cursor, or GitHub Copilot) the `zdoc-guides-writer` skill so it automatically follows zdoc routing, `page.yaml`, component, and CI rules across both zdoc and milvus-docs. See [Work with AI agents](./get-started/ai-agents/).
+- **Use any page as AI context**: Click **Copy page** at the top right of any guide for clean Markdown, or point your tool at [`/llms.txt`](./llms.txt).

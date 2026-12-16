@@ -1,0 +1,65 @@
+---
+title: Branches, PRs, and automation
+description: Understand how master and dev work in zdoc, how a PR moves through automated bots, CI, and review, and what bots handle across Shared, Cloud-Only, and Chinese User Guides.
+---
+
+import BranchFlowDiagram from '../../../components/BranchFlowDiagram.astro';
+import PrLifecycleDiagram from '../../../components/PrLifecycleDiagram.astro';
+
+Once you know where an edit belongs, every change in [zilliztech/zdoc](https://github.com/zilliztech/zdoc) moves through a **pull request (PR) to `master`**, where automated bots handle routine bookkeeping, CI validates your files, a teammate reviews them, and scheduled jobs publish them.
+
+For quick wording tweaks or Chinese translation reviews, edit directly in the GitHub web UI. For new pages, screenshots, or multi-file changes, most writers work on a local clone paired with an AI coding agent (see [Work with AI agents](../ai-agents/)).
+
+## How `master` and `dev` work
+
+zdoc separates **where writers edit** (`master`) from **what the site builds and serves** (`dev`):
+
+<BranchFlowDiagram />
+
+| Branch | Purpose | Who writes here | What writers do |
+| --- | --- | --- | --- |
+| **`master`** | Authoring source, where all edits and reviews happen | Writers, AI agents, and reviewed PRs | Edit source files and open PRs (see [Docs architecture and routing map](../routing-map/) for folder paths). |
+| **`dev`** | Publication state containing compiled docs and site manifests | Automation only (publication pipeline) | Read-only. Never commit or open PRs against `dev`. |
+
+After your PR merges to `master`, zdoc's publication pipeline compiles approved changes into `dev` so the Global and China sites can deploy them.
+
+Even on `master`, some metadata files are maintained exclusively by automation rather than writers. Leave those bot-managed files untouched; the bot overview below explains what each one does.
+
+:::note[Editing milvus-docs instead of zdoc?]
+When updating shared Milvus content or generic SDK examples in [milvus-io/milvus-docs](https://github.com/milvus-io/milvus-docs), open your PR against the **`v3.0.x`** tracking branch rather than `master`. Once merged there, zdoc's daily Shared Guides workflow pulls the change into zdoc as a review PR; zdoc's Lock and Image Offload bots do not run in milvus-docs.
+:::
+
+## The pull request lifecycle
+
+Whether you open a PR yourself or a scheduled workflow opens one for you to review, every PR in zdoc follows four steps:
+
+<PrLifecycleDiagram />
+
+1. **Open a PR against `master` inside zilliztech/zdoc (do not fork)**: Create your branch inside the main repository rather than a personal fork, because automated bots need write access to commit back to your PR branch.
+2. **Bots may commit to your PR branch**: Depending on which track you edit, a bot may add a follow-up commit (such as binding an upstream commit or offloading local screenshots). Whenever a bot commits to your branch, sync locally (`git pull --rebase`, or ask your agent to rebase) before pushing more edits.
+3. **CI checks run automatically**: GitHub Actions runs the validator for the folder you edited (`shared-docs-validate`, `cloud-docs-validate`, `localized-docs-validate`, or `toc-validate`). If a check fails, look up the fix in [Troubleshooting](../../workflows/troubleshooting/).
+4. **Review and squash-merge**: Review routes automatically through `.github/CODEOWNERS` (such as `@zilliztech/techcomms`). Once approved and green, click **Squash and merge**. zdoc's publication pipeline then compiles your changes into `dev` (for Shared Guide upstream updates, merging advances UAT only until you run promotion).
+
+## Automated bots you will encounter
+
+Three bots handle routine bookkeeping across zdoc PRs so writers do not have to manage version pins, image hosting, or English-to-Chinese diff tracking by hand.
+
+### Shared Docs Lock and Sync (`lock.yaml`)
+
+Shared Guides pull their base content from milvus-docs. Rather than pulling the latest upstream commit live (which could silently change Zilliz Cloud Production), each Shared Guide pins two upstream commits in a bot-managed `lock.yaml` file:
+
+```yaml
+schema_version: 1
+current: 3e6b7499cbfcb6b5a365fb1f084a74836f625fc2  # Production version
+next: 3e6b7499cbfcb6b5a365fb1f084a74836f625fc2     # UAT preview version
+```
+
+When you open a PR to onboard a new shared guide, the **Lock Bot** commits this initial `lock.yaml` automatically. When milvus-docs updates later, a scheduled workflow opens a review PR that moves `next` only, leaving `current` unchanged until explicit promotion. Never edit `lock.yaml` by hand. For full review, promotion, and onboarding steps, see [Shared user guides](../../workflows/shared-guides/).
+
+### Image Offload Bot
+
+Storing large PNG screenshots directly in Git bloats the repository, while external links often break. When you paste local screenshots into `./assets/` on a cloud-only or Chinese guide PR, the **Image Offload Bot** uploads them to **Amazon S3** (English) or **Aliyun OSS** (Chinese), rewrites your Markdown links to permanent URLs, and removes the binary files from your branch. For paste rules and screenshot standards, see [Images and screenshots](../../write/images-and-screenshots/) and [Cloud-only user guides](../../workflows/cloud-only-guides/).
+
+### Chinese Translation Bot (`.baseline.json`)
+
+To keep translated Chinese guides aligned with English without overwriting human phrasing edits, each tracked page stores a bot-managed English snapshot in `.baseline.json`. Whenever published English docs change, the **Translation Bot** translates only the changed sections, updates `.baseline.json`, and opens a review PR with required CI checks already running. Never edit `.baseline.json` by hand. For review, confirmation checkboxes, and timing switches, see [Chinese user guides (zh-CN)](../../workflows/chinese-guides/).

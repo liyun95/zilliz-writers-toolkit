@@ -1,0 +1,143 @@
+---
+import config from 'virtual:starlight/user-config';
+import LanguageSelect from 'virtual:starlight/components/LanguageSelect';
+import Search from 'virtual:starlight/components/Search';
+import SiteTitle from 'virtual:starlight/components/SiteTitle';
+import SocialIcons from 'virtual:starlight/components/SocialIcons';
+import ThemeSelect from 'virtual:starlight/components/ThemeSelect';
+
+const shouldRenderSearch =
+  config.pagefind || config.components.Search !== '@astrojs/starlight/components/Search.astro';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const pathname = Astro.url.pathname;
+
+const navSections = [
+  { label: 'Get Started', href: `${base}/get-started/routing-map/`, prefix: `${base}/get-started/` },
+  { label: 'Workflows', href: `${base}/workflows/shared-guides/`, prefix: `${base}/workflows/` },
+  { label: 'Write', href: `${base}/write/markdown-and-links/`, prefix: `${base}/write/` },
+];
+---
+
+<div class="zwt-header">
+  <div class="zwt-header-left">
+    <div class="title-wrapper sl-flex"><SiteTitle /></div>
+    <nav class="zwt-top-nav" aria-label="Primary sections">
+      {
+        navSections.map((item) => {
+          const isActive = pathname.startsWith(item.prefix);
+          return (
+            <a
+              href={item.href}
+              class:list={['zwt-top-nav-link', { 'is-active': isActive }]}
+              aria-current={isActive ? 'true' : undefined}
+            >
+              {item.label}
+            </a>
+          );
+        })
+      }
+    </nav>
+  </div>
+
+  <div class="zwt-header-right print:hidden">
+    <div class="zwt-search-slot">{shouldRenderSearch && <Search />}</div>
+    <div class="sl-hidden md:sl-flex right-group">
+      <div class="sl-flex social-icons"><SocialIcons /></div>
+      <ThemeSelect />
+      <LanguageSelect />
+    </div>
+  </div>
+</div>
+
+<style>
+  .zwt-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+    height: 100%;
+  }
+
+  .zwt-header-left {
+    display: flex;
+    align-items: center;
+    gap: 1.75rem;
+    min-width: 0;
+  }
+
+  .title-wrapper {
+    overflow: clip;
+    padding: 0.25rem;
+    margin: -0.25rem;
+    flex-shrink: 0;
+  }
+
+  .zwt-top-nav {
+    display: none;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  @media (min-width: 56rem) {
+    .zwt-top-nav {
+      display: flex;
+    }
+  }
+
+  .zwt-top-nav-link {
+    position: relative;
+    padding: 0.4rem 0.7rem;
+    border-radius: 0.35rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--sl-color-gray-3);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color 0.12s ease, background-color 0.12s ease;
+  }
+
+  .zwt-top-nav-link:hover {
+    color: var(--sl-color-white);
+    background: var(--zwt-hover-bg);
+  }
+
+  .zwt-top-nav-link.is-active {
+    color: var(--sl-color-white);
+    font-weight: 600;
+  }
+
+  .zwt-top-nav-link.is-active::after {
+    content: '';
+    position: absolute;
+    left: 0.7rem;
+    right: 0.7rem;
+    bottom: -0.68rem;
+    height: 2px;
+    background: var(--sl-color-accent);
+  }
+
+  .zwt-header-right {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    flex-shrink: 0;
+  }
+
+  .zwt-search-slot {
+    display: flex;
+    align-items: center;
+  }
+
+  .right-group,
+  .social-icons {
+    gap: 0.75rem;
+    align-items: center;
+  }
+
+  .social-icons::after {
+    content: '';
+    height: 1.25rem;
+    border-inline-end: 1px solid var(--sl-color-hairline);
+  }
+</style>

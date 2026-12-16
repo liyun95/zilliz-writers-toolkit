@@ -1,0 +1,74 @@
+---
+title: Images and screenshots
+description: Authoring reference for adding images in Markdown, placing section and step screenshots, meeting console screenshot quality standards, sanitizing sensitive data, and knowing when to refresh captures.
+---
+
+import ScreenshotCanvasDiagram from '../../../components/ScreenshotCanvasDiagram.astro';
+
+Use this reference when adding images or capturing Zilliz Cloud console screenshots for `cloud-docs/` and `localized-docs/` pages in [zilliztech/zdoc](https://github.com/zilliztech/zdoc). Images for shared content live with their upstream files in [milvus-io/milvus-docs](https://github.com/milvus-io/milvus-docs).
+
+## Add images in Markdown
+
+Paste screenshots directly into `source.md` in VS Code (`Cmd+V` or `Ctrl+V`). The repository's `.vscode/settings.json` saves the image under `./assets/` next to `source.md` and inserts a relative Markdown link.
+
+```markdown frame="none"
+<!-- Wrong: vague alt text or Feishu/external temporary image URL -->
+![image](https://internal.feishu.cn/tmp-screenshot.png)
+
+<!-- Right: descriptive alt text with a local ./assets/ link -->
+![Add CMEK dialog with AWS KMS selected](./assets/add-cmek.png)
+```
+
+- **Let the Image Offload Bot upload local files**: Commit `source.md` and `./assets/*` on a same-repo branch in zdoc (never a personal fork). The **Image Offload Bot** automatically uploads images to Amazon S3 (English) or Aliyun OSS (Chinese), rewrites links to permanent URLs, and removes `./assets/*` from your PR (see [Image Offload Bot](../../get-started/branches-and-prs/#image-offload-bot) for PR writeback and rebase details).
+- **Avoid untrusted hosts**: Never paste `feishu.cn` links or temporary external image URLs (`CLOUD_UNTRUSTED_IMAGE_URL`).
+- **Write descriptive alt text**: Describe the UI state shown (such as `Add CMEK dialog with AWS KMS selected`), never generic labels like `image` or `screenshot`.
+
+### Place one UI state per image
+
+Split multi-state console flows across the page structure instead of stacking multiple screens into one tall image:
+
+```mdx
+## Configure CMEK
+
+<!-- Section image: primary screen sits before <Procedures> -->
+![CMEK list view under Security settings](./assets/cmek-overview.png)
+
+<Procedures>
+
+1. Open the add-key dialog and select AWS KMS.
+
+    <!-- Step image: secondary modal indented 4 spaces inside its step -->
+    ![Add CMEK dialog with AWS KMS selected](./assets/add-cmek.png)
+
+    The following table describes the required fields.
+
+</Procedures>
+```
+
+- **Section image**: Place the primary screen (overview, list view, or entry point) between the section heading and `<Procedures>`, with the left console navigation expanded to show the documented path.
+- **Step image**: Indent secondary screens (dialogs, drawers, or wizard steps) by 4 spaces inside the `<Procedures>` step that opens them, after the step instruction and before any trailing table (see [Components and embeds](../components-and-embeds/#console-procedures)).
+
+## Screenshot standards
+
+The zdoc site theme automatically adds **10px border radius, a 1px hairline border, a `#f4f4f6` backdrop, blur-up loading, and click-to-zoom** to every documentation image. Always capture **content-only** PNGs with no baked borders, drop shadows, or rounded corners, or they will double up with the site frame.
+
+| Setting | Standard |
+| --- | --- |
+| Viewport and resolution | Default `1280×720` at 2× pixel scale (`2560px` wide), smallest clean width with zero layout wrapping |
+| Zoom and theme | 100% browser zoom, light mode, default fonts |
+| Console locale | International console for English; China console for Simplified Chinese |
+| Clean state | Cursor moved out of frame (no stray hover tooltips), toasts dismissed, loading skeletons settled |
+
+### Full viewport vs partial shots
+
+<ScreenshotCanvasDiagram />
+
+- **Full viewport shots**: Capture the visible viewport (console chrome plus the active screen) with the relevant left-navigation group expanded.
+- **Partial shots (dialogs, drawers, panels)**: Capture tight element bounds on an opaque white background with no padding or transparency, then place the element top-left `(0, 0)` on a matching **2560px-wide white canvas** whose height hugs the element. Matching the full-viewport canvas width keeps UI font sizes identical across full and partial screenshots on the same page.
+
+Ask your AI agent to capture and composite console screenshots automatically using zdoc's Playwright harness; see [`runbook/screenshot-spec.md`](https://github.com/zilliztech/zdoc/blob/master/runbook/screenshot-spec.md) for the full capture specification.
+
+## Sanitization and when to refresh
+
+- **Sanitize sensitive data**: Never capture real API keys, tokens, email addresses, customer organization IDs, billing details, or production endpoints.
+- **Refresh when comprehension is affected**: Re-shoot screenshots when console navigation paths move, key button or tab labels change, required form fields change, or layout shifts could confuse a reader following the procedure.

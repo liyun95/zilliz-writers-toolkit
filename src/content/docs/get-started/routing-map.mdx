@@ -1,0 +1,57 @@
+---
+title: Docs architecture and routing map
+description: Understand how milvus-docs and zdoc organize and publish Zilliz Cloud's Global and Simplified Chinese User Guides, how guides are structured on master, and where any edit belongs.
+---
+
+import ArchitectureDiagram from '../../../components/ArchitectureDiagram.astro';
+
+Zilliz Cloud builds and publishes **two independent documentation sites** from a single repository, [zilliztech/zdoc](https://github.com/zilliztech/zdoc), pulling shared Milvus topics from [milvus-io/milvus-docs](https://github.com/milvus-io/milvus-docs):
+
+- **Global site (`docs.zilliz.com`)**: English is the authored source for both **SaaS** and **BYOC** documentation; Japanese (`ja-JP`) is generated automatically from English through Docusaurus i18n.
+- **China site (`docs.zilliz.com.cn`)**: An independent Simplified Chinese (`zh-CN`) site tailored to China's cloud providers, console UI, and regional features.
+
+:::note[Scope of this handbook]
+This handbook currently focuses on **User Guides**, and contributors are welcome to expand it with additional documentation tracks. For automated API Reference pipelines (SDK, REST, CLI, Terraform) and Japanese translation operations, see [`zdoc/runbook/`](https://github.com/zilliztech/zdoc/tree/master/runbook).
+:::
+
+## How user guides are organized
+
+All writer contributions in zdoc go to the **`master`** branch, and automation later compiles approved changes into **`dev`** for publication (see [Branches, PRs, and automation](../branches-and-prs/#how-master-and-dev-work) for the full branch model). On `master`, User Guides live in three authoring folders:
+
+```text
+zdoc (master)
+├── shared-docs/guides/           # Shared guides (pins and Cloud overrides)
+├── cloud-docs/guides/            # Cloud-only guides (SaaS and BYOC)
+└── localized-docs/zh-CN/guides/  # Chinese guides (translated and China-only)
+```
+
+- **Shared User Guides** (`shared-docs/guides/`): Topics shared by open-source Milvus and Zilliz Cloud (for example, [Filtered Search](https://github.com/zilliztech/zdoc/tree/master/shared-docs/guides/pages/filtered-search) and [Delete Entities](https://github.com/zilliztech/zdoc/tree/master/shared-docs/guides/pages/delete-entities)). Common content and SDK examples live once in milvus-docs; only Cloud-specific differences and version pins live in zdoc.
+- **Cloud-Only User Guides** (`cloud-docs/guides/`): Capabilities unique to Zilliz Cloud with no Milvus counterpart (for example, [AWS KMS](https://github.com/zilliztech/zdoc/tree/master/cloud-docs/guides/pages/aws-kms) and [Access Control Overview](https://github.com/zilliztech/zdoc/tree/master/cloud-docs/guides/pages/access-control-overview)). Authored directly in zdoc.
+- **Chinese User Guides** (`localized-docs/zh-CN/guides/`): Every migrated Simplified Chinese guide lives here, whether it translates an English guide (such as [Trie Index Type](https://github.com/zilliztech/zdoc/tree/master/localized-docs/zh-CN/guides/pages/trie-index-type)) or is a China-only original page (such as [Alibaba Cloud PrivateLink](https://github.com/zilliztech/zdoc/tree/master/localized-docs/zh-CN/guides/pages/aliyun-private-link) and [SiliconFlow Model Ranker](https://github.com/zilliztech/zdoc/tree/master/localized-docs/zh-CN/guides/pages/siliconflow-model-ranker)).
+
+## How milvus-docs and zdoc work together
+
+The diagram below traces how updates move from upstream Milvus and zdoc authoring folders out to both published sites:
+
+<ArchitectureDiagram />
+
+Following the arrows from left to right:
+
+1. **Upstream Milvus syncs in via daily PR (`milvus-docs` → `shared-docs/guides/`)**: Edits merged into milvus-docs (`v3.0.x`) never auto-publish to Production. A daily workflow batches them into a review PR in zdoc; merging that PR advances **UAT** only, and **Production** updates only after explicit promotion.
+2. **Writers author directly on zdoc `master`**: Cloud overrides (`shared-docs/guides/`), Cloud-Only pages (`cloud-docs/guides/`), and China-only pages (`localized-docs/zh-CN/`) are authored via PRs to `master`. One English source page can publish to both SaaS (`guides`) and BYOC (`guides-byoc`), so you only tag the sections that differ.
+3. **Publication pipeline builds both sites (`master` → `dev` → live sites)**: Approved changes on `master` compile into `dev` to publish the Global site (English plus automated Japanese) and the China site.
+4. **English updates trigger Chinese draft PRs (dashed arrow)**: After English updates publish, a weekday workflow automatically opens incremental Chinese translation PRs into `localized-docs/zh-CN/` for human review and merge.
+
+## Where to make your edit
+
+Use this table to locate the right repository and jump straight to the matching guide:
+
+| What you are maintaining | Repository and path | Guide |
+| --- | --- | --- |
+| Generic content shared by Milvus and Zilliz Cloud | [milvus-io/milvus-docs](https://github.com/milvus-io/milvus-docs) (`v3.0.x`) | [Shared user guides](../../workflows/shared-guides/) |
+| Cloud override or Cloud CLI tab on a shared guide | [`shared-docs/guides/pages/`](https://github.com/zilliztech/zdoc/tree/master/shared-docs/guides/pages) in zdoc | [Shared user guides](../../workflows/shared-guides/) |
+| Cloud-only guide (SaaS and BYOC) | [`cloud-docs/guides/pages/`](https://github.com/zilliztech/zdoc/tree/master/cloud-docs/guides/pages) in zdoc | [Cloud-only user guides](../../workflows/cloud-only-guides/) |
+| Chinese guide (translated or China-only) | [`localized-docs/zh-CN/guides/pages/`](https://github.com/zilliztech/zdoc/tree/master/localized-docs/zh-CN/guides/pages) in zdoc | [Chinese user guides (zh-CN)](../../workflows/chinese-guides/) |
+| Shared guide variables and product-name rules | [`config/guides/en/`](https://github.com/zilliztech/zdoc/tree/master/config/guides/en) and [`config/guides/zh-CN/`](https://github.com/zilliztech/zdoc/tree/master/config/guides/zh-CN) in zdoc | [Reuse, variables, and page.yaml](../../write/reuse-and-config/) |
+| Sidebar placement, order, and groups | [`toc/en/guides/`](https://github.com/zilliztech/zdoc/tree/master/toc/en/guides) and [`toc/zh-CN/guides/`](https://github.com/zilliztech/zdoc/tree/master/toc/zh-CN/guides) in zdoc | [Sidebar navigation](../../workflows/sidebar-navigation/) |
+| UAT/Production staging or page retirement | `toc/` YAML or inline `<NextChannel>` | [Release channels and retirement](../../workflows/release-channels/) |

@@ -1,0 +1,114 @@
+---
+// Compact 1:1 native-scale diagram showing how a Cloud-Only Guide moves from source.md + page.yaml through PR automation to SaaS and BYOC.
+---
+
+<figure class="zwt-diagram zwt-diagram--compact" role="img" aria-label="Cloud-Only Guide flow: page.yaml and source.md under cloud-docs/guides move through a PR to master with optional S3 Image Offload and cloud-docs-validate, then publish to SaaS guides and or BYOC guides-byoc">
+  <svg viewBox="0 0 760 164" xmlns="http://www.w3.org/2000/svg" class="zwt-diagram-svg">
+    <defs>
+      <marker id="zwt-cg-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 1 2 L 8 5 L 1 8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+      </marker>
+    </defs>
+
+    <!-- Authoring -> PR automation -->
+    <g class="cg-edge" fill="none" stroke-width="1.25">
+      <path d="M 238 82 H 270" marker-end="url(#zwt-cg-arrow)" />
+    </g>
+
+    <!-- PR automation -> SaaS / BYOC publish targets -->
+    <g class="cg-edge" fill="none" stroke-width="1.25">
+      <path d="M 470 82 H 496" />
+      <path d="M 496 82 V 40 H 522" marker-end="url(#zwt-cg-arrow)" />
+      <path d="M 496 82 V 124 H 522" marker-end="url(#zwt-cg-arrow)" />
+    </g>
+
+    <!-- Left box: Authoring folder -->
+    <g>
+      <rect x="14" y="46" width="224" height="72" rx="6" class="cg-node-plain" />
+      <text x="126" y="69" text-anchor="middle" class="cg-title">cloud-docs/guides/</text>
+      <text x="126" y="88" text-anchor="middle" class="cg-sub">page.yaml + source.md</text>
+      <text x="126" y="105" text-anchor="middle" class="cg-sub">Optional &lt;include&gt; &amp; local assets/</text>
+    </g>
+
+    <!-- Center box: PR automation -->
+    <g>
+      <rect x="274" y="46" width="196" height="72" rx="6" class="cg-node-bot" />
+      <text x="372" y="69" text-anchor="middle" class="cg-title-accent">PR to master</text>
+      <text x="372" y="88" text-anchor="middle" class="cg-sub">Image Offload to S3 (optional)</text>
+      <text x="372" y="105" text-anchor="middle" class="cg-sub">cloud-docs-validate</text>
+    </g>
+
+    <!-- Right column: Output targets -->
+    <g>
+      <rect x="526" y="14" width="220" height="52" rx="6" class="cg-node-prod" />
+      <text x="636" y="36" text-anchor="middle" class="cg-title">SaaS (guides)</text>
+      <text x="636" y="53" text-anchor="middle" class="cg-sub">Untagged + target=&quot;saas&quot;</text>
+
+      <rect x="526" y="98" width="220" height="52" rx="6" class="cg-node-prod" />
+      <text x="636" y="120" text-anchor="middle" class="cg-title">BYOC (guides-byoc)</text>
+      <text x="636" y="137" text-anchor="middle" class="cg-sub">Untagged + target=&quot;paas&quot;</text>
+    </g>
+  </svg>
+</figure>
+
+<style>
+  .zwt-diagram--compact {
+    margin: 1.25rem 0 1.5rem;
+    padding: 0.75rem 0.75rem;
+    border: 1px solid var(--sl-color-hairline);
+    border-radius: 6px;
+    background: var(--zwt-surface-subtle);
+    overflow-x: auto;
+  }
+
+  .zwt-diagram-svg {
+    display: block;
+    width: 100%;
+    min-width: 640px;
+    height: auto;
+    color: var(--sl-color-gray-4);
+  }
+
+  .cg-edge {
+    stroke: var(--sl-color-gray-4);
+  }
+
+  .cg-node-plain {
+    fill: var(--sl-color-bg);
+    stroke: var(--sl-color-hairline);
+    stroke-width: 1.15;
+  }
+
+  .cg-node-bot {
+    fill: var(--sl-color-bg);
+    stroke: var(--zwt-accent-border);
+    stroke-width: 1.25;
+    stroke-dasharray: 4 3;
+  }
+
+  .cg-node-prod {
+    fill: var(--zwt-accent-tint);
+    stroke: var(--zwt-accent-border);
+    stroke-width: 1.15;
+  }
+
+  .cg-title {
+    font-family: var(--zwt-font-heading);
+    font-size: 13px;
+    font-weight: 600;
+    fill: var(--sl-color-white);
+  }
+
+  .cg-title-accent {
+    font-family: var(--zwt-font-heading);
+    font-size: 13px;
+    font-weight: 600;
+    fill: var(--sl-color-accent-high);
+  }
+
+  .cg-sub {
+    font-family: var(--sl-font);
+    font-size: 11px;
+    fill: var(--sl-color-gray-3);
+  }
+</style>

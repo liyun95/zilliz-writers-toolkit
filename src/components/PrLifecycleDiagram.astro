@@ -1,0 +1,124 @@
+---
+// Compact 1:1 native-scale PR lifecycle diagram showing how bots, CI, and review work before merge.
+---
+
+<figure class="zwt-diagram zwt-diagram--compact" role="img" aria-label="Pull request lifecycle: open PR in zdoc, optional bot commits with rebase loop if pushing more edits, automated CI validation, and review and merge to master">
+  <svg viewBox="0 0 760 116" xmlns="http://www.w3.org/2000/svg" class="zwt-diagram-svg">
+    <defs>
+      <marker id="zwt-pr-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 1 2 L 8 5 L 1 8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+      </marker>
+    </defs>
+
+    <!-- Primary horizontal arrows -->
+    <g class="pr-edge" fill="none" stroke-width="1.25">
+      <path d="M 162 38 H 192" marker-end="url(#zwt-pr-arrow)" />
+      <path d="M 364 38 H 394" marker-end="url(#zwt-pr-arrow)" />
+      <path d="M 544 38 H 574" marker-end="url(#zwt-pr-arrow)" />
+    </g>
+
+    <!-- Rebase loop-back arrow from Bot commits -> Open PR -->
+    <path
+      d="M 280 64 V 88 H 88 V 68"
+      fill="none"
+      stroke-width="1.25"
+      stroke-dasharray="4 3"
+      class="pr-edge-accent"
+      marker-end="url(#zwt-pr-arrow)"
+    />
+    <text x="184" y="105" text-anchor="middle" class="pr-loop-label">if you push more edits: git pull --rebase</text>
+
+    <!-- Main step nodes -->
+    <g>
+      <rect x="14" y="12" width="148" height="52" rx="6" class="pr-node-plain" />
+      <text x="88" y="34" text-anchor="middle" class="pr-title">Open PR</text>
+      <text x="88" y="51" text-anchor="middle" class="pr-sub">Writer or bot branch</text>
+
+      <rect x="196" y="12" width="168" height="52" rx="6" class="pr-node-bot" />
+      <text x="280" y="34" text-anchor="middle" class="pr-title-accent">Bot commits</text>
+      <text x="280" y="51" text-anchor="middle" class="pr-sub">Optional: images or lock</text>
+
+      <rect x="398" y="12" width="146" height="52" rx="6" class="pr-node-plain" />
+      <text x="471" y="34" text-anchor="middle" class="pr-title">CI validates</text>
+      <text x="471" y="51" text-anchor="middle" class="pr-sub">Checks turn green</text>
+
+      <rect x="578" y="12" width="168" height="52" rx="6" class="pr-node-merge" />
+      <text x="662" y="34" text-anchor="middle" class="pr-title">Review &amp; merge</text>
+      <text x="662" y="51" text-anchor="middle" class="pr-sub">Squash to master</text>
+    </g>
+  </svg>
+</figure>
+
+<style>
+  .zwt-diagram--compact {
+    margin: 1.25rem 0 1.5rem;
+    padding: 0.75rem 0.75rem;
+    border: 1px solid var(--sl-color-hairline);
+    border-radius: 6px;
+    background: var(--zwt-surface-subtle);
+    overflow-x: auto;
+  }
+
+  .zwt-diagram-svg {
+    display: block;
+    width: 100%;
+    min-width: 640px;
+    height: auto;
+    color: var(--sl-color-gray-4);
+  }
+
+  .pr-edge {
+    stroke: var(--sl-color-gray-4);
+  }
+
+  .pr-edge-accent {
+    stroke: var(--sl-color-accent);
+    color: var(--sl-color-accent);
+  }
+
+  .pr-loop-label {
+    font-family: var(--sl-font);
+    font-size: 10.5px;
+    font-weight: 500;
+    fill: var(--sl-color-accent);
+  }
+
+  .pr-node-plain {
+    fill: var(--sl-color-bg);
+    stroke: var(--sl-color-hairline);
+    stroke-width: 1.15;
+  }
+
+  .pr-node-bot {
+    fill: var(--sl-color-bg);
+    stroke: var(--zwt-accent-border);
+    stroke-width: 1.25;
+    stroke-dasharray: 4 3;
+  }
+
+  .pr-node-merge {
+    fill: var(--zwt-accent-tint);
+    stroke: var(--zwt-accent-border);
+    stroke-width: 1.15;
+  }
+
+  .pr-title {
+    font-family: var(--zwt-font-heading);
+    font-size: 13px;
+    font-weight: 600;
+    fill: var(--sl-color-white);
+  }
+
+  .pr-title-accent {
+    font-family: var(--zwt-font-heading);
+    font-size: 13px;
+    font-weight: 600;
+    fill: var(--sl-color-accent-high);
+  }
+
+  .pr-sub {
+    font-family: var(--sl-font);
+    font-size: 11px;
+    fill: var(--sl-color-gray-3);
+  }
+</style>

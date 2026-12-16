@@ -1,0 +1,78 @@
+---
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const entry = Astro.locals.starlightRoute.entry;
+const id = entry.id;
+const isSplash = entry.data.template === 'splash';
+const mdHref = id === '' || id === 'index' ? `${base}/llms.txt` : `${base}/${id}.md`;
+
+const sectionMeta: Record<string, { label: string; href: string }> = {
+  'get-started': { label: 'Get Started', href: `${base}/get-started/routing-map/` },
+  write: { label: 'Write', href: `${base}/write/markdown-and-links/` },
+  workflows: { label: 'Workflows', href: `${base}/workflows/shared-guides/` },
+};
+
+const topKey = id.split('/')[0] ?? '';
+const section = sectionMeta[topKey];
+---
+
+{
+  isSplash ? (
+    <h1 id="_top" data-page-title>{entry.data.title}</h1>
+  ) : (
+    <div class="zwt-page-header">
+      {section && (
+        <nav class="zwt-breadcrumb" aria-label="Breadcrumb">
+          <a href={`${base}/`}>Toolkit</a>
+          <span class="zwt-breadcrumb-sep" aria-hidden="true">›</span>
+          <a href={section.href}>{section.label}</a>
+          <span class="zwt-breadcrumb-sep" aria-hidden="true">›</span>
+          <span>{entry.data.title}</span>
+        </nav>
+      )}
+      <div class="zwt-title-row">
+        <h1 id="_top" data-page-title>{entry.data.title}</h1>
+        <button
+          type="button"
+          class="zwt-copy-btn"
+          data-copy-md
+          data-md-href={mdHref}
+          title="Copy page as clean Markdown for your AI agent"
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span>Copy page</span>
+        </button>
+      </div>
+    </div>
+  )
+}
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-copy-md]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const href = btn.dataset.mdHref;
+      const label = btn.querySelector('span');
+      if (!href || !label) return;
+      const original = label.textContent;
+      try {
+        const res = await fetch(href);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const text = await res.text();
+        await navigator.clipboard.writeText(text);
+        btn.dataset.copied = 'true';
+        label.textContent = 'Copied';
+        setTimeout(() => {
+          delete btn.dataset.copied;
+          label.textContent = original;
+        }, 1800);
+      } catch {
+        label.textContent = 'Failed';
+        setTimeout(() => {
+          label.textContent = original;
+        }, 1800);
+      }
+    });
+  });
+</script>

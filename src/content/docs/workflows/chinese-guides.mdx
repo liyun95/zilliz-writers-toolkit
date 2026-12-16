@@ -1,0 +1,84 @@
+---
+title: Chinese user guides (zh-CN)
+description: How Chinese User Guides work in zdoc, how to onboard a new Chinese page, how to review automated weekday translation PRs, how to pause or diverge pages, and how to make direct edits with Aliyun OSS screenshot offload.
+---
+
+import ChineseGuideDiagram from '../../../components/ChineseGuideDiagram.astro';
+
+The Simplified Chinese documentation site (`docs.zilliz.com.cn`) is an **independent site profile** in [zilliztech/zdoc](https://github.com/zilliztech/zdoc) with its own cloud providers, regions, Chinese console labels, and China-only topics. Authoring files live on `master` under [`localized-docs/zh-CN/guides/pages/`](https://github.com/zilliztech/zdoc/tree/master/localized-docs/zh-CN/guides/pages).
+
+## How Chinese guides work
+
+Unlike Japanese (which mirrors English through automated translation), Simplified Chinese gives writers a dedicated editable Git workspace. English updates flow in through incremental bot PRs, while China-only pages and direct refinements move through normal writer PRs:
+
+<ChineseGuideDiagram />
+
+A page folder on zdoc `master` contains up to three files (shown here using [`trie-index-type`](https://github.com/zilliztech/zdoc/tree/master/localized-docs/zh-CN/guides/pages/trie-index-type)):
+
+```text
+localized-docs/zh-CN/guides/pages/trie-index-type/
+├── page.yaml       # sync mode and optional English source
+├── source.md       # authoritative Simplified Chinese Markdown/MDX
+└── .baseline.json  # bot-managed English snapshot (translated pages only)
+```
+
+- **`page.yaml`**: Declares the page's sync mode (`incremental`, `paused`, `manual`, or `zh_only`) and, for translated pages, which English guide it tracks.
+- **`source.md`**: Holds the authoritative Simplified Chinese Markdown/MDX.
+- **`.baseline.json` (bot-managed, never hand-edit)**: Records the last English version synced into Chinese so automation knows when English content changes (see [Chinese Translation Bot](../../get-started/branches-and-prs/#chinese-translation-bot-baselinejson)).
+
+Chinese guides follow one of three patterns:
+
+| Pattern | `page.yaml` setup | How updates arrive | Example |
+| --- | --- | --- | --- |
+| **Translated from English Shared Guide** | `mode: incremental` + `en_source.shared_page` | Weekday Translation Bot PR (`translate/zh-guides-<page-id>`) | [`trie-index-type`](https://github.com/zilliztech/zdoc/tree/master/localized-docs/zh-CN/guides/pages/trie-index-type) |
+| **Translated from English Cloud-Only Guide** | `mode: incremental` + `en_source.cloud_page` | Weekday Translation Bot PR (`translate/zh-guides-<page-id>`) | [`prometheus-monitoring`](https://github.com/zilliztech/zdoc/tree/master/localized-docs/zh-CN/guides/pages/prometheus-monitoring) |
+| **China-only original page** | `mode: zh_only` (no `en_source`) | Authored and updated directly by writers via `master` PRs | [`siliconflow-model-ranker`](https://github.com/zilliztech/zdoc/tree/master/localized-docs/zh-CN/guides/pages/siliconflow-model-ranker) |
+
+## Onboard a new Chinese guide
+
+1. **Add `page.yaml` on a same-repo branch**: Create `localized-docs/zh-CN/guides/pages/<page-id>/page.yaml` pointing to `en_source.shared_page` or `en_source.cloud_page` (or setting `mode: zh_only`), and merge to `master` (do not fork; see [The pull request lifecycle](../../get-started/branches-and-prs/#the-pull-request-lifecycle)). Your AI agent can scaffold this file from an existing page.
+2. **Generate or write `source.md`**:
+   - For translated pages, wait for the next weekday **[translate zh guides](https://github.com/zilliztech/zdoc/actions/workflows/translate-zh-guides.yml)** run (or dispatch it manually) to open the first-translation PR, then review and merge.
+   - For `zh_only` pages, author `source.md` directly in your PR.
+3. **Register in navigation**: Register the page in [Sidebar navigation](../sidebar-navigation/) (add `channel: next` if it should preview on UAT first; see [Release channels and retirement](../release-channels/)).
+
+## Review an automated translation PR
+
+On weekdays at **08:00 Beijing time (00:00 UTC)**, **[translate zh guides](https://github.com/zilliztech/zdoc/actions/workflows/translate-zh-guides.yml)** compares each tracked page's `.baseline.json` against the latest English `dev` build. When English has a substantive change, the bot translates only the changed sections (preserving your previous Chinese edits verbatim) and opens or updates a single rolling PR (`translate/zh-guides-<page-id>`). You can also dispatch the workflow manually in GitHub Actions with `page: <page-id>` and `dry_run: false` whenever you want an immediate draft.
+
+When the bot opens a PR, it **automatically triggers all three required `master` checks** (`localized-docs-validate`, `shared-docs-validate`, and `cloud-docs-validate`). You do **not** need to click `Approve and run`, and bot PRs never auto-merge.
+
+To review and merge a `translate/zh-guides-*` PR:
+
+1. **Read the PR summary and embedded English diff**: The PR description embeds the exact single-file English diff (plus a direct file history link), notes whether the update affects UAT (`<NextChannel>`) only or Production, and lists any confirmation items.
+2. **Edit `source.md` online if wording or UI labels need polish**: Ignore `.baseline.json`. Click **Files changed** → `...` → **Edit file** right in GitHub to commit tweaks directly to the PR branch. Future incremental bot runs preserve your manual edits.
+3. **Check confirmation items and merge**:
+   - **0 confirmation items**: All required checks are already green. Click **Approve** and **Squash and merge**.
+   - **With confirmation items**: `localized-docs-validate` holds the PR until you check off each confirmation box in the PR description. Checking the boxes automatically re-runs validation against the live PR body and turns green in about 40 seconds; then **Approve** and **Squash and merge**.
+
+Once merged to `master`, zdoc's publication pipeline publishes your update to `docs.zilliz.com.cn`.
+
+## Handle timing or scope differences
+
+When a feature ships later in China or diverges significantly from the English version, adjust the page's sync behavior instead of fighting repeated translation PRs:
+
+| Scenario | What to do | System behavior |
+| --- | --- | --- |
+| **Short delay (days to ~2 weeks)** | Keep the PR open, add the `deferred` label, and comment with the reason | Avoids repeated noise while English stays unchanged; folds newer English diffs into the same PR |
+| **Long pause (1+ month not shipping in China)** | Close the PR and set `mode: paused` with `pause_reason` (and optional `follow_up`) in `page.yaml` | Stops opening PRs while keeping `.baseline.json` intact; switch back to `mode: incremental` when ready |
+| **Heavy China divergence** | Set `mode: manual` in `page.yaml` | Automation never edits `source.md`; notifies you with English diffs while writers open direct PRs |
+
+## Make direct edits and author `zh_only` pages
+
+You can open a direct PR editing `localized-docs/zh-CN/guides/pages/<page-id>/source.md` at any time. Future incremental bot runs never overwrite manual edits.
+
+- **Chinese console screenshots**: On a **same-repo branch** in zdoc (do not fork), paste screenshots in VS Code so they save into `./assets/`. After you open the PR, the **Image Offload Bot** uploads them to **Aliyun OSS** and re-runs validation to green. Rebase locally (`git pull --rebase`) before pushing follow-up edits; see [Images and screenshots](../../write/images-and-screenshots/).
+
+## Key guardrails
+
+Whether you are reviewing an automated translation PR or opening a direct/`zh_only` PR, `localized-docs-validate` enforces four guardrails:
+
+- **Preserve `<NextChannel>` pairs**: Keep `<NextChannel action="include|exclude">` tags intact; never drop or flip them.
+- **Align UI labels, code tabs, and anchors**: Match `<UI>...</UI>` labels to the actual Chinese console UI, and keep code tabs and heading `{#anchors}` aligned with English (China endpoints and region values adapt automatically at build time).
+- **Follow approved terminology and variables**: Keep CI-enforced terms consistent (such as `External Collection` / `Managed Collection` and `Partition Key` / `Clustering Key`) and reuse China variables from [`config/guides/zh-CN/Variables.json`](https://github.com/zilliztech/zdoc/blob/master/config/guides/zh-CN/Variables.json).
+- **Keep `page.yaml` clean**: Never add deprecated `owner` or `feishu_record_id` keys. If validation fails, see [Troubleshooting](../troubleshooting/).

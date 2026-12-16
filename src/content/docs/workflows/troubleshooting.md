@@ -1,0 +1,50 @@
+---
+title: Troubleshooting
+description: Diagnose and fix PR push rejections, Image Offload errors, Shared Guide pin or Named Block failures, Chinese translation blocks, sidebar validation errors, and MDX build errors in zdoc.
+---
+
+When a PR check turns red in [zilliztech/zdoc](https://github.com/zilliztech/zdoc), jump straight to the workflow section below (or search for the exact error code with `⌘K` / `Ctrl+K`). You can also paste the failing error line from GitHub Actions directly to your AI agent to apply the fix.
+
+## PR push and image offload
+
+| Error or symptom | Cause | Fix |
+| --- | --- | --- |
+| `git push` rejected (`non-fast-forward`) | An automated bot (Image Offload Bot or Shared Docs Lock Bot) committed to your PR branch after your last local commit. | Sync locally with `git pull --rebase` (or ask your AI agent to rebase) before running `git push`. |
+| `CLOUD_LOCAL_IMAGE_FORBIDDEN` right after opening a PR | The zero-image-in-git check runs immediately when a PR opens and intentionally fails while local images still exist under `assets/`. | Wait 1 to 2 minutes for the Image Offload Bot to upload images to S3 or Aliyun OSS, rewrite your links, delete `assets/`, and re-trigger validation to green. |
+| `CLOUD_FORK_IMAGE_OFFLOAD_UNSUPPORTED` | A PR carrying local images was opened from a personal fork, which cannot access upload credentials or bot writeback. | Close the fork PR and reopen it from a branch inside [zilliztech/zdoc](https://github.com/zilliztech/zdoc), or upload images separately and paste permanent URLs. |
+| `CLOUD_UNTRUSTED_IMAGE_URL` | A Markdown image link points to Feishu or an untrusted external host rather than the approved Zilliz image bed. | Paste the image locally in VS Code so it lands in `./assets/` and let the Image Offload Bot upload it cleanly. See [Images and screenshots](../../write/images-and-screenshots/). |
+
+## Shared user guides
+
+| Error or symptom | Cause | Fix |
+| --- | --- | --- |
+| `LOCK_FORK_PR` | A new Shared Guide PR was opened from a personal fork, so the Lock Bot cannot commit the initial `lock.yaml` back to the branch. | Push your branch directly to zilliztech/zdoc (not a fork) and reopen the PR against `master`. |
+| `LINE_NOT_FOUND` or missing Named Block | Upstream [milvus-docs](https://github.com/milvus-io/milvus-docs) changed a targeted code line or renamed or removed a `<!-- block: ... -->` marker referenced in `transforms`. | Inspect the file and line in the CI log, update `transforms` in `page.yaml` (or restore the marker upstream), and push to the PR branch. |
+| `PIN_OFF_BRANCH` | A Shared Guide's `lock.yaml` points to a commit that is no longer reachable on the upstream tracking branch (for example, after an upstream history rewrite). | Open a re-pin PR targeting a valid commit on the upstream branch. |
+| `RECONCILIATION_PENDING` | An adopted Variant's upstream PR has merged in milvus-docs, but `variant-*` files are still present in the page folder. | Delete the `variant-*` files and re-pin the page onto the merged upstream commit. See [Shared user guides](../shared-guides/). |
+
+## Chinese user guides (zh-CN)
+
+| Error or symptom | Cause | Fix |
+| --- | --- | --- |
+| `localized-docs-validate` holds a `translate/zh-guides-*` PR | The automated translation flagged one or more confirmation items requiring human sign-off in the PR description. | Review and edit `source.md` if needed, then check off every confirmation checkbox in the PR description. Validation re-runs automatically against the live PR body and turns green in about 40 seconds. |
+| Unknown field error in `page.yaml` | Deprecated `owner` or `feishu_record_id` keys are present in `localized-docs/zh-CN/guides/pages/<page-id>/page.yaml`. | Remove both keys; review routing is controlled by `.github/CODEOWNERS`. |
+| `<NextChannel>` parity or terminology check fails | A `<NextChannel action="include\|exclude">` tag was dropped or flipped relative to English, or a CI-checked term is inconsistent. | Keep `<NextChannel>` pairs aligned with English, and follow the CI message for approved terms (such as `External Collection` / `Managed Collection` and `Partition Key` / `Clustering Key`). See [Chinese user guides (zh-CN)](../chinese-guides/). |
+
+## Sidebar navigation (`toc-validate`)
+
+| Error or symptom | Cause | Fix |
+| --- | --- | --- |
+| `TOC_ORPHAN_PAGE` | A Git-owned page folder exists under `shared-docs/`, `cloud-docs/`, or `localized-docs/`, but is not mounted in `toc/` (and does not set `unlisted: true` in `page.yaml`). | Add the `<page-id>` to the matching section YAML under `toc/en/guides/` or `toc/zh-CN/guides/` (with `channel: next` if unreleased), or set `unlisted: true` in `page.yaml`. See [Sidebar navigation](../sidebar-navigation/). |
+| `TOC_PAGE_NOT_FOUND` | A `toc/` YAML entry references a `<page-id>` that does not exist (typo, missing folder, or retired page still listed). | Fix the `<page-id>` spelling, commit the page folder on the same branch, or remove the stale entry. |
+| `TOC_TARGET_EXCEEDS_PAGE` | An English `toc/` entry sets `targets` to include `saas` or `paas`, but that page's `page.yaml` does not publish to that manual. | Narrow `targets` in `toc/` to stay within `page.yaml`, or add the missing target under `publish` in `page.yaml`. |
+| `TOC_DUPLICATE_SLUG` | The same `<page-id>` appears more than once as a regular page entry in the same manual. | Keep only one primary page entry and replace the second placement with a [Link entry](../sidebar-navigation/#links) pointing to `<page-id>`. |
+| `TOC_LINK_TARGET_UNRESOLVED` | A `toc/` shortcut `link` points to a nonexistent `<page-id>` or missing heading `#anchor`. | Verify the target `<page-id>` and heading anchor exist in the target manual and fix the `link` value. |
+| `TOC_INDEX_FILE_MISMATCH` | A `.yaml` file in `toc/en/guides/` or `toc/zh-CN/guides/` is not registered in `index.yaml`, or `index.yaml` points to a missing file. | Register every section YAML file in `index.yaml` (or remove unused files) so `index.yaml` and the folder stay in 1-to-1 sync. |
+
+## MDX and component build errors
+
+| Error or symptom | Cause | Fix |
+| --- | --- | --- |
+| `<Procedures>` build failure | `<Procedures>` requires a single Markdown ordered list (`1. ...`) as its direct child. | Remove headings or standalone paragraphs placed directly inside `<Procedures>`, keep blank lines immediately inside the opening and closing tags, and indent step bodies (paragraphs, images, `<Supademo>`, sub-lists) by 4 spaces. See [Components and embeds](../../write/components-and-embeds/). |
+| Broken relative link or missing heading anchor | A link points to a moved slug, missing heading anchor, or unmigrated Feishu URL (`feishu.cn`). | Verify the target slug and anchor (or explicit ID), and replace any `feishu.cn` links with relative doc paths. See [Markdown, front matter, and links](../../write/markdown-and-links/). |

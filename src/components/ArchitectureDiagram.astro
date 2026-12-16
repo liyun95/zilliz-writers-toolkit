@@ -1,0 +1,195 @@
+---
+// Crisp 1:1 native-scale content flow diagram showing how milvus-docs and zdoc
+// build the Global (EN + JA) and China (zh-CN) documentation sites.
+---
+
+<figure class="zwt-diagram" role="img" aria-label="Content flow from milvus-docs and zdoc authoring folders to the Global (English and Japanese) and China (Simplified Chinese) documentation sites">
+  <svg viewBox="0 0 760 276" xmlns="http://www.w3.org/2000/svg" class="zwt-diagram-svg">
+    <defs>
+      <marker id="zwt-arrow-solid" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 1 2 L 8 5 L 1 8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+      </marker>
+    </defs>
+
+    <!-- Column headers -->
+    <text x="14" y="22" class="d-col-label">UPSTREAM SOURCE</text>
+    <text x="246" y="22" class="d-col-label">AUTHORING IN ZDOC (MASTER)</text>
+    <text x="520" y="22" class="d-col-label">PUBLISHED SITES</text>
+
+    <!-- Solid primary flow connectors -->
+    <g class="d-edge" fill="none" stroke-width="1.25">
+      <!-- milvus-docs -> shared-docs/guides/ -->
+      <path d="M 188 72 H 242" marker-end="url(#zwt-arrow-solid)" />
+      <!-- shared-docs/guides/ -> Global Site -->
+      <path d="M 462 72 H 490 V 88 H 516" marker-end="url(#zwt-arrow-solid)" />
+      <!-- cloud-docs/guides/ -> Global Site -->
+      <path d="M 462 140 H 490 V 114 H 516" marker-end="url(#zwt-arrow-solid)" />
+      <!-- localized-docs/zh-CN/ -> China Site -->
+      <path d="M 462 232 H 516" marker-end="url(#zwt-arrow-solid)" />
+    </g>
+
+    <!-- Dashed weekday translation flow: English published -> localized-docs/zh-CN/ -->
+    <path
+      d="M 596 154 V 187 H 354 V 200"
+      fill="none"
+      stroke-width="1.25"
+      stroke-dasharray="4 3"
+      class="d-edge-accent"
+      marker-end="url(#zwt-arrow-solid)"
+    />
+
+    <!-- Edge labels -->
+    <text x="215" y="63" text-anchor="middle" class="d-edge-label">daily PR</text>
+    <text x="530" y="180" text-anchor="middle" class="d-edge-label-accent">weekday draft PR</text>
+
+    <!-- Column 1: milvus-docs -->
+    <g>
+      <rect x="14" y="42" width="174" height="60" rx="6" class="d-node-primary" />
+      <text x="26" y="67" class="d-mono-dark">milvus-io/milvus-docs</text>
+      <text x="26" y="85" class="d-sub">Generic Milvus + Cloud content</text>
+    </g>
+
+    <!-- Column 2: zdoc authoring folders -->
+    <g>
+      <rect x="246" y="42" width="216" height="60" rx="6" class="d-node" />
+      <text x="258" y="67" class="d-mono">shared-docs/guides/</text>
+      <text x="258" y="85" class="d-sub">Pinned upstream + Cloud overrides</text>
+
+      <rect x="246" y="114" width="216" height="56" rx="6" class="d-node" />
+      <text x="258" y="138" class="d-mono">cloud-docs/guides/</text>
+      <text x="258" y="155" class="d-sub">Cloud-only guides (SaaS &amp; BYOC)</text>
+
+      <rect x="246" y="204" width="216" height="56" rx="6" class="d-node" />
+      <text x="258" y="228" class="d-mono">localized-docs/zh-CN/</text>
+      <text x="258" y="245" class="d-sub">Translated EN + China-only guides</text>
+    </g>
+
+    <!-- Column 3: Published Sites -->
+    <g>
+      <rect x="520" y="42" width="226" height="112" rx="6" class="d-node-site" />
+      <text x="534" y="68" class="d-site-title">Global Site (English)</text>
+      <text x="534" y="86" class="d-sub">SaaS &amp; BYOC User Guides</text>
+      <rect x="534" y="100" width="198" height="38" rx="4" class="d-sub-pill" />
+      <text x="545" y="117" class="d-pill-title">Japanese (ja-JP)</text>
+      <text x="545" y="131" class="d-pill-sub">Auto-translated via Docusaurus i18n</text>
+
+      <rect x="520" y="204" width="226" height="56" rx="6" class="d-node-site" />
+      <text x="534" y="228" class="d-site-title">China Site (zh-CN)</text>
+      <text x="534" y="245" class="d-sub">Independent Simplified Chinese site</text>
+    </g>
+  </svg>
+</figure>
+
+<style>
+  .zwt-diagram {
+    margin: 1.5rem 0;
+    padding: 1.1rem 0.75rem 0.9rem;
+    border: 1px solid var(--sl-color-hairline);
+    border-radius: 6px;
+    background: var(--zwt-surface-subtle);
+    overflow-x: auto;
+  }
+
+  .zwt-diagram-svg {
+    display: block;
+    width: 100%;
+    min-width: 660px;
+    height: auto;
+    color: var(--sl-color-gray-4);
+  }
+
+  .d-col-label {
+    font-family: var(--sl-font);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    fill: var(--sl-color-gray-3);
+  }
+
+  .d-edge {
+    stroke: var(--sl-color-gray-4);
+  }
+
+  .d-edge-accent {
+    stroke: var(--sl-color-accent);
+    color: var(--sl-color-accent);
+  }
+
+  .d-edge-label {
+    font-family: var(--sl-font);
+    font-size: 10.5px;
+    font-weight: 500;
+    fill: var(--sl-color-gray-3);
+  }
+
+  .d-edge-label-accent {
+    font-family: var(--sl-font);
+    font-size: 10.5px;
+    font-weight: 500;
+    fill: var(--sl-color-accent);
+  }
+
+  .d-node-primary {
+    fill: var(--sl-color-bg);
+    stroke: var(--sl-color-gray-4);
+    stroke-width: 1.25;
+  }
+
+  .d-node {
+    fill: var(--sl-color-bg);
+    stroke: var(--zwt-accent-border);
+    stroke-width: 1.15;
+  }
+
+  .d-node-site {
+    fill: var(--zwt-accent-tint);
+    stroke: var(--zwt-accent-border);
+    stroke-width: 1.15;
+  }
+
+  .d-sub-pill {
+    fill: var(--sl-color-bg);
+    stroke: var(--sl-color-hairline);
+    stroke-width: 1;
+  }
+
+  .d-mono-dark {
+    font-family: var(--sl-font-mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    fill: var(--sl-color-white);
+  }
+
+  .d-mono {
+    font-family: var(--sl-font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    fill: var(--sl-color-accent-high);
+  }
+
+  .d-site-title {
+    font-family: var(--zwt-font-heading);
+    font-size: 13px;
+    font-weight: 600;
+    fill: var(--sl-color-white);
+  }
+
+  .d-sub {
+    font-family: var(--sl-font);
+    font-size: 11px;
+    fill: var(--sl-color-gray-3);
+  }
+
+  .d-pill-title {
+    font-family: var(--sl-font);
+    font-size: 11px;
+    font-weight: 600;
+    fill: var(--sl-color-gray-1);
+  }
+
+  .d-pill-sub {
+    font-family: var(--sl-font);
+    font-size: 10px;
+    fill: var(--sl-color-gray-3);
+  }
+</style>

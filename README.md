@@ -37,7 +37,7 @@ The canonical `zdoc-guides-writer` skill lives directly in [`zilliztech/zdoc`](h
 - **Cross-repo or global installation**: Install once across supported coding agents via:
 
 ```bash
-npx skills add zilliztech/zdoc --skill zdoc-guides-writer
+npx skills add zilliztech/zdoc --skill zdoc-guides-writer -g
 ```
 
 ## Repository boundaries

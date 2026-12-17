@@ -7,21 +7,22 @@ Most technical writers pair a local clone of [zilliztech/zdoc](https://github.co
 
 ## Set up the `zdoc-guides-writer` skill
 
-The **`zdoc-guides-writer`** skill packages zdoc's routing rules, authoring guardrails, and handbook page references so your coding agent applies the right conventions automatically without manual prompt setup.
+The **[`zdoc-guides-writer`](https://github.com/zilliztech/zdoc/blob/master/.agents/skills/zdoc-guides-writer/SKILL.md)** skill packages zdoc's routing rules, authoring guardrails, and handbook page references so your coding agent applies the right conventions automatically without manual prompt setup.
 
-- **Working inside `zilliztech/zdoc` (zero setup)**: The canonical skill lives inside zdoc at `.agents/skills/zdoc-guides-writer/SKILL.md` (with a `.claude/skills/zdoc-guides-writer` symlink for Claude Code). Whenever you `git pull` `zdoc`, Codex, Gemini, Claude Code, Cursor, and GitHub Copilot load the latest rules automatically.
+- **Working inside `zilliztech/zdoc` (zero setup)**: The canonical skill lives inside zdoc at [`.agents/skills/zdoc-guides-writer/SKILL.md`](https://github.com/zilliztech/zdoc/blob/master/.agents/skills/zdoc-guides-writer/SKILL.md) (with a `.claude/skills/zdoc-guides-writer` symlink for Claude Code). Whenever you `git pull` `zdoc` (`master`), Codex, Gemini, Claude Code, Cursor, and GitHub Copilot load the latest rules automatically.
 - **Working across both `zdoc` and `milvus-docs` (one-time global setup)**: If you also open [milvus-docs](https://github.com/milvus-io/milvus-docs) to edit Shared Guides or add Named Blocks, link or install the same skill globally once so those rules follow you across repositories:
 
 ```bash
-# Option 1: Symlink from your local zdoc clone (auto-syncs on git pull)
-ln -s /path/to/zdoc/.agents/skills/zdoc-guides-writer \
+# Option 1: Symlink from an up-to-date local zdoc clone (auto-syncs on git pull)
+mkdir -p ~/.agents/skills
+ln -sfn /path/to/zdoc/.agents/skills/zdoc-guides-writer \
   ~/.agents/skills/zdoc-guides-writer
 
-# Option 2: Install via the skills CLI across supported coding agents
-npx skills add zilliztech/zdoc --skill zdoc-guides-writer
+# Option 2: Install globally via the skills CLI (clones zdoc, ~30-40s)
+npx skills add zilliztech/zdoc --skill zdoc-guides-writer -g
 ```
 
-For Claude Code global discovery, add the matching symlink under `~/.claude/skills/zdoc-guides-writer`.
+If you use Option 1 with Claude Code, also add the matching global symlink under `~/.claude/skills/zdoc-guides-writer` (`mkdir -p ~/.claude/skills && ln -sfn ...`). If you use Option 2, pull future skill updates with `npx skills update zdoc-guides-writer -g`.
 
 ## What to delegate vs what you own
 

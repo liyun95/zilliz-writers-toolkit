@@ -19,7 +19,7 @@ When a PR check turns red in [zilliztech/zdoc](https://github.com/zilliztech/zdo
 | Error or symptom | Cause | Fix |
 | --- | --- | --- |
 | `LOCK_FORK_PR` | A new Shared Guide PR was opened from a personal fork, so the Lock Bot cannot commit the initial `lock.yaml` back to the branch. | Push your branch directly to zilliztech/zdoc (not a fork) and reopen the PR against `master`. |
-| `LINE_NOT_FOUND` or missing Named Block | Upstream [milvus-docs](https://github.com/milvus-io/milvus-docs) changed a targeted code line or renamed or removed a `<!-- block: ... -->` marker referenced in `transforms`. | Inspect the file and line in the CI log, update `transforms` in `page.yaml` (or restore the marker upstream), and push to the PR branch. |
+| `LINE_NOT_FOUND` or missing Named block | Upstream [milvus-docs](https://github.com/milvus-io/milvus-docs) changed a targeted code line or renamed or removed a `<!-- doc:block:start id="..." -->` marker referenced in `transforms`. | Inspect the file and line in the CI log, update `transforms` in `page.yaml` (or restore the marker upstream), and push to the PR branch. |
 | `PIN_OFF_BRANCH` | A Shared Guide's `lock.yaml` points to a commit that is no longer reachable on the upstream tracking branch (for example, after an upstream history rewrite). | Open a re-pin PR targeting a valid commit on the upstream branch. |
 | `RECONCILIATION_PENDING` | An adopted Variant's upstream PR has merged in milvus-docs, but `variant-*` files are still present in the page folder. | Delete the `variant-*` files and re-pin the page onto the merged upstream commit. See [Shared user guides](../shared-guides/). |
 

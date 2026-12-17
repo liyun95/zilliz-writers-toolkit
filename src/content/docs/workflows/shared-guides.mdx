@@ -36,7 +36,7 @@ shared-docs/guides/pages/filtered-search/
 
 Before you can maintain a Milvus topic as a shared guide in zdoc, onboard its page folder once:
 
-1. **Mark Cloud boundaries in milvus-docs (optional)**: Skip this step if the Milvus page needs no Cloud-specific changes (pure reuse, like [`delete-entities`](https://github.com/zilliztech/zdoc/tree/master/shared-docs/guides/pages/delete-entities)). If specific paragraphs or code tabs differ on Zilliz Cloud, wrap those boundaries with Named block comments (`<!-- block: ... -->`) in milvus-docs first. See [Named blocks and transforms](../../write/reuse-and-config/#named-blocks-and-transforms-shared-guides).
+1. **Mark Cloud boundaries in milvus-docs (optional)**: Skip this step if the Milvus page needs no Cloud-specific changes (pure reuse, like [`delete-entities`](https://github.com/zilliztech/zdoc/tree/master/shared-docs/guides/pages/delete-entities)). If specific paragraphs or code tabs differ on Zilliz Cloud, wrap those boundaries with Named block comments (`<!-- doc:block:start id="..." -->` ... `<!-- doc:block:end id="..." -->`) in milvus-docs first. See [Named blocks and transforms](../../write/reuse-and-config/#named-blocks-and-transforms-shared-guides).
 2. **Add the page folder on a same-repo branch in zdoc**: Create `shared-docs/guides/pages/<page-id>/page.yaml` (plus any `cloud-*.md` overrides) and open a PR against `master` inside `zilliztech/zdoc` (do not fork; see [The pull request lifecycle](../../get-started/branches-and-prs/#the-pull-request-lifecycle)). A minimal pure-reuse `page.yaml` looks like this:
 
    ```yaml
@@ -72,9 +72,9 @@ In day-to-day maintenance, most edits fall into two patterns:
 
   ```markdown
   <!-- In milvus-docs: wrap the target block -->
-  <!-- block: filtered-search-standard -->
+  <!-- doc:block:start id="filtered-search-standard" -->
   ...shared Milvus content and SDK tabs...
-  <!-- /block -->
+  <!-- doc:block:end id="filtered-search-standard" -->
   ```
 
   ```yaml

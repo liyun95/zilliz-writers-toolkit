@@ -151,9 +151,9 @@ When a shared guide needs a Cloud-specific paragraph, an extra Cloud CLI tab, or
 1. Wrap the boundary in [milvus-io/milvus-docs](https://github.com/milvus-io/milvus-docs) with HTML comment markers (`md2md` strips these markers before publishing open-source Milvus docs):
 
    ```markdown frame="none"
-   <!-- block: create-collection-note -->
+   <!-- doc:block:start id="create-collection-note" -->
    Milvus standalone stores metadata in embedded etcd by default.
-   <!-- /block -->
+   <!-- doc:block:end id="create-collection-note" -->
    ```
 
 2. Declare each edit under `transforms:` in `page.yaml` inside zdoc, placing multi-line Cloud Markdown in a sibling `cloud-*.md` file (or inline `lines:` for short code-line replacements):
@@ -189,11 +189,12 @@ When a shared guide needs a Cloud-specific paragraph, an extra Cloud CLI tab, or
    | Field | Required | Purpose |
    | --- | --- | --- |
    | `operation` | Yes | `add` (insert content or a language tab), `replace` (swap matched content), or `remove` (hide a Milvus-only block, tab, or code lines). |
-   | `target.block` | Yes | Name matching `<!-- block: <name> -->` in upstream milvus-docs. |
+   | `target.block` | Yes | Block ID matching `<!-- doc:block:start id="<id>" -->` ... `<!-- doc:block:end id="<id>" -->` in upstream milvus-docs. |
    | `target.language` | Optional | Limits the transform to one language tab (such as `shell` or `python`) inside the Named block. |
-   | `target.lines` | Optional | Exact code line (or lines) inside `target.language` to replace or remove. |
-   | `position` | Conditional | Required for block-level `add` (`before` or `after`). Omit for language-tab `add`, `replace`, or `remove`. |
-   | `content` | Conditional | Required for `add` and `replace` (omitted for `remove`). Use `file: cloud-*.md` for multi-line Markdown, or `lines:` for short inline code-line replacements. |
+   | `target.lines` | Optional | 1 to 5 consecutive non-blank code lines inside `target.language` to target (requires `target.language`). |
+   | `position` | Conditional | Required (`before` or `after`) for block-level `add` and line-level `add`. Omit for language-tab `add`, `replace`, or `remove`. |
+   | `content` | Conditional | Required for `add` and `replace` (omitted for `remove`). Use `file: cloud-*.md` for block or tab transforms, or `lines:` for line-level transforms. |
+   | `channel` | Optional | `current` (production only) or `next` (UAT only) when a transform applies to one release channel. |
 
 ## SaaS vs BYOC filtering (`<include>`)
 

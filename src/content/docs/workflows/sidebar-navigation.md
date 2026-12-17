@@ -5,7 +5,7 @@ description: Reference for User Guides sidebar YAML files under toc/ in zdoc, in
 
 In [zilliztech/zdoc](https://github.com/zilliztech/zdoc), the left sidebar for Global and China user guides is maintained as YAML files on `master` under [`toc/en/guides/`](https://github.com/zilliztech/zdoc/tree/master/toc/en/guides) and [`toc/zh-CN/guides/`](https://github.com/zilliztech/zdoc/tree/master/toc/zh-CN/guides). Edit these files in a normal pull request (alongside a new page or in a dedicated navigation PR); GitHub Actions (`toc-validate`) checks syntax, page IDs, links, and `page.yaml` target alignment automatically.
 
-Every Git-owned user guide page must appear in `toc/` unless its `page.yaml` sets `unlisted: true` (`TOC_ORPHAN_PAGE`). Never hard-delete a live page from `toc/`; follow the two-step flow in [Release channels and retirement](../release-channels/) instead.
+Register each Chinese guide in the sidebar when you add its `page.yaml`. For English guides, you can omit the entry if the page supports `unlisted: true` and you set it explicitly. To retire a live page, follow [Release channels and retirement](../release-channels/).
 
 ## File layout
 
@@ -37,16 +37,16 @@ Each entry under `sections` registers one top-level sidebar category:
 sections:
   - group: Deployment                   # Sidebar section heading
     file: deployment.yaml               # Section file in this folder
-    targets: [paas]                     # EN only: [saas] or [paas]
+    targets: [paas]                     # [saas] or [paas]
   - group: Get Started
-    file: get-started.yaml              # Omit targets to publish to both
+    file: get-started.yaml              # No targets set, so each page uses its own manuals
 ```
 
 | Field | Required | Purpose |
 | --- | --- | --- |
 | `group` | Yes | Top-level section title shown in the sidebar. |
 | `file` | Yes | Matching `.yaml` filename in the same folder (for example, `get-started.yaml`). Every `.yaml` file in the directory must be registered in `index.yaml`, and every listed file must exist (`TOC_INDEX_FILE_MISMATCH`). |
-| `targets` | Optional (English only) | Scopes the section to `[saas]` or `[paas]` (BYOC). Omit to include the section in both English manuals. |
+| `targets` | Optional | Scopes the section to `[saas]` or `[paas]` (BYOC). Omit to follow each page’s publishing settings. |
 
 Inspect live files in [`toc/en/guides/index.yaml`](https://github.com/zilliztech/zdoc/blob/master/toc/en/guides/index.yaml) and [`toc/zh-CN/guides/index.yaml`](https://github.com/zilliztech/zdoc/blob/master/toc/zh-CN/guides/index.yaml).
 
@@ -71,9 +71,9 @@ Inspect live files in [`toc/en/guides/get-started.yaml`](https://github.com/zill
 
 Use a page entry to place a user guide page in the sidebar. Choose from three progressive options depending on how much control you need:
 
-- **Option 1 (default)**: Write only the bare `<page-id>`. The published sidebar shows the page's `# H1` title, follows the manuals declared in `page.yaml`, and publishes to **both UAT and Production** (`current`).
+- **Option 1 (default)**: Write only the bare `<page-id>`. The published sidebar shows the page's `# H1` title, uses the page’s publishing settings, and publishes to **both UAT and Production** (`current`).
 - **Option 2 (custom sidebar label)**: Switch to `page:` and add `label:`. The published sidebar displays your custom label instead of the page's `# H1` title (the heading inside the page stays unchanged).
-- **Option 3 (scope or staging control)**: Add `targets` (limit to SaaS or BYOC on English docs) or `channel: next` (keep an unreleased page on UAT only before launching to Production).
+- **Option 3 (scope or staging control)**: Add `targets` (limit to SaaS or BYOC) or `channel: next` (keep an unreleased page on UAT only before launching to Production).
 
 ```yaml
 pages:
@@ -89,7 +89,7 @@ pages:
   # Option 3: restrict manual scope (targets) or stage on UAT (channel)
   - page: google-antigravity-plugin
     label: Google Antigravity Plugin
-    targets: [saas]                     # EN only: show in SaaS only
+    targets: [saas]                     # Show in SaaS only
     channel: next                       # Required for UAT-only new pages
 ```
 
@@ -97,7 +97,8 @@ pages:
 | --- | --- | --- |
 | `page` | Yes (Options 2–3) | Lowercase hyphenated page folder ID. For Option 1 (no extra options), write the bare string (`- auto-scaling`). |
 | `label` | Optional | Overrides the title shown in the left sidebar for this page (for example, shortening a long `# H1`). Omit to use the page's `# H1`. |
-| `targets` | Optional (English only) | `[saas]` or `[paas]` to show this entry in only one English manual. Omit to follow `publish` in `page.yaml`. You can narrow targets here, but cannot add a target missing from `page.yaml` (`TOC_TARGET_EXCEEDS_PAGE`). |
+| `targets` | Optional | Use `[saas]` or `[paas]` to narrow the page’s publishing targets. You can only select manuals that the page publishes to. |
+| `status` | Optional | Use `hidden` for a [pending Chinese translation](../chinese-guides/#translate-an-existing-english-guide). The entry reserves a place in the sidebar without publishing a page to UAT or Production. |
 | `channel` | Optional | Controls environment visibility: `current` (default, publishes to both UAT and Production), `next` (UAT only, hidden from Production), or `retire-in-next` (kept on Production while hidden on UAT). Always set `channel: next` for unreleased pages; if a PR adds a new page without `channel: next`, `toc-validate` posts a warning in **Files changed** to prevent accidental Production launches. See [Release channels and retirement](../release-channels/). |
 
 ### Groups
@@ -109,7 +110,7 @@ The fields `group`, `index`, `targets`, and `channel` configure the folder itsel
 ```yaml
 - group: Agents & Prompts               # Collapsible folder heading
   index: agents-and-prompts             # Optional: clickable overview page
-  targets: [saas]                       # Optional (EN only): inherited
+  targets: [saas]                       # Inherited by child entries
   pages:                                # Child items (see Pages / Links)
     - zilliz-skill
     - page: zilliz-codex-plugin
@@ -121,7 +122,7 @@ The fields `group`, `index`, `targets`, and `channel` configure the folder itsel
 | `group` | Yes | Sub-folder heading shown in the sidebar. |
 | `pages` | Yes | Nested list of child items. Each item uses the same syntax as [Pages](#pages), nested groups, or [Links](#links). |
 | `index` | Optional | `<page-id>` of an overview page bound to the folder heading itself. Without `index`, clicking the heading only expands or collapses its children. With `index`, clicking the heading opens that overview page while expanding the folder. |
-| `targets` | Optional (English only) | `[saas]` or `[paas]`, inherited by all child entries in the group. |
+| `targets` | Optional | `[saas]` or `[paas]`, inherited by all child entries in the group. |
 | `channel` | Optional | `current` (default), `next`, or `retire-in-next`, inherited by child entries unless overridden. |
 
 ### Links
@@ -139,14 +140,14 @@ Use a link entry to add a clickable shortcut in the sidebar without mounting a n
 # Scenario 2: shortcut to an existing user guide (supports #anchor)
 - label: OpenAI
   link: openai                          # Target page ID
-  targets: [saas]                       # Optional (EN only)
+  targets: [saas]                       # Optional
 ```
 
 | Field | Required | Purpose |
 | --- | --- | --- |
 | `label` | Yes | Clickable text shown in the sidebar. |
 | `link` | Yes | Destination in one of three formats: an absolute site path (`/reference/...` or `/docs/...`), an existing page shortcut (`<page-id>` or `<page-id>#anchor`), or an external URL (`https://...`). |
-| `targets` | Optional (English only) | `[saas]` or `[paas]`. |
+| `targets` | Optional | `[saas]` or `[paas]`. |
 | `channel` | Optional | `current` (default), `next`, or `retire-in-next`. |
 
 :::note[Japanese sidebar labels]

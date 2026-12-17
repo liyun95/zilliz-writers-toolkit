@@ -92,11 +92,11 @@ schema_version: 1
 mode: incremental
 en_source:
   manual: guides
-  cloud_page: prometheus-monitoring    # Matching cloud-only <page-id>
+  cloud_page: cost-optimization        # Matching cloud-only <page-id>
 sync_policy: independent
 publish:
   - manual: guides                     # China site output path
-    path: tutorials/management/metrics-alerts/observability-integrations/prometheus-monitoring
+    path: tutorials/management/cost-management/cost-optimization
 ```
 
 ```yaml

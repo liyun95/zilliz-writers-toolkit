@@ -1,17 +1,17 @@
 ---
 title: Cloud-only user guides
-description: How Cloud-Only User Guides work in zdoc, how to create a new page, how to edit existing single-sourced SaaS and BYOC pages with Image Offload, and key guardrails before merge.
+description: How cloud-only user guides work in zdoc, how to create a new page, and how to edit existing single-sourced SaaS and BYOC pages with image offload.
 ---
 
 import CloudGuideDiagram from '../../../components/CloudGuideDiagram.astro';
 
-Cloud-Only User Guides cover Zilliz Cloud capabilities with no open-source Milvus equivalent, such as CMEK, billing, organization access control, alerts, and console integrations.
+Cloud-only user guides cover Zilliz Cloud capabilities with no open-source Milvus equivalent, such as CMEK, billing, organization access control, alerts, and console integrations.
 
-Unlike Shared User Guides, Cloud-Only guides have **no upstream repository and no `lock.yaml`**. You author the full page directly in [zilliztech/zdoc](https://github.com/zilliztech/zdoc) (`master`) under [`cloud-docs/guides/pages/`](https://github.com/zilliztech/zdoc/tree/master/cloud-docs/guides/pages), and merging your PR publishes through zdoc's publication pipeline.
+Unlike shared user guides, cloud-only guides have **no upstream repository and no `lock.yaml`**. You author the full page directly in [zilliztech/zdoc](https://github.com/zilliztech/zdoc) (`master`) under [`cloud-docs/guides/pages/`](https://github.com/zilliztech/zdoc/tree/master/cloud-docs/guides/pages), and merging your PR publishes through zdoc's publication pipeline.
 
 ## How a cloud-only guide works
 
-Each Cloud-Only page is a two-file folder that can publish to SaaS (`guides`), BYOC (`guides-byoc`), or both from a single Markdown source:
+Each cloud-only page is a two-file folder that can publish to SaaS (`guides`), BYOC (`guides-byoc`), or both from a single Markdown source:
 
 <CloudGuideDiagram />
 
@@ -28,34 +28,57 @@ cloud-docs/guides/pages/aws-kms/
 
 ## Create a new cloud-only guide
 
-1. **Create the page folder on a same-repo branch**: Add `cloud-docs/guides/pages/<page-id>/page.yaml` and `source.md` on a branch inside `zilliztech/zdoc` (do not fork; see [The pull request lifecycle](../../get-started/branches-and-prs/#the-pull-request-lifecycle)). A minimal SaaS-only `page.yaml` looks like this:
+1. **Create the page folder on a same-repo branch**: Add `cloud-docs/guides/pages/<page-id>/page.yaml` and `source.md` on a branch inside `zilliztech/zdoc` (do not fork; see [The pull request lifecycle](../../get-started/branches-and-prs/#the-pull-request-lifecycle)). A minimal SaaS-only page needs just these two files:
 
-   ```yaml
+   ```yaml title="page.yaml"
    schema_version: 1
    publish:
      - manual: guides
        path: tutorials/management/cost-management/cost-optimization
    ```
 
-   Add a `guides-byoc` entry if the page also publishes to BYOC, or `metadata.beta` for a status badge (see [Cloud-only English guide](../../write/reuse-and-config/#cloud-only-english-guide)). Your AI agent can scaffold this folder from a sibling page.
+   ```markdown title="source.md"
+   ---
+   title: "Cost optimization"
+   description: "Practical ways to control Zilliz Cloud compute and storage spend."
+   ---
+
+   # Cost optimization
+
+   Introductory paragraph...
+   ```
+
+   Add a `guides-byoc` entry in `page.yaml` if the page also publishes to BYOC, or `metadata.beta` for a status badge (see [Cloud-only English guide](../../write/reuse-and-config/#cloud-only-english-guide)). Keep `source.md` front matter to `title`, `description`, and optional `keywords` only (see [Front matter](../../write/markdown-and-links/#front-matter)). Your AI agent can scaffold this folder from a sibling page.
 2. **Open a PR and merge to `master`**: Wait for any image offload and `cloud-docs-validate` to turn green, get review, and click **Squash and merge**.
 3. **Register in navigation**: Register the page in [Sidebar navigation](../sidebar-navigation/) (add `channel: next` if it should preview on UAT first; see [Release channels and retirement](../release-channels/)).
 
 ## Edit an existing cloud-only guide
 
-1. **Check `page.yaml` publish targets first**: Confirm whether `publish` lists `guides` (SaaS), `guides-byoc` (BYOC), or both. If both are listed, keep shared body text untagged and wrap deployment-specific steps in `<include target="saas">` or `<include target="paas">`. See [Reuse, variables, and page.yaml](../../write/reuse-and-config/).
+1. **Check `page.yaml` publish targets first**: Confirm whether `publish` lists `guides` (SaaS), `guides-byoc` (BYOC), or both. Avoid renaming an existing `publish[].path` casually; it changes the live URL and affects Japanese translation mapping. If both targets are listed, keep shared content untagged and wrap deployment-specific blocks in `<include>` tags so SaaS-only steps do not leak into BYOC (or vice versa):
+
+   ```markdown
+   Shared overview paragraph shown on both SaaS and BYOC.
+
+   <include target="saas">
+
+   Log in to the Zilliz Cloud console and select <UI>Security</UI> > <UI>CMEK</UI>.
+
+   </include>
+
+   <include target="paas">
+
+   Configure KMS permissions in your cloud provider account before deploying BYOC.
+
+   </include>
+   ```
+
+   For full `<include>` and `<exclude>` rules, see [SaaS vs BYOC filtering](../../write/reuse-and-config/#saas-vs-byoc-filtering-include).
 2. **Edit `source.md` on a same-repo branch in zdoc**:
    - Use standard Markdown plus zdoc components (`<Procedures>`, `<Supademo>`, `<UI>`, `<FeatureNote>`, `<CloudRegions>`, and `<RegionIps>`) without manual `import` lines. See [Components and embeds](../../write/components-and-embeds/).
    - Paste screenshots directly in VS Code (`Cmd+V` or `Ctrl+V`) so `.vscode/settings.json` saves them into `./assets/`. See [Images and screenshots](../../write/images-and-screenshots/).
 3. **Open a PR against `master` (do not fork)**:
-   - If your PR adds local screenshots in `./assets/`, wait 1 to 2 minutes for the **Image Offload Bot** to upload them to Amazon S3 and re-run `cloud-docs-validate` to green. Rebase locally (`git pull --rebase`) before pushing follow-up edits; see [Images and screenshots](../../write/images-and-screenshots/).
-   - If your PR has no local images, `cloud-docs-validate` runs directly. If a check fails, see [Troubleshooting](../troubleshooting/).
+   - If your PR adds local screenshots in `./assets/`, `cloud-docs-validate` fails briefly on the first run with `CLOUD_LOCAL_IMAGE_FORBIDDEN`. That initial red check is expected: wait 1 to 2 minutes for the **Image Offload Bot** to upload the images to Amazon S3, rewrite your links, remove the local binaries, and re-run validation to green. Run `git pull --rebase` before pushing follow-up edits; see [Images and screenshots](../../write/images-and-screenshots/).
+   - If your PR has no local images, `cloud-docs-validate` runs directly and checks links, components, and forbidden image hosts. If a check fails, see [Troubleshooting](../troubleshooting/).
 4. **Review and squash-merge**: Review routes through `.github/CODEOWNERS`. After you click **Squash and merge**:
-   - zdoc's publication pipeline compiles and publishes your update. To stage a single section on UAT before Production, wrap it in `<NextChannel action="include">` (see [Release channels and retirement](../release-channels/)).
+   - zdoc's publication pipeline compiles and publishes your update. To stage a single section on UAT before production, wrap it in `<NextChannel action="include">` (see [Release channels and retirement](../release-channels/)).
    - If a Chinese page tracks this guide, the weekday **Translation Bot** automatically picks up your published English diff and opens a Chinese review PR. See [Chinese user guides (zh-CN)](../chinese-guides/).
-
-## Key guardrails
-
-- **Check publish targets**: Avoid leaking SaaS-only steps into BYOC (or BYOC-only steps into SaaS) on dual-target pages.
-- **Do not rename `publish[].path` casually**: Changing the path changes the live URL and requires coordinated redirects.
-- **Keep binary images and unmigrated links out of `master`**: `cloud-docs-validate` blocks unoffloaded images and forbidden links before merge.

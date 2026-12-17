@@ -74,51 +74,32 @@ Existing migrated pages also carry a `legacy_feishu` block (`doc_token` and `mig
 
 Path: `localized-docs/zh-CN/guides/pages/<page-id>/page.yaml`
 
-Choose the pattern that matches how the Chinese page is maintained:
+For a new translation, point to a shared guide with `shared_page` or a cloud-only guide with `cloud_page`. Use exactly one English page ID.
 
 ```yaml
-# Pattern A: Translated from an English shared guide
-schema_version: 1                      # Always 1
-mode: incremental                  # incremental | paused | manual | zh_only
-en_source:
-  manual: guides                   # English source manual (default: guides)
-  shared_page: trie-index-type     # Matching shared guide <page-id>
-sync_policy: independent           # independent | bilingual_sync
-```
-
-```yaml
-# Pattern B: Translated from an English cloud-only guide
 schema_version: 1
 mode: incremental
 en_source:
-  manual: guides
-  cloud_page: cost-optimization        # Matching cloud-only <page-id>
-sync_policy: independent
-# Optional: omit publish to inherit the English page's guides path, or set it explicitly
-publish:
-  - manual: guides                     # China site output path
-    path: tutorials/management/cost-management/cost-optimization
+  cloud_page: aws-kms
 ```
 
+For an original Chinese page, write the Chinese text in `source.md` and omit `.baseline.json`.
+
 ```yaml
-# Pattern C: China-only original page (no English source)
 schema_version: 1
-mode: zh_only                          # No en_source or .baseline.json
-publish:
-  - manual: guides
-    path: tutorials/development/function/reranking-functions/model-based-rerankers/siliconflow-model-ranker
-metadata:
-  beta: PUBLIC                         # Optional heading status badge
+mode: zh_only
 ```
+
+See [Onboard a new Chinese guide](../../workflows/chinese-guides/#onboard-a-new-chinese-guide) for the sidebar entry and first translation steps.
 
 | Field | Required | Purpose |
 | --- | --- | --- |
 | `schema_version` | Yes | Config schema version; always `1`. |
 | `mode` | Yes | Sync mode: `incremental` (automated weekday translation PRs), `paused` (stop opening PRs while keeping `.baseline.json`), `manual` (notify on English diffs without editing `source.md`), or `zh_only` (China-only original page). |
-| `en_source` | Conditional | Required unless `mode: zh_only` (forbidden when `mode: zh_only`). Sets `manual` (`guides`, default) and either `shared_page` or `cloud_page` (mutually exclusive English `page-id`). |
+| `en_source` | Conditional | Required for translations and forbidden for `zh_only`. The optional `manual` selects the English input. It defaults to `guides`. For a BYOC-only source, set `manual: guides-byoc` and specify the Chinese outputs in `publish`. |
 | `sync_policy` | Optional | `independent` (default, Chinese ships on its own schedule) or `bilingual_sync` (English and Chinese launch together). |
 | `pause_reason` | Conditional | Required when `mode: paused` to explain why translation is paused. Pair with optional `follow_up` date or note. |
-| `publish` | Optional | Declares China output `manual: guides` and `path`. Translated pages can omit `publish` to inherit the English page's `guides` path automatically; set it on `zh_only` pages (or when a translated page needs a custom output path). |
+| `publish` | Optional | New translations inherit just the English `guides` path. New `zh_only` pages use `guides` at `tutorials/<page-id>`. For custom paths or BYOC, list every desired `manual` and extensionless `path`. Preserve existing targets and paths. |
 | `metadata` | Optional | Supports `beta` (see [Page status badges](#page-status-badges-metadatabeta)) and `displayed_sidebar: releasesSidebar` for Chinese release notes. |
 
 Never add deprecated `owner` or `feishu_record_id` keys to localized `page.yaml` files; CI rejects them because review routing lives in `.github/CODEOWNERS`.
@@ -199,7 +180,7 @@ When a shared guide needs a Cloud-specific paragraph, an extra Cloud CLI tab, or
 
 ## SaaS vs BYOC filtering (`<include>`)
 
-In English `cloud-docs/guides/`, a single `source.md` often publishes to both `guides` (SaaS) and `guides-byoc` (BYOC). Untagged content appears in both manuals; use `<include>` (or `<exclude>`) only for deployment-specific differences:
+An English cloud-only guide or a Chinese guide can publish one `source.md` to both `guides` (SaaS) and `guides-byoc` (BYOC). Untagged content appears in both manuals. Use `<include>` or `<exclude>` for deployment-specific differences.
 
 ```markdown
 <include target="saas">

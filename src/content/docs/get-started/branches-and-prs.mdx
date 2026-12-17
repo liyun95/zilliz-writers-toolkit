@@ -46,15 +46,7 @@ Three bots handle routine bookkeeping across zdoc PRs so writers do not have to 
 
 ### Shared docs lock and sync (`lock.yaml`)
 
-Shared Guides pull their base content from milvus-docs. Rather than pulling the latest upstream commit live (which could silently change Zilliz Cloud Production), each Shared Guide pins two upstream commits in a bot-managed `lock.yaml` file:
-
-```yaml
-schema_version: 1
-current: 3e6b7499cbfcb6b5a365fb1f084a74836f625fc2  # Production version
-next: 3e6b7499cbfcb6b5a365fb1f084a74836f625fc2     # UAT preview version
-```
-
-When you open a PR to onboard a new shared guide, the **Lock Bot** commits this initial `lock.yaml` automatically. When milvus-docs updates later, a scheduled workflow opens a review PR that moves `next` only, leaving `current` unchanged until explicit promotion. Never edit `lock.yaml` by hand. For full review, promotion, and onboarding steps, see [Shared user guides](../../workflows/shared-guides/).
+Shared guides pull their base content from milvus-docs. Rather than pulling the latest upstream commit live (which could silently change Zilliz Cloud production), each shared guide pins two upstream commits in a bot-managed `lock.yaml` file: `next` (English UAT) and `current` (production). When you open a PR to onboard a new shared guide, the **Lock Bot** commits the initial `lock.yaml` automatically; later weekday sync PRs move `next` only, leaving `current` unchanged until explicit promotion. Never edit `lock.yaml` by hand. For the `lock.yaml` format, onboarding, and promotion steps, see [Shared user guides](../../workflows/shared-guides/#how-a-shared-guide-works).
 
 ### Image offload bot
 

@@ -24,7 +24,7 @@ localized-docs/zh-CN/guides/pages/trie-index-type/
 
 - **`page.yaml`**: Declares the page's sync mode (`incremental`, `paused`, `manual`, or `zh_only`) and, for translated pages, which English guide it tracks.
 - **`source.md`**: Holds the authoritative Simplified Chinese Markdown/MDX.
-- **`.baseline.json` (bot-managed, never hand-edit)**: Records the last English version synced into Chinese so automation knows when English content changes (see [Chinese Translation Bot](../../get-started/branches-and-prs/#chinese-translation-bot-baselinejson)).
+- **`.baseline.json` (bot-managed, never hand-edit)**: Records the last English version synced into Chinese so automation knows when English content changes (see [Chinese translation bot](../../get-started/branches-and-prs/#chinese-translation-bot-baselinejson)).
 
 Chinese guides follow one of three patterns:
 
@@ -36,7 +36,18 @@ Chinese guides follow one of three patterns:
 
 ## Onboard a new Chinese guide
 
-1. **Add `page.yaml` on a same-repo branch**: Create `localized-docs/zh-CN/guides/pages/<page-id>/page.yaml` pointing to `en_source.shared_page` or `en_source.cloud_page` (or setting `mode: zh_only`), and merge to `master` (do not fork; see [The pull request lifecycle](../../get-started/branches-and-prs/#the-pull-request-lifecycle)). Your AI agent can scaffold this file from an existing page.
+1. **Add `page.yaml` on a same-repo branch**: Create `localized-docs/zh-CN/guides/pages/<page-id>/page.yaml` pointing to `en_source.shared_page` or `en_source.cloud_page` (or setting `mode: zh_only`), and merge to `master` (do not fork; see [The pull request lifecycle](../../get-started/branches-and-prs/#the-pull-request-lifecycle)). For a translated shared guide, a minimal `page.yaml` looks like this:
+
+   ```yaml
+   schema_version: 1
+   mode: incremental
+   en_source:
+     manual: guides
+     shared_page: trie-index-type
+   sync_policy: independent
+   ```
+
+   For `cloud_page` and `zh_only` templates and all supported fields, see [Chinese localized guide](../../write/reuse-and-config/#chinese-localized-guide). Your AI agent can scaffold this file from an existing page.
 2. **Generate or write `source.md`**:
    - For translated pages, wait for the next weekday **[translate zh guides](https://github.com/zilliztech/zdoc/actions/workflows/translate-zh-guides.yml)** run (or dispatch it manually) to open the first-translation PR, then review and merge.
    - For `zh_only` pages, author `source.md` directly in your PR.

@@ -28,7 +28,16 @@ cloud-docs/guides/pages/aws-kms/
 
 ## Create a new cloud-only guide
 
-1. **Create the page folder on a same-repo branch**: Add `cloud-docs/guides/pages/<page-id>/page.yaml` and `source.md` (do not fork; see [The pull request lifecycle](../../get-started/branches-and-prs/#the-pull-request-lifecycle)). Your AI agent can scaffold `page.yaml` from a sibling page with matching publish targets.
+1. **Create the page folder on a same-repo branch**: Add `cloud-docs/guides/pages/<page-id>/page.yaml` and `source.md` on a branch inside `zilliztech/zdoc` (do not fork; see [The pull request lifecycle](../../get-started/branches-and-prs/#the-pull-request-lifecycle)). A minimal SaaS-only `page.yaml` looks like this:
+
+   ```yaml
+   schema_version: 1
+   publish:
+     - manual: guides
+       path: tutorials/management/cost-management/cost-optimization
+   ```
+
+   Add a `guides-byoc` entry if the page also publishes to BYOC, or `metadata.beta` for a status badge (see [Cloud-only English guide](../../write/reuse-and-config/#cloud-only-english-guide)). Your AI agent can scaffold this folder from a sibling page.
 2. **Open a PR and merge to `master`**: Wait for any image offload and `cloud-docs-validate` to turn green, get review, and click **Squash and merge**.
 3. **Register in navigation**: Register the page in [Sidebar navigation](../sidebar-navigation/) (add `channel: next` if it should preview on UAT first; see [Release channels and retirement](../release-channels/)).
 

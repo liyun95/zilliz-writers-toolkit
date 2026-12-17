@@ -48,7 +48,7 @@ export default defineConfig({
           ],
           customSets: [
             {
-              label: 'Get Started',
+              label: 'Get started',
               description: 'Documentation architecture, repository relationships, routing map, and PR/AI collaboration rules.',
               paths: ['get-started/**'],
             },
@@ -69,7 +69,7 @@ export default defineConfig({
       ],
       sidebar: [
         {
-          label: 'Get Started',
+          label: 'Get started',
           items: [
             { label: 'Docs architecture and routing map', slug: 'get-started/routing-map' },
             { label: 'Branches, PRs, and automation', slug: 'get-started/branches-and-prs' },

@@ -48,7 +48,7 @@ Once a Shared Guide is onboarded, decide where each change belongs before openin
 
 When layering Cloud-specific differences in `page.yaml`, transforms support three operations: **`add`** (for example, adding a Cloud CLI or cURL tab), **`replace`** (swapping a Milvus-only note or code line), and **`remove`** (hiding a self-hosted section). For exact Named Block and `transforms` syntax, see [Reuse, variables, and page.yaml](../../write/reuse-and-config/).
 
-## Sync upstream Milvus updates and promote to Production
+## Sync upstream Milvus updates and promote to production
 
 Upstream changes reach Production in two deliberate stages so open-source Milvus edits never break live Zilliz Cloud pages.
 
@@ -63,7 +63,7 @@ When reviewing a `shared-update/*` PR:
 3. **Adjust Cloud overrides on the same branch if needed**: If an upstream rewrite affects a Cloud note or CLI tab, update `page.yaml` or `cloud-*.md` directly on the PR branch so Cloud differences stay aligned.
 4. **Mark ready for review and click Squash and merge**: Merging advances **`next` (UAT) only**. Production (`current`) stays pinned to the previous verified commit until you promote it.
 
-### Promote verified UAT pages to Production
+### Promote verified UAT pages to production
 
 Once the updated pages render cleanly on English UAT:
 
@@ -79,6 +79,6 @@ Normally, `lock.yaml` only pins commits already merged into milvus-docs. Use the
 2. **Ship to Production before upstream merges (optional)**: If Zilliz Cloud releases while the milvus-docs PR is still open, dispatch the same workflow again with `promote: true` to also publish to Production (`variant-current.md`). UAT adoption must exist first so Production never runs ahead of UAT.
 3. **Reconcile once milvus-docs merges**: After the upstream PR lands, the daily pin-drift watchdog flags that reconciliation is pending and includes a line diff. Have your AI agent remove the temporary `variant-*` files and re-pin `lock.yaml` onto the merged upstream commit so the page returns to normal shared tracking.
 
-:::note[Existing Shared Guides only]
+:::note[Existing shared guides only]
 Variant adoption applies only to pages that already exist in both milvus-docs and `shared-docs/guides/pages/`. A brand-new page waits for the upstream PR to merge before onboarding.
 :::

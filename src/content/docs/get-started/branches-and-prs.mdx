@@ -44,7 +44,7 @@ Whether you open a PR yourself or a scheduled workflow opens one for you to revi
 
 Three bots handle routine bookkeeping across zdoc PRs so writers do not have to manage version pins, image hosting, or English-to-Chinese diff tracking by hand.
 
-### Shared Docs Lock and Sync (`lock.yaml`)
+### Shared docs lock and sync (`lock.yaml`)
 
 Shared Guides pull their base content from milvus-docs. Rather than pulling the latest upstream commit live (which could silently change Zilliz Cloud Production), each Shared Guide pins two upstream commits in a bot-managed `lock.yaml` file:
 
@@ -56,10 +56,10 @@ next: 3e6b7499cbfcb6b5a365fb1f084a74836f625fc2     # UAT preview version
 
 When you open a PR to onboard a new shared guide, the **Lock Bot** commits this initial `lock.yaml` automatically. When milvus-docs updates later, a scheduled workflow opens a review PR that moves `next` only, leaving `current` unchanged until explicit promotion. Never edit `lock.yaml` by hand. For full review, promotion, and onboarding steps, see [Shared user guides](../../workflows/shared-guides/).
 
-### Image Offload Bot
+### Image offload bot
 
 Storing large PNG screenshots directly in Git bloats the repository, while external links often break. When you paste local screenshots into `./assets/` on a cloud-only or Chinese guide PR, the **Image Offload Bot** uploads them to **Amazon S3** (English) or **Aliyun OSS** (Chinese), rewrites your Markdown links to permanent URLs, and removes the binary files from your branch. For paste rules and screenshot standards, see [Images and screenshots](../../write/images-and-screenshots/) and [Cloud-only user guides](../../workflows/cloud-only-guides/).
 
-### Chinese Translation Bot (`.baseline.json`)
+### Chinese translation bot (`.baseline.json`)
 
 To keep translated Chinese guides aligned with English without overwriting human phrasing edits, each tracked page stores a bot-managed English snapshot in `.baseline.json`. Whenever published English docs change, the **Translation Bot** translates only the changed sections, updates `.baseline.json`, and opens a review PR with required CI checks already running. Never edit `.baseline.json` by hand. For review, confirmation checkboxes, and timing switches, see [Chinese user guides (zh-CN)](../../workflows/chinese-guides/).

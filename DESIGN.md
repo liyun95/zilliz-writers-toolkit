@@ -13,7 +13,7 @@ The documentation shell uses a **100% full-width 3-column edge-to-edge layout** 
 | **Left sidebar** (navigation) | `17.5rem` (`280px`) fixed flush left | `#f4f4f6` | `#121621` | Collapsible top-level groups; only active section expanded by default |
 | **Main reading column** | `calc(100% - 35rem)` track; inner prose `max-width: 49.375rem` (`790px`) centered | `#ffffff` | `#0f1219` | Symmetric white breathing room flanks the reading column on 1440px–2560px viewports |
 | **Right TOC** (`On this page`) | `17.5rem` (`280px`) fixed flush right | `#f9f9fa` | `#121621` | Sticky viewport height, hairline left border, zero dead whitespace to its right |
-| **Top header** | Full width, `3.5rem` (`56px`) height | `#ffffff` | `#0f1219` | Site title + 3 primary section links (`Get Started`, `Workflows`, `Write`) + Search (`⌘K`) + GitHub + Theme toggle |
+| **Top header** | Full width, `3.5rem` (`56px`) height | `#ffffff` | `#0f1219` | Site title + 3 primary section links (`Get started`, `Workflows`, `Write`) + Search (`⌘K`) + GitHub + Theme toggle |
 
 ### Breakpoints
 - `>= 72rem` (`1152px`): full 3-column layout (`left sidebar | centered main | right TOC`).

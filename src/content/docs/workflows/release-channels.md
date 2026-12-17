@@ -53,7 +53,7 @@ Use `<NextChannel>` when a **Cloud-Only English page (`cloud-docs/guides/`)** or
 
 2. **Launch to Production**: Delete `<NextChannel action="exclude">` blocks, remove the `<NextChannel action="include">` wrapper tags (keeping the updated text inside), and merge to `master`.
 
-:::note[What about Shared Guides and translated Chinese pages?]
+:::note[What about shared guides and translated Chinese pages?]
 Do not hand-write `<NextChannel>` in those two tracks:
 
 - **Shared User Guides (`shared-docs/guides/`)**: Upstream updates are staged on UAT and promoted to Production automatically through `lock.yaml`; see [Sync upstream Milvus updates and promote to Production](../shared-guides/#sync-upstream-milvus-updates-and-promote-to-production).

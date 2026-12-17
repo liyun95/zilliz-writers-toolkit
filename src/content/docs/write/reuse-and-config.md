@@ -94,6 +94,7 @@ en_source:
   manual: guides
   cloud_page: cost-optimization        # Matching cloud-only <page-id>
 sync_policy: independent
+# Optional: omit publish to inherit the English page's guides path, or set it explicitly
 publish:
   - manual: guides                     # China site output path
     path: tutorials/management/cost-management/cost-optimization
@@ -114,10 +115,10 @@ metadata:
 | --- | --- | --- |
 | `schema_version` | Yes | Config schema version; always `1`. |
 | `mode` | Yes | Sync mode: `incremental` (automated weekday translation PRs), `paused` (stop opening PRs while keeping `.baseline.json`), `manual` (notify on English diffs without editing `source.md`), or `zh_only` (China-only original page). |
-| `en_source` | Conditional | Required unless `mode: zh_only` (forbidden when `mode: zh_only`). Sets `manual` (`guides`) and either `shared_page` or `cloud_page` (mutually exclusive). |
+| `en_source` | Conditional | Required unless `mode: zh_only` (forbidden when `mode: zh_only`). Sets `manual` (`guides`, default) and either `shared_page` or `cloud_page` (mutually exclusive English `page-id`). |
 | `sync_policy` | Optional | `independent` (default, Chinese ships on its own schedule) or `bilingual_sync` (English and Chinese launch together). |
 | `pause_reason` | Conditional | Required when `mode: paused` to explain why translation is paused. Pair with optional `follow_up` date or note. |
-| `publish` | Conditional | Declares China output `manual: guides` and `path`. Required on `zh_only` and cloud-only-translated pages. |
+| `publish` | Optional | Declares China output `manual: guides` and `path`. Translated pages can omit `publish` to inherit the English page's `guides` path automatically; set it on `zh_only` pages (or when a translated page needs a custom output path). |
 | `metadata` | Optional | Supports `beta` (see [Page status badges](#page-status-badges-metadatabeta)) and `displayed_sidebar: releasesSidebar` for Chinese release notes. |
 
 Never add deprecated `owner` or `feishu_record_id` keys to localized `page.yaml` files; CI rejects them because review routing lives in `.github/CODEOWNERS`.

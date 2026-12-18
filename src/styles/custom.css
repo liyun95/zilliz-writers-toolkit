@@ -336,6 +336,14 @@ starlight-toc a[aria-current='true'] {
   margin: 1.25rem 0;
 }
 
+/* Keep wide tables inside the reading column on small screens. */
+@media (max-width: 80rem) {
+  .sl-markdown-content table {
+    display: block;
+    overflow-x: auto;
+  }
+}
+
 .sl-markdown-content th {
   text-align: left;
   font-weight: 600;

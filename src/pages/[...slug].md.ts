@@ -11,7 +11,7 @@ export async function getStaticPaths() {
     }));
 }
 
-export const GET: APIRoute = ({ props }) => {
+export const GET: APIRoute = ({ props, site }) => {
   const { entry } = props;
   const header = [
     `# ${entry.data.title}`,
@@ -19,11 +19,16 @@ export const GET: APIRoute = ({ props }) => {
     '',
   ].join('\n');
 
-  const body = (entry.body ?? '')
+  // Copy page also works outside the handbook. Keep example links like
+  // ./faq-cluster intact and resolve sibling pages and section anchors.
+  const page = new URL(`${import.meta.env.BASE_URL.replace(/\/$/, '')}/${entry.id}/`, site);
+  const body: string = entry.body ?? '';
+  const markdown = body
     .replace(/^import\s+.+?from\s+['"][^'"]+['"];?\s*\n?/gm, '')
     .replace(/<[A-Z][A-Za-z0-9]*Diagram\s*\/>/g, '')
+    .replace(/\]\(((?:\.\.\/|#)[^\s)]+)\)/g, (_, href) => `](${new URL(href, page)})`)
     .trim();
-  const content = `${header}\n${body}\n`;
+  const content = `${header}\n${markdown}\n`;
 
   return new Response(content, {
     headers: {

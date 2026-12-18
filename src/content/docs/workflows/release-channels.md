@@ -1,42 +1,53 @@
 ---
 title: Release channels and retirement
-description: How UAT (next) and Production (current) channels work in zdoc, how to stage new pages or in-page edits, and how to safely retire or split live User Guides.
+description: Check current, NEXT, hidden and pending translations in Git TOC. Compare UAT and production sidebars, direct URLs and search, then launch or retire a guide.
 ---
 
-[zilliztech/zdoc](https://github.com/zilliztech/zdoc) drives both **UAT (`next`)** and **Production (`current`)** from one build. By default, every entry you merge to `master` publishes to both environments. Use release channels whenever you need UAT and Production to show different states temporarily:
+In [zilliztech/zdoc](https://github.com/zilliztech/zdoc), choose a whole page's release channel in the [Git TOC](../sidebar-navigation/#pages). An entry inherits its group's channel. At the root the default is `current`. A channel controls what readers can see **once that revision is deployed**.
 
-| `channel` value | Production | UAT | When to use |
-| --- | --- | --- | --- |
-| **`current`** (default when omitted) | Visible | Visible | Live documentation published to both environments. |
-| **`next`** | Hidden (404) | Visible | Unreleased pages or groups you want to preview on UAT before launch. |
-| **`retire-in-next`** | Visible | Hidden (404) | Live pages scheduled for removal or splitting so UAT previews the cleanup without breaking Production. |
+| Entry | UAT (`next`) | Production (`current`) |
+| --- | --- | --- |
+| `current` | Listed and accessible by URL | Listed and accessible by URL |
+| `channel: next` | Listed, URL opens with an unreleased-feature notice | Absent from navigation, direct URL returns 404 |
+| `channel: retire-in-next` | Absent from navigation, direct URL returns 404 | Listed and accessible by URL |
+| `status: hidden` | Reserved entry without an active page | Reserved entry without an active page |
+
+These results assume the page has one placement and its own route. A navigation move that keeps a route in both channels can leave the URL accessible in both.
+
+**Hidden is a registration status.** Use it for a [pending first translation](../chinese-guides/#translate-an-existing-english-guide). It supplies no UAT preview or access control. Pending describes missing translation files. Adding them does not remove `hidden`.
 
 ## Stage a new page or group (`channel: next`)
 
-Use `channel: next` in `toc/` when a feature has not launched yet and the whole page (or an entire sidebar group) should appear on UAT only. This works across all User Guide tracks (Shared, Cloud-Only, and Chinese).
+For an unreleased feature, add `channel: next` in the same PR as the new page or set it on the parent group. The [English tools section](https://github.com/zilliztech/zdoc/blob/master/toc/en/guides/tools.yaml) and [Chinese tools section](https://github.com/zilliztech/zdoc/blob/master/toc/zh-CN/guides/tools.yaml) both stage `google-antigravity-plugin`. Review each site's entry separately.
 
-1. **Stage on UAT**: Add `channel: next` to the page or group entry in the matching section YAML under [`toc/en/guides/`](https://github.com/zilliztech/zdoc/tree/master/toc/en/guides) or [`toc/zh-CN/guides/`](https://github.com/zilliztech/zdoc/tree/master/toc/zh-CN/guides). Because entries without `channel` default to `current` (both UAT and Production), always add `channel: next` for unreleased pages:
+```yaml
+- page: google-antigravity-plugin
+  label: Google Antigravity Plugin
+  channel: next
+```
 
-   ```yaml
-   - page: google-antigravity-plugin
-     label: Google Antigravity Plugin
-     channel: next                     # UAT only; hidden (404) on Prod
-   ```
+### Check navigation, direct URLs and search
 
-   On Production, `channel: next` entries are excluded from sidebars, search, sitemaps, `.md` copies, and `llms.txt`, and direct URLs return 404. If a PR adds a brand-new page to `toc/` without `channel: next`, `toc-validate` posts an inline warning in **Files changed** and a PR summary table so you can confirm whether it should ship straight to Production.
+On the matching UAT build, open **Tools → Agents & Prompts**. Test `/docs/google-antigravity-plugin` and `/docs/byoc/google-antigravity-plugin` directly. On the corresponding production build, a NEXT-only route should return 404 even if a search result still points to it.
 
-2. **Launch to Production**: When the feature ships, remove the `channel: next` line so the entry returns to default `current`, and merge to `master`:
+NEXT pages carry `noindex` and are omitted from the sitemap, static `.md` copies and `llms.txt`. English search uses a separate index. UAT visibility does not guarantee a search hit. The [Chinese local index can still show the title](https://github.com/zilliztech/zdoc/blob/master/runbook/release-channel-gating.md) on production. Verify the route itself. Keep confidential content off merged branches.
 
-   ```yaml
-   - page: google-antigravity-plugin
-     label: Google Antigravity Plugin  # No channel = live on UAT and Prod
-   ```
+### Launch a page explicitly
+
+When the feature is ready, open another reviewed PR. Remove `channel: next` if the parent resolves to `current`, or explicitly set `channel: current` for the launching entry. Here is the proposed English edit.
+
+```text
+-      - { page: google-antigravity-plugin, label: Google Antigravity Plugin, channel: next }
++      - { page: google-antigravity-plugin, label: Google Antigravity Plugin }
+```
+
+Check **TOC Production Publish Check** under `toc-validate`. A brand-new `current` page gets a warning. An existing `next` or `hidden` entry moving to `current` appears in the promotion summary. Neither a green check nor elapsed time launches a page. [Verify the release separately](../../get-started/branches-and-prs/#verify-the-deployment).
 
 ## Stage edits inside a live page (`<NextChannel>`)
 
-Use `<NextChannel>` when a **Cloud-Only English page (`cloud-docs/guides/`)** or a **China-only / manual Chinese page (`mode: zh_only` or `manual`)** is already live on Production (`current`), and you want to preview updated paragraphs or code lines on UAT without hiding the whole page.
+Use `<NextChannel>` for a paragraph or code change on an existing `current` page. You can write these tags in Cloud-only English guides and Chinese guides in `zh_only` or `manual` mode.
 
-1. **Stage on UAT**: Wrap UAT-only additions in `<NextChannel action="include">`. To swap existing wording cleanly, pair `<NextChannel action="exclude">` (Production only) with `<NextChannel action="include">` (UAT only):
+1. Wrap new text in `<NextChannel action="include">`. When replacing an existing paragraph, keep the old text in an `exclude` block for production.
 
    ```mdx
    <NextChannel action="exclude">
@@ -49,20 +60,20 @@ Use `<NextChannel>` when a **Cloud-Only English page (`cloud-docs/guides/`)** or
 
    For staging individual lines inside fenced code blocks (`# next-channel-start` / `# current-channel-start`), see [Reuse, variables, and page.yaml](../../write/reuse-and-config/#block-level-channel-gating-nextchannel). Do not use `<NextChannel>` inside a page whose `toc/` channel is already `next` or `retire-in-next`.
 
-   **Do not put confidential launches in `<NextChannel>`**: `<NextChannel>` is soft runtime gating. Prerendered HTML, `.md` copies, and `llms.txt` show the Production (`current`) view, but `include` text still ships in the browser JS bundle so UAT can render it. Keep embargoed changes on an unmerged branch until launch.
+   Prerendered HTML, `.md` copies and `llms.txt` show the production view. Both variants still ship in the browser JavaScript.
 
-2. **Launch to Production**: Delete `<NextChannel action="exclude">` blocks, remove the `<NextChannel action="include">` wrapper tags (keeping the updated text inside), and merge to `master`.
+2. To launch, delete `<NextChannel action="exclude">` blocks, remove the `<NextChannel action="include">` wrapper tags (keeping the updated text inside), and submit the change for review and release.
 
 :::note[What about shared guides and translated Chinese pages?]
-Do not hand-write `<NextChannel>` in those two tracks:
+Leave `<NextChannel>` tags to automation in these cases.
 
-- **Shared User Guides (`shared-docs/guides/`)**: Upstream updates are staged on UAT and promoted to Production automatically through `lock.yaml`; see [Sync upstream Milvus updates and promote to Production](../shared-guides/#sync-upstream-milvus-updates-and-promote-to-production).
-- **Translated Chinese Guides (`mode: incremental`)**: The weekday translation bot mirrors and cleans up `<NextChannel>` boundaries automatically from the English output; see [Review an automated translation PR](../chinese-guides/#review-an-automated-translation-pr).
+- **Shared user guides** use [explicit pin review and promotion](../shared-guides/#promote-a-verified-pin) for upstream changes.
+- **Incremental Chinese translations** inherit the tags from English. [Check that they match](../chinese-guides/#review-an-automated-translation-pr).
 :::
 
 ## Retire or split a live page (`retire-in-next`)
 
-Never hard-delete a live page directly from `toc/`. When retiring an obsolete page or splitting one live page into multiple new pages, use a two-stage rollout so Production never hits broken routes while UAT previews the final layout:
+Never hard-delete a live page directly from `toc/`. When retiring an obsolete page or splitting one live page into multiple new pages, use a two-stage rollout to preview the final layout on UAT before the production change:
 
 1. **Stage on UAT**: Mark the retiring page with `channel: retire-in-next`. If you are splitting or replacing it, add the replacement pages in the **same PR** using **new slugs** and `channel: next` (never reuse the old slug while the retiring page still exists):
 
@@ -76,10 +87,10 @@ Never hard-delete a live page directly from `toc/`. When retiring an obsolete pa
      channel: next                     # New slug; visible on UAT only
    ```
 
-2. **Remove and launch together**: Once UAT looks right, open one PR to `master` that removes the retired entry from `toc/`, deletes its source folder under `shared-docs/`, `cloud-docs/`, or `localized-docs/`, and deletes `channel: next` from any replacement pages:
+2. **Review removal and launch together**: Once UAT looks right, open one PR to `master` that removes the retired entry from `toc/`, deletes its source folder under `shared-docs/`, `cloud-docs/`, or `localized-docs/`, and deletes `channel: next` from any replacement pages:
 
    ```yaml
-   # Step 2: Old page deleted; replacement pages live on UAT and Prod
+   # Step 2: Replacement pages eligible for both deployments
    - page: api-keys
    - page: service-accounts
    ```

@@ -19,7 +19,7 @@ Paste screenshots directly into `source.md` in VS Code (`Cmd+V` or `Ctrl+V`). Th
 ![Add CMEK dialog with AWS KMS selected](./assets/add-cmek.png)
 ```
 
-- **Let the Image Offload Bot upload local files**: Commit `source.md` and `./assets/*` on a same-repo branch in zdoc (never a personal fork). The **Image Offload Bot** automatically uploads images to Amazon S3 (English) or Aliyun OSS (Chinese), rewrites links to permanent URLs, and removes `./assets/*` from your PR (see [Image Offload Bot](../../get-started/branches-and-prs/#image-offload-bot) for PR writeback and rebase details).
+- **Let the Image Offload Bot upload local files**: Commit `source.md` and `./assets/*` on a same-repo branch in zdoc (never a personal fork). The **Image Offload Bot** automatically uploads images to Amazon S3 (English) or Aliyun OSS (Chinese), rewrites links to permanent URLs, and removes `./assets/*` from your PR (see [Image Offload Bot](../../get-started/branches-and-prs/#image-offload-bot) for how to review the bot commit).
 - **Avoid untrusted hosts**: Never paste `feishu.cn` links or temporary external image URLs (`CLOUD_UNTRUSTED_IMAGE_URL`).
 - **Write descriptive alt text**: Describe the UI state shown (such as `Add CMEK dialog with AWS KMS selected`), never generic labels like `image` or `screenshot`.
 

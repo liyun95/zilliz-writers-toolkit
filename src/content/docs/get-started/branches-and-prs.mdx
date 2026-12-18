@@ -1,57 +1,64 @@
 ---
 title: Branches, PRs, and automation
-description: Understand how master and dev work in zdoc, how a PR moves through automated bots, CI, and review, and what bots handle across Shared, Cloud-Only, and Chinese User Guides.
+description: Follow a Guides PR from master through the sync PR, Fetch or Git Publisher, dev and Jenkins UAT. Check what is live before requesting a production release.
 ---
 
 import BranchFlowDiagram from '../../../components/BranchFlowDiagram.astro';
 import PrLifecycleDiagram from '../../../components/PrLifecycleDiagram.astro';
 
-Once you know where an edit belongs, every change in [zilliztech/zdoc](https://github.com/zilliztech/zdoc) moves through a **pull request (PR) to `master`**, where automated bots handle routine bookkeeping, CI validates your files, a teammate reviews them, and scheduled jobs publish them.
-
-For quick wording tweaks or Chinese translation reviews, edit directly in the GitHub web UI. For new pages, screenshots, or multi-file changes, most writers work on a local clone paired with an AI coding agent (see [Work with AI agents](../ai-agents/)).
+Open a pull request (PR) against `master` in [zilliztech/zdoc](https://github.com/zilliztech/zdoc). For a new English guide, include **the content, `page.yaml` and its Git sidebar entry in the same PR**. For a move, [change only the sidebar](../../workflows/sidebar-navigation/#move-a-page-without-changing-its-url).
 
 ## How `master` and `dev` work
 
-zdoc separates **where writers edit** (`master`) from **what the site builds and serves** (`dev`):
+Writers review source on `master`. Automation owns `dev`, the branch Jenkins builds for user acceptance testing (UAT). Leave generated files under `content/`, `generated/` and `i18n/ja-JP/` alone. A merge confirms source review. Check the deployed revision before testing a page.
 
-<BranchFlowDiagram />
-
-| Branch | Purpose | Who writes here | What writers do |
-| --- | --- | --- | --- |
-| **`master`** | Authoring source, where all edits and reviews happen | Writers, AI agents, and reviewed PRs | Edit source files and open PRs (see [Docs architecture and routing map](../routing-map/) for folder paths). |
-| **`dev`** | Publication state containing compiled docs and site manifests | Automation only (publication pipeline) | Read-only. Never commit or open PRs against `dev`. |
-
-After your PR merges to `master`, zdoc's publication pipeline compiles approved changes into `dev` so the Global and China sites can deploy them.
-
-Even on `master`, some metadata files are maintained exclusively by automation rather than writers. Leave those bot-managed files untouched; the bot overview below explains what each one does.
-
-:::note[Editing milvus-docs instead of zdoc?]
-When updating shared Milvus content or generic SDK examples in [milvus-io/milvus-docs](https://github.com/milvus-io/milvus-docs), open your PR against the **`v3.0.x`** tracking branch rather than `master`. Once merged there, zdoc's daily Shared Guides workflow pulls the change into zdoc as a review PR; zdoc's Lock and Image Offload bots do not run in milvus-docs.
+:::note[Publication status on 18 December 2026]
+Git navigation is active (`GUIDES_TOC_SOURCE=git`). [Fetch](https://github.com/zilliztech/zdoc/actions/workflows/fetch-docs.yml) still generates Guides. The separate `GUIDES_PUBLISH_MODE` switch is unset and [the proposed workflow](https://github.com/zilliztech/zdoc/pull/2440) is pending. Writers use Git in either case. There is no Feishu Bot step.
 :::
 
 ## The pull request lifecycle
 
-Whether you open a PR yourself or a scheduled workflow opens one for you to review, every PR in zdoc follows four steps:
-
 <PrLifecycleDiagram />
 
-1. **Open a PR against `master` inside zilliztech/zdoc (do not fork)**: Create your branch inside the main repository rather than a personal fork, because automated bots need write access to commit back to your PR branch.
-2. **Bots may commit to your PR branch**: Depending on which track you edit, a bot may add a follow-up commit (such as binding an upstream commit or offloading local screenshots). Whenever a bot commits to your branch, sync locally (`git pull --rebase`, or ask your agent to rebase) before pushing more edits.
-3. **CI checks run automatically**: GitHub Actions runs the validator for the folder you edited (`shared-docs-validate`, `cloud-docs-validate`, `localized-docs-validate`, or `toc-validate`). If a check fails, look up the fix in [Troubleshooting](../../workflows/troubleshooting/).
-4. **Review and squash-merge**: Review routes automatically through `.github/CODEOWNERS` (such as `@zilliztech/techcomms`). Once approved and green, click **Squash and merge**. zdoc's publication pipeline then compiles your changes into `dev` (for Shared Guide upstream updates, merging advances UAT only until you run promotion).
+1. Start a branch inside zdoc so the image and lock bots can write back. For common Milvus content, start upstream in [milvus-io/milvus-docs](https://github.com/milvus-io/milvus-docs) on `v3.0.x` and [review the resulting pin update](../../workflows/shared-guides/#review-an-upstream-update).
+2. Inspect any bot commits before continuing. If the branch changed unexpectedly, stop and [check its history](../../workflows/troubleshooting/#pr-push-and-image-offload).
+3. Open **Checks** on the latest commit. Look for `cloud-docs-validate`, `shared-docs-validate` or `localized-docs-validate` for the source, and `toc-validate` for navigation and page configuration. Check the **TOC Production Publish Check** summary for unintended additions to `current`.
+4. Ask the [code owners](https://github.com/zilliztech/zdoc/blob/master/.github/CODEOWNERS) or the relevant Guides reviewer to verify the text, manuals and [release channel](../../workflows/release-channels/). After approval and required checks pass, merge and keep the merge SHA.
+
+## Track a merge through UAT
+
+Open [sync master tooling to dev](https://github.com/zilliztech/zdoc/actions/workflows/sync-master-tooling-to-dev.yml) in **Actions**. The sync job shares the `docs-production-dev` queue with other writers to `dev`. It validates the exact sync PR candidate and rechecks the baseline before merging, or reports that the revision is already synced.
+
+<BranchFlowDiagram />
+
+| `GUIDES_PUBLISH_MODE` | Where to look for the generated page |
+| --- | --- |
+| Unset or `fetch` (current) | Sync carries source and tooling. Check the relevant English or Chinese Guides assembly and publication result in Fetch. |
+| `shadow` (planned) | Fetch still publishes. The sync PR can merge, then the Guides stage compares a Git candidate without publishing Guides or uploading images. |
+| `git` (planned) | A push to protected `master` starts the normal flow. Git Publisher runs after sync in the same queue. No scheduled Guides Fetch is needed. |
+
+### Check the Git candidate after cutover
+
+The queued job can include later reviewed commits. Check the resolved `master` SHA and `dev` baseline in the summary. Git Publisher generates the affected sites and checks the inventory, sidebars and site builds on the actual candidate before writing to `dev`. English checks include the Japanese build. Use **Validate and publish Git Guides** to check the result.
+
+For a write, look for `publication.json` in `guides-git-publication-<run_id>-<run_attempt>`. Confirm the affected site and resulting commit. A sync alone, a shadow comparison, a state-only change or a skipped job cannot prove that the page reached `dev`. Scheduled sync can catch up on missed changes. An explicit `tooling_sha` dispatch only syncs tooling.
+
+### Verify the deployment
+
+Ask the release owner for the successful Jenkins UAT build for the intended site. Match its source SHA to the published `dev` revision, or verify that the deployed revision includes it. Check both the sidebar and the direct URL in each affected manual. For a Shared update, [check the English UAT evidence](../../workflows/shared-guides/#promote-a-verified-pin) before requesting promotion.
+
+Production needs separate approval and a [verified release](https://github.com/zilliztech/zdoc/blob/master/README.md#release-verification-uat--production). Queue time and build duration vary. If the page is missing, [trace the first missing result](../../workflows/troubleshooting/#after-merge).
 
 ## Automated bots you will encounter
 
-Three bots handle routine bookkeeping across zdoc PRs so writers do not have to manage version pins, image hosting, or English-to-Chinese diff tracking by hand.
-
 ### Shared docs lock and sync (`lock.yaml`)
 
-Shared guides pull their base content from milvus-docs. Rather than pulling the latest upstream commit live (which could silently change Zilliz Cloud production), each shared guide pins two upstream commits in a bot-managed `lock.yaml` file: `next` (English UAT) and `current` (production). When you open a PR to onboard a new shared guide, the **Lock Bot** commits the initial `lock.yaml` automatically; later weekday sync PRs move `next` only, leaving `current` unchanged until explicit promotion. Never edit `lock.yaml` by hand. For the `lock.yaml` format, onboarding, and promotion steps, see [Shared user guides](../../workflows/shared-guides/#how-a-shared-guide-works).
+The lock bot pins the upstream revision for a [new Shared guide](../../workflows/shared-guides/#onboard-a-new-shared-guide). Later update PRs move the preview pin. Writers review the diff and leave `lock.yaml` to automation.
 
 ### Image offload bot
 
-Storing large PNG screenshots directly in Git bloats the repository, while external links often break. When you paste local screenshots into `./assets/` on a cloud-only or Chinese guide PR, the **Image Offload Bot** uploads them to **Amazon S3** (English) or **Aliyun OSS** (Chinese), rewrites your Markdown links to permanent URLs, and removes the binary files from your branch. For paste rules and screenshot standards, see [Images and screenshots](../../write/images-and-screenshots/) and [Cloud-only user guides](../../workflows/cloud-only-guides/).
+For local screenshots in `./assets/`, the bot uploads English images to Amazon S3 and Chinese images to Aliyun OSS, rewrites the links and removes the binaries. [Review the rewritten links](../../write/images-and-screenshots/) on the latest commit.
 
 ### Chinese translation bot (`.baseline.json`)
 
-To keep translated Chinese guides aligned with English without overwriting human phrasing edits, each tracked page stores a bot-managed English snapshot in `.baseline.json`. Whenever published English docs change, the **Translation Bot** translates only the changed sections, updates `.baseline.json`, and opens a review PR with required CI checks already running. Never edit `.baseline.json` by hand. For review, confirmation checkboxes, and timing switches, see [Chinese user guides (zh-CN)](../../workflows/chinese-guides/).
+The [weekday Chinese workflow](../../workflows/chinese-guides/#review-an-automated-translation-pr) compares tracked English output on `dev` with the saved baseline and can open a review PR. Leave `.baseline.json` to the bot. SDK Reference stays on its own Fetch path. The [Japanese Translation Dispatcher](https://github.com/zilliztech/zdoc/actions/workflows/translation-dispatcher.yml) schedules eligible work separately. An English build does not guarantee that either translation is ready.

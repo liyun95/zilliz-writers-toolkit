@@ -23,7 +23,7 @@ localized-docs/zh-CN/guides/pages/trie-index-type/
 New pages default to **SaaS**. Use `publish` to choose a custom output path or publish to BYOC. For example, [Prometheus monitoring](https://github.com/zilliztech/zdoc/blob/master/localized-docs/zh-CN/guides/pages/prometheus-monitoring/page.yaml) lists both manuals. See the [Chinese configuration reference](../../write/reuse-and-config/#chinese-localized-guide).
 
 :::note[Editing an existing page]
-Keep existing `publish` entries and paths. Removing a custom `publish` block restores the defaults and can move the generated files. Some older translations, including the Trie index guide, already publish to both manuals without a `publish` block. Adding only `guides` to one of those pages would remove the BYOC version.
+Keep existing `publish` entries and paths. [Quick Start](https://github.com/zilliztech/zdoc/blob/master/localized-docs/zh-CN/guides/pages/quick-start/page.yaml) explicitly lists both manuals. [Trie index](https://github.com/zilliztech/zdoc/blob/master/localized-docs/zh-CN/guides/pages/trie-index-type/page.yaml) has no `publish` block but keeps both manuals through the [legacy compatibility list](https://github.com/zilliztech/zdoc/blob/master/packages/docs-tooling/src/localized-docs/core/legacy-publish.ts). Adding just `guides` there would remove BYOC. For a wording change, edit only `source.md` and check both routes.
 :::
 
 ## Onboard a new Chinese guide
@@ -43,15 +43,21 @@ Create a folder for your page ID and add the same ID to the appropriate section 
 
    The bot reads the English SaaS guide (`en_source.manual: guides`) and Chinese updates can ship independently (`sync_policy: independent`). The new page inherits only the English `guides` path. If the English page is BYOC-only, select `en_source.manual: guides-byoc` and set `publish` explicitly.
 
-2. In the same PR as `page.yaml`, add a hidden entry to the section’s `pages` list. Merge this PR to register the page while the translation is pending.
+2. In the same PR as `localized-docs/zh-CN/guides/pages/fmindex-index-type/page.yaml`, add a hidden entry under the appropriate group in `toc/zh-CN/guides/development.yaml`. With both `source.md` and `.baseline.json` absent, the incremental page is `pending-initial-translation`. It has no output. Creating only one file fails validation.
 
    ```yaml
    - page: fmindex-index-type
      status: hidden
    ```
 
-3. Wait for the next weekday [translation run](https://github.com/zilliztech/zdoc/actions/workflows/translate-zh-guides.yml), or run it manually with your page ID and `dry_run: false`. [Review the first draft](#review-an-automated-translation-pr) and merge the bot’s PR containing `source.md` and `.baseline.json`.
-4. Once both files are on `master`, replace the hidden entry with `- fmindex-index-type` to publish on UAT and Production, or use `- { page: fmindex-index-type, channel: next }` for [UAT preview](../release-channels/).
+3. Merge the registration after review. Once verified English output is available on `dev`, the weekday workflow can prepare a draft. [Review the translation PR](#review-an-automated-translation-pr) containing both `source.md` and the bot-managed `.baseline.json`.
+4. After both files reach `master`, change the entry in a reviewed PR. This example opts into UAT. For a launch, confirm the effective [channel](../release-channels/) before removing `hidden`.
+
+```text
+ - page: fmindex-index-type
+-  status: hidden
++  channel: next
+```
 
 ### Create a China-only original page (`zh_only`)
 
@@ -62,29 +68,42 @@ schema_version: 1
 mode: zh_only
 ```
 
-The default output is `content/zh-CN/guides/tutorials/<page-id>.md`. Use the page ID alone in the sidebar for a live page, or add `channel: next` to preview it on UAT. Merge after review and validation.
+The default output is `content/zh-CN/guides/tutorials/<page-id>.md`. Use the page ID alone in the sidebar to inherit the parent channel, or add `channel: next` to preview it on UAT. Merge after review and validation.
 
 ## Review an automated translation PR
 
-On weekdays at **08:00 Beijing time (00:00 UTC)**, **[translate zh guides](https://github.com/zilliztech/zdoc/actions/workflows/translate-zh-guides.yml)** compares each tracked page's `.baseline.json` against the latest published English `dev` build. When English changes, the bot translates only the changed sections (preserving your earlier Chinese edits verbatim) and opens or updates one rolling PR (`translate/zh-guides-<page-id>`). Required `master` CI checks trigger automatically on PR creation (no `Approve and run` needed), and bot PRs never auto-merge.
+[Translate zh guides](https://github.com/zilliztech/zdoc/actions/workflows/translate-zh-guides.yml) is scheduled Monday through Friday at 08:00 Beijing time (00:00 UTC). It compares the saved English baseline with published English output on `dev` and can open or update a rolling PR (`translate/zh-guides-<page-id>`). Review the resulting text, including any previous manual edits.
 
 1. **Read the PR summary and embedded English diff**: Check what changed in English, whether it affects UAT (`<NextChannel>`) only or production, and whether the bot flagged any confirmation items.
-2. **Polish `source.md` right in GitHub (if needed)**: Ignore `.baseline.json`. Click **Files changed** → `...` → **Edit file** to adjust phrasing or console UI labels directly on the PR branch. Future incremental runs preserve your manual edits.
+2. **Polish `source.md` right in GitHub (if needed)**: Ignore `.baseline.json`. Click **Files changed** → `...` → **Edit file** to adjust phrasing or console UI labels directly on the PR branch. Pay particular attention to paragraphs that changed upstream.
 3. **Clear confirmation items (if any) and merge**:
-   - **0 confirmation items**: Required checks are already green. Click **Approve** and **Squash and merge**.
+   - **0 confirmation items**: Check the latest results and obtain review before merging.
    - **With confirmation items**: When the bot flags items needing human judgment (such as console UI labels, terminology, or structural changes), it adds a Markdown checklist to the PR body:
 
      ```markdown
      - [ ] **核对控制台 UI 标签**（`ui_label` · `## 配置密钥`）：确认 `<UI>` 标签与中文控制台一致
      ```
 
-     `localized-docs-validate` holds the PR red until every box is checked. After checking the boxes in the PR body, validation re-runs automatically and turns green in about 40 seconds; then click **Approve** and **Squash and merge**.
+     `localized-docs-validate` holds the PR red until every box is checked. The designated reviewer should verify each item and mark it complete in the PR body, then check the new validation result.
 
 ## Make direct edits and handle timing differences
 
-You can open a direct PR editing `localized-docs/zh-CN/guides/pages/<page-id>/source.md` at any time; future incremental bot runs preserve your manual edits.
+For a direct edit, change `localized-docs/zh-CN/guides/pages/<page-id>/source.md` on a same-repository branch. Use the [image bot](../../write/images-and-screenshots/) for Chinese screenshots. Inspect its commit before continuing.
 
-- **Chinese console screenshots**: On a same-repo branch in zdoc (do not fork), paste screenshots in VS Code so `.vscode/settings.json` saves them into `./assets/`. Right after opening the PR, `localized-docs-validate` fails briefly with `CLOUD_LOCAL_IMAGE_FORBIDDEN`. That initial red check is expected: wait 1 to 2 minutes for the **Image Offload Bot** to upload them to **Aliyun OSS**, rewrite your links, and re-run validation to green. Run `git pull --rebase` before pushing follow-up edits; see [Images and screenshots](../../write/images-and-screenshots/).
+The legacy translation `trie-index-type` still reaches SaaS and BYOC without an explicit `publish` block. To change its label, leave `page.yaml` intact and edit just `toc/zh-CN/guides/development.yaml`.
+
+```text
+-          - trie-index-type
++          - { page: trie-index-type, label: Trie 索引 }
+```
+
+Verify `/docs/trie-index-type` and `/docs/byoc/trie-index-type` on Chinese UAT. Run the TOC check for a navigation change. For committed localized source edits also run the second command from the zdoc root.
+
+```bash
+pnpm docs-tooling toc validate --site zh-CN
+pnpm docs-tooling localized-docs pr-check \
+  --root localized-docs/zh-CN/guides --base origin/master --head HEAD
+```
 
 When a feature ships later in China or diverges from the English guide, adjust the page's sync behavior instead of fighting repeated translation PRs:
 

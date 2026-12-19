@@ -3,14 +3,26 @@ title: Troubleshooting
 description: Diagnose and fix PR push rejections, Image Offload errors, Shared Guide pin or Named Block failures, Chinese translation blocks, sidebar validation errors, and MDX build errors in zdoc.
 ---
 
-When a PR check turns red in [zilliztech/zdoc](https://github.com/zilliztech/zdoc), jump straight to the workflow section below (or search for the exact error code with `⌘K` / `Ctrl+K`). You can also paste the failing error line from GitHub Actions directly to your AI agent to apply the fix.
+In [zilliztech/zdoc](https://github.com/zilliztech/zdoc), open the PR's **Checks** tab, select the failing job on the latest commit and open **Details**. Start with the first error and its file path. Search this page for the exact code. For content or TOC failures, fix the same PR and ask the [code owner](https://github.com/zilliztech/zdoc/blob/master/.github/CODEOWNERS) to review.
+
+## After merge
+
+Save the PR link, page ID, language, manual, channel, merge SHA and failing run or build link. Share the first failed step and expected URL with the owner below.
+
+| Symptom | Check | Who can help |
+| --- | --- | --- |
+| Merged but absent from `dev` | Open [sync master tooling to dev](https://github.com/zilliztech/zdoc/actions/workflows/sync-master-tooling-to-dev.yml). Confirm that the run includes your merge and [check the publication result for your site](../../get-started/branches-and-prs/#find-the-published-revision). | Docs workflow maintainer for queue, sync or publication failures. Send content errors back to the author for a follow-up PR. |
+| Git candidate failed after sync | Inspect **Validate and publish Git Guides** and the `guides-checks-<run_id>-<run_attempt>` artifact if available. For a content error, open a fix PR against `master`. | Docs workflow maintainer if the candidate or publication receipt is missing. |
+| Fetch reports “The Git publisher owns Guides on dev” | Git Publisher handles Guides automatically. Follow the sync run for your merge. Select only Reference groups if you intended to run a Reference Fetch. | Docs workflow maintainer if a scheduled job explicitly requests Guides. |
+| `REMOTE_STATE_UNKNOWN` or evidence missing after a push | Stop. Do not retry a writer, edit `dev` or request promotion. | Release owner must reconcile candidate commits against `dev` and authenticate the evidence. |
+| Output exists but UAT is stale | Compare the Jenkins target, site, deployed SHA, route, manual and inherited channel. [Search can be misleading](../release-channels/#check-navigation-direct-urls-and-search). | Release owner for deployment issues, Guides reviewer for scope or channel errors. |
 
 ## PR push and image offload
 
 | Error or symptom | Cause | Fix |
 | --- | --- | --- |
-| `git push` rejected (`non-fast-forward`) | An automated bot (Image Offload Bot or Shared Docs Lock Bot) committed to your PR branch after your last local commit. | Sync locally with `git pull --rebase` (or ask your AI agent to rebase) before running `git push`. |
-| `CLOUD_LOCAL_IMAGE_FORBIDDEN` right after opening a PR | The zero-image-in-git check runs immediately when a PR opens and intentionally fails while local images still exist under `assets/`. | Wait 1 to 2 minutes for the Image Offload Bot to upload images to S3 or Aliyun OSS, rewrite your links, delete `assets/`, and re-trigger validation to green. |
+| `git push` rejected (`non-fast-forward`) | The remote branch changed. | Inspect the new commits, including image or lock bot changes. Reconcile known updates before continuing. Stop for unexpected changes and never force-push. |
+| `CLOUD_LOCAL_IMAGE_FORBIDDEN` right after opening a PR | The zero-image-in-git check runs immediately when a PR opens and intentionally fails while local images still exist under `assets/`. | Wait for the Image Offload Bot to upload images to S3 or Aliyun OSS, rewrite your links, delete `assets/`, and re-trigger validation to green. |
 | `CLOUD_FORK_IMAGE_OFFLOAD_UNSUPPORTED` | A PR carrying local images was opened from a personal fork, which cannot access upload credentials or bot writeback. | Close the fork PR and reopen it from a branch inside [zilliztech/zdoc](https://github.com/zilliztech/zdoc), or upload images separately and paste permanent URLs. |
 | `CLOUD_UNTRUSTED_IMAGE_URL` | A Markdown image link points to Feishu or an untrusted external host rather than the approved Zilliz image bed. | Paste the image locally in VS Code so it lands in `./assets/` and let the Image Offload Bot upload it cleanly. See [Images and screenshots](../../write/images-and-screenshots/). |
 
@@ -20,14 +32,16 @@ When a PR check turns red in [zilliztech/zdoc](https://github.com/zilliztech/zdo
 | --- | --- | --- |
 | `LOCK_FORK_PR` | A new Shared Guide PR was opened from a personal fork, so the Lock Bot cannot commit the initial `lock.yaml` back to the branch. | Push your branch directly to zilliztech/zdoc (not a fork) and reopen the PR against `master`. |
 | `LINE_NOT_FOUND` or missing Named block | Upstream [milvus-docs](https://github.com/milvus-io/milvus-docs) changed a targeted code line or renamed or removed a `<!-- doc:block:start id="..." -->` marker referenced in `transforms`. | Inspect the file and line in the CI log, update `transforms` in `page.yaml` (or restore the marker upstream), and push to the PR branch. |
-| `PIN_OFF_BRANCH` | A Shared Guide's `lock.yaml` points to a commit that is no longer reachable on the upstream tracking branch (for example, after an upstream history rewrite). | Open a re-pin PR targeting a valid commit on the upstream branch. |
-| `RECONCILIATION_PENDING` | An adopted Variant's upstream PR has merged in milvus-docs, but `variant-*` files are still present in the page folder. | Delete the `variant-*` files and re-pin the page onto the merged upstream commit. See [Shared user guides](../shared-guides/). |
+| `PIN_OFF_BRANCH` | A Shared Guide's `lock.yaml` points to a commit that is no longer reachable on the upstream tracking branch (for example, after an upstream history rewrite). | Ask the Shared Guides maintainer to verify the tracking branch and regenerate the pin. |
+| `RECONCILIATION_PENDING` | An adopted Variant's upstream PR has merged in milvus-docs, but `variant-*` files are still present in the page folder. | Ask the Shared Guides maintainer to reconcile the variant with the merged revision. See [Shared user guides](../shared-guides/). |
+
+If **Shared Guides promote** reports blocked pages, compare the selected IDs, both pins and the deployed English SHA with the [promotion requirements](../shared-guides/#promote-a-verified-pin). Send the summary and page IDs to the Shared Guides maintainer for lock or transform drift. Contact the release owner for missing deployment status, stale receipts or an image mismatch. Leave the pins unchanged until verified.
 
 ## Chinese user guides (zh-CN)
 
 | Error or symptom | Cause | Fix |
 | --- | --- | --- |
-| `localized-docs-validate` holds a `translate/zh-guides-*` PR | The automated translation flagged one or more confirmation items requiring human sign-off in the PR description. | Review and edit `source.md` if needed, then check off every confirmation checkbox in the PR description. Validation re-runs automatically against the live PR body and turns green in about 40 seconds. |
+| `localized-docs-validate` holds a `translate/zh-guides-*` PR | The automated translation flagged one or more confirmation items requiring human sign-off in the PR description. | Review and edit `source.md` if needed, then check off every confirmation checkbox in the PR description. Confirm that validation reruns against the latest PR body and check the result. |
 | `LOCALIZED_PUBLISH_SOURCE_MISSING` | A translation without `publish` cannot inherit an English SaaS path. | Check the English page ID and whether it belongs under `shared_page` or `cloud_page`. For an English BYOC-only page, set `en_source.manual: guides-byoc` and list the intended Chinese outputs under [`publish`](../../write/reuse-and-config/#chinese-localized-guide). |
 | Unknown field error in `page.yaml` | Deprecated `owner` or `feishu_record_id` keys are present in `localized-docs/zh-CN/guides/pages/<page-id>/page.yaml`. | Remove both keys; review routing is controlled by `.github/CODEOWNERS`. |
 | `<NextChannel>` parity or terminology check fails | A `<NextChannel action="include\|exclude">` tag was dropped or flipped relative to English, or a CI-checked term is inconsistent. | Keep `<NextChannel>` pairs aligned with English, and follow the CI message for approved terms (such as `External Collection` / `Managed Collection` and `Partition Key` / `Clustering Key`). See [Chinese user guides (zh-CN)](../chinese-guides/). |
@@ -36,10 +50,10 @@ When a PR check turns red in [zilliztech/zdoc](https://github.com/zilliztech/zdo
 
 | Error or symptom | Cause | Fix |
 | --- | --- | --- |
-| `TOC_ORPHAN_PAGE` | A Git-owned page folder exists under `shared-docs/`, `cloud-docs/`, or `localized-docs/`, but is not mounted in `toc/`. | Add the page ID to the matching [sidebar section](../sidebar-navigation/). For a [pending Chinese translation](../chinese-guides/#translate-an-existing-english-guide), use `status: hidden` until the bot’s first draft and baseline have merged. |
+| `TOC_ORPHAN_PAGE` | A Git-owned page folder exists under `shared-docs/`, `cloud-docs/`, or `localized-docs/`, but is not mounted in `toc/`. | Add a primary page entry to the matching [sidebar section](../sidebar-navigation/) in the same PR as the page. For a [pending Chinese translation](../chinese-guides/#translate-an-existing-english-guide), use `status: hidden` until the bot’s first draft and baseline have merged. |
 | `TOC_PAGE_NOT_FOUND` | A `toc/` YAML entry references a `<page-id>` that does not exist (typo, missing folder, or retired page still listed). | Fix the `<page-id>` spelling, commit the page folder on the same branch, or remove the stale entry. |
 | `TOC_TARGET_EXCEEDS_PAGE` | The selected manual falls outside the parent section or group’s scope, or the page does not publish to that manual. | Check the `targets` on the entry and its parents. For a new Chinese page that needs BYOC, choose a section and group that allow BYOC and list all intended manuals under `publish` in `page.yaml`. |
-| `TOC_DUPLICATE_SLUG` | The same `<page-id>` appears more than once as a regular page entry in the same manual. | Keep only one primary page entry and replace the second placement with a [Link entry](../sidebar-navigation/#links) pointing to `<page-id>`. |
+| `TOC_DUPLICATE_SLUG` | The same `<page-id>` appears more than once as a regular page entry in the same manual and channel. | Keep only one primary page entry and replace the second placement with a [Link entry](../sidebar-navigation/#links) pointing to `<page-id>`. |
 | `TOC_LINK_TARGET_UNRESOLVED` | A `toc/` shortcut `link` points to a nonexistent `<page-id>` or missing heading `#anchor`. | Verify the target `<page-id>` and heading anchor exist in the target manual and fix the `link` value. |
 | `TOC_INDEX_FILE_MISMATCH` | A `.yaml` file in `toc/en/guides/` or `toc/zh-CN/guides/` is not registered in `index.yaml`, or `index.yaml` points to a missing file. | Register every section YAML file in `index.yaml` (or remove unused files) so `index.yaml` and the folder stay in 1-to-1 sync. |
 

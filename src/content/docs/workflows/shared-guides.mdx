@@ -1,146 +1,104 @@
 ---
 title: Shared user guides
-description: How shared user guides work in zdoc, how to onboard a new shared page, where to make daily edits, how to sync upstream Milvus updates and promote UAT to production, and how to ship before an upstream PR merges.
+description: Register a Shared guide and its sidebar in one PR, inspect current and next pins, and check English UAT evidence before Shared Guides promote.
 ---
 
 import SharedGuideDiagram from '../../../components/SharedGuideDiagram.astro';
 
-Shared user guides cover topics shared by open-source Milvus and Zilliz Cloud. Common content and generic SDK examples live once in [milvus-io/milvus-docs](https://github.com/milvus-io/milvus-docs); [zilliztech/zdoc](https://github.com/zilliztech/zdoc) stores only the page configuration, Cloud-specific overrides, and version pins under [`shared-docs/guides/pages/`](https://github.com/zilliztech/zdoc/tree/master/shared-docs/guides/pages).
+A Shared guide reuses content from [milvus-io/milvus-docs](https://github.com/milvus-io/milvus-docs). [zilliztech/zdoc](https://github.com/zilliztech/zdoc) selects an exact upstream commit (a **pin**) and applies any Cloud-specific changes.
 
 ## How a shared guide works
 
-Every shared guide combines an upstream Markdown file in milvus-docs with a small page folder in zdoc, pinned by a bot-managed `lock.yaml` so you can verify upstream updates on UAT before shipping them to production:
-
 <SharedGuideDiagram />
 
-A page folder on zdoc `master` contains up to three file types (shown here using [`filtered-search`](https://github.com/zilliztech/zdoc/tree/master/shared-docs/guides/pages/filtered-search)):
+For example, [Filtered Search](https://github.com/zilliztech/zdoc/tree/master/shared-docs/guides/pages/filtered-search) adds two Cloud CLI tabs. Its `page.yaml` identifies the upstream file, both manuals and the rules that insert `cloud-standard-cli.md` and `cloud-iterative-cli.md`.
 
-```text
-shared-docs/guides/pages/filtered-search/
-├── page.yaml              # Upstream source, publish targets, transforms
-├── cloud-standard-cli.md  # Optional Cloud-only addition or replacement
-└── lock.yaml              # Bot-managed UAT (next) & Prod (current) pins
-```
-
-- **`page.yaml` (writer-authored)**: Points to the upstream file in milvus-docs, declares publish targets (one `page.yaml` can publish to both SaaS `guides` and BYOC `guides-byoc`), and lists any Cloud transforms. Pure-reuse pages such as [`delete-entities`](https://github.com/zilliztech/zdoc/tree/master/shared-docs/guides/pages/delete-entities) only need `page.yaml` and `lock.yaml`.
-- **`cloud-*.md` (writer-authored, optional)**: Holds Cloud-only additions or replacements referenced by `page.yaml`, such as Cloud CLI or cURL tabs (see [`filtered-search`](https://github.com/zilliztech/zdoc/tree/master/shared-docs/guides/pages/filtered-search)).
-- **`lock.yaml` (bot-managed, never hand-edit)**: Pins two upstream commits from milvus-docs: **`next`** (English UAT) and **`current`** (production). When both hold the same commit, UAT and production show the same version; when upstream updates arrive, automation moves `next` first so you can preview on UAT without touching live production:
-
-  ```yaml
-  schema_version: 1
-  current: 3e6b7499cbfcb6b5a365fb1f084a74836f625fc2  # Production version
-  next: 3e6b7499cbfcb6b5a365fb1f084a74836f625fc2     # UAT preview version
-  ```
+The bot manages `lock.yaml`. Its `current` and `next` pins select upstream text for production and English UAT builds respectively. Even identical pins do not prove what is deployed. The [TOC channel](../release-channels/) controls visibility of the **whole page**, independently of the pins.
 
 ## Onboard a new shared guide
 
-Before you can maintain a Milvus topic as a shared guide in zdoc, onboard its page folder once:
+1. Check that the upstream file is on `v3.0.x`. If you need to change specific passages for Cloud, first mark [Named blocks](../../write/reuse-and-config/#named-blocks-and-transforms-shared-guides) in milvus-docs.
+2. In one zdoc branch, add `page.yaml`, any overrides and the English TOC entry. Here is a reconstruction of [Delete Entities](https://github.com/zilliztech/zdoc/tree/master/shared-docs/guides/pages/delete-entities), an existing page with no overrides. Use a new ID for a real addition.
 
-1. **Mark Cloud boundaries in milvus-docs (optional)**: Skip this step if the Milvus page needs no Cloud-specific changes (pure reuse, like [`delete-entities`](https://github.com/zilliztech/zdoc/tree/master/shared-docs/guides/pages/delete-entities)). If specific paragraphs or code tabs differ on Zilliz Cloud, wrap those boundaries with Named block comments (`<!-- doc:block:start id="..." -->` ... `<!-- doc:block:end id="..." -->`) in milvus-docs first. See [Named blocks and transforms](../../write/reuse-and-config/#named-blocks-and-transforms-shared-guides).
-2. **Add the page folder on a same-repo branch in zdoc**: Create `shared-docs/guides/pages/<page-id>/page.yaml` (plus any `cloud-*.md` overrides) and open a PR against `master` inside `zilliztech/zdoc` (do not fork; see [The pull request lifecycle](../../get-started/branches-and-prs/#the-pull-request-lifecycle)). A minimal pure-reuse `page.yaml` looks like this:
+```yaml title="shared-docs/guides/pages/delete-entities/page.yaml"
+schema_version: 1
+source:
+  file: site/en/userGuide/insert-and-delete/delete-entities.md
+publish:
+  - manual: guides
+    path: tutorials/development/insert-and-delete/delete-entities
+  - manual: guides-byoc
+    path: tutorials/development/insert-and-delete/delete-entities
+```
 
-   ```yaml
-   schema_version: 1
-   source:
-     file: site/en/userGuide/insert-and-delete/delete-entities.md
-   publish:
-     - manual: guides
-       path: tutorials/development/insert-and-delete/delete-entities
-     - manual: guides-byoc
-       path: tutorials/development/insert-and-delete/delete-entities
-   ```
+Under **Insert & Delete** in [`toc/en/guides/development.yaml`](https://github.com/zilliztech/zdoc/blob/master/toc/en/guides/development.yaml), include this change in **the same PR**.
 
-   For optional fields (`metadata.beta`, title overrides, and `transforms`), see [Shared English guide](../../write/reuse-and-config/#shared-english-guide). Your AI agent can scaffold this file from a sibling page.
-3. **Wait for the lock bot and CI**: The **Shared Docs Lock Bot** commits the initial `lock.yaml` to your PR branch and `shared-docs-validate` compiles the page. Run `git pull --rebase` before pushing any follow-up edits.
-4. **Merge and register in navigation**: Squash-merge to `master`, then register the page in [Sidebar navigation](../sidebar-navigation/) (add `channel: next` if it should preview on UAT first; see [Release channels and retirement](../release-channels/)).
+```text
+       - { page: count-entities, label: Count }
++      - { page: delete-entities, label: Delete }
+```
+
+The entry inherits `current`. To stage an unreleased page, add `channel: next` to that entry. Open the [PR inside zdoc](../../get-started/branches-and-prs/#the-pull-request-lifecycle) against `master`. Let the lock bot add the initial pins. Check `shared-docs-validate` and `toc-validate` on the updated head before requesting review. Fix any [orphan](../troubleshooting/#sidebar-navigation-toc-validate) on this branch.
 
 ## Edit an existing shared guide
 
-Once a shared guide is onboarded, decide where each change belongs before opening a PR:
+| Change | Where to edit |
+| --- | --- |
+| Shared wording or generic SDK examples | milvus-docs on `v3.0.x`, followed by a pin update in zdoc |
+| Cloud-only steps or CLI tabs | [`shared-docs/guides/pages/`](https://github.com/zilliztech/zdoc/tree/master/shared-docs/guides/pages) in zdoc |
+| Reusable variables or product names | [`config/guides/en/`](https://github.com/zilliztech/zdoc/tree/master/config/guides/en) |
+| Milvus links that should point to Cloud | [`shared-docs/guides/links.yaml`](https://github.com/zilliztech/zdoc/blob/master/shared-docs/guides/links.yaml) |
 
-| What you want to change | Where to edit | What happens after merge |
-| --- | --- | --- |
-| Shared concepts, parameters, or generic SDK examples | [milvus-docs](https://github.com/milvus-io/milvus-docs) (`v3.0.x`) | The weekday `Shared Guides upstream update` workflow batches the change into a `shared-update/*` Draft PR in zdoc, advancing UAT (`next`). |
-| Cloud-only notes, Cloud CLI/cURL tabs, or hidden Milvus-only steps | [`shared-docs/guides/pages/`](https://github.com/zilliztech/zdoc/tree/master/shared-docs/guides/pages) in zdoc (`master`) | `shared-docs-validate` compiles and checks the page; zdoc's publication pipeline publishes your update. |
-| Shared variables or product-name replacements | [`config/guides/en/`](https://github.com/zilliztech/zdoc/tree/master/config/guides/en) in zdoc (`master`) | Applies across guides through zdoc's publication pipeline. |
-| Milvus-to-Cloud URL mappings | [`shared-docs/guides/links.yaml`](https://github.com/zilliztech/zdoc/blob/master/shared-docs/guides/links.yaml) in zdoc (`master`) | Rewrites matched upstream links across shared guides through zdoc's publication pipeline. |
+For a Cloud-only addition, target an existing upstream block. For example, [Filtered Search](https://github.com/zilliztech/zdoc/blob/master/shared-docs/guides/pages/filtered-search/page.yaml) uses this rule.
 
-In day-to-day maintenance, most edits fall into two patterns:
+```yaml
+transforms:
+  - operation: add
+    target:
+      block: filtered-search-standard
+      language: shell
+    content:
+      file: cloud-standard-cli.md
+```
 
-- **Editing shared content**: Open your PR in [milvus-io/milvus-docs](https://github.com/milvus-io/milvus-docs) (`v3.0.x`). Once merged, the update flows into zdoc through the two-stage sync and promotion flow below so you can check it on UAT before shipping to production.
-- **Layering Cloud-only differences**: Keep the shared wording in milvus-docs wrapped in a Named block, then declare an `add`, `replace`, or `remove` rule under `transforms:` in `page.yaml` (placing multi-line Cloud Markdown in a sibling `cloud-*.md` file):
-
-  ```markdown
-  <!-- In milvus-docs: wrap the target block -->
-  <!-- doc:block:start id="filtered-search-standard" -->
-  ...shared Milvus content and SDK tabs...
-  <!-- doc:block:end id="filtered-search-standard" -->
-  ```
-
-  ```yaml
-  # In zdoc: shared-docs/guides/pages/filtered-search/page.yaml
-  transforms:
-    - operation: add              # add | replace | remove
-      target:
-        block: filtered-search-standard
-        language: shell
-      content:
-        file: cloud-standard-cli.md
-  ```
-
-  For full `transforms` rules (including inline code-line replacements with `lines:`), see [Named blocks and transforms](../../write/reuse-and-config/#named-blocks-and-transforms-shared-guides).
+Check both pins when updating [transforms](../../write/reuse-and-config/#named-blocks-and-transforms-shared-guides). A shared rule can affect both versions.
 
 ## Sync upstream Milvus updates and promote to production
 
-Upstream edits in milvus-docs never go straight to live Zilliz Cloud production. Instead, `lock.yaml` separates updates into two gates so you can catch broken overrides or premature open-source changes on UAT first:
+### Review an upstream update
+
+On weekdays the [Shared Guides upstream update](https://github.com/zilliztech/zdoc/actions/workflows/shared-guides-update.yml) workflow can open a draft PR for a qualified batch. Check the affected pages, the bot's summary and each lock diff. In [PR #2192](https://github.com/zilliztech/zdoc/pull/2192), `shared-docs/guides/pages/ngram-index-type/lock.yaml` changed like this.
 
 ```text
-Starting state (UAT and production match)
-  current: A   <- live production
-  next:    A   <- English UAT
-
-        |  Stage 1: Merge daily upstream update PR (moves next only)
-        v
-  current: A   <- production stays unchanged
-  next:    B   <- UAT previews the new Milvus commit
-
-        |  Stage 2: Run Shared Guides promote & merge Promotion PR (moves current)
-        v
-  current: B   <- production updates to B (triggers weekday Chinese translation PR)
-  next:    B
+ current: 9db9964aaa628474a59c1af926752f6aa53fe64f
+-next: 9db9964aaa628474a59c1af926752f6aa53fe64f
++next: d77d971904344711aa851bb24635bb142e272fcb
 ```
 
-### Review a daily upstream update PR (advances UAT)
+The existing page stays on the default TOC channel. Review what changed in the new upstream revision, especially any blocks used by Cloud overrides. If the batch is blocked or a block has disappeared, ask the Shared Guides maintainer to reconcile it. Never patch a bot-managed lock by hand.
 
-On Beijing workdays (Monday to Friday at 06:37 UTC+8), the **[Shared Guides upstream update](https://github.com/zilliztech/zdoc/actions/workflows/shared-guides-update.yml)** workflow scans milvus-docs and opens a batched `shared-update/*` Draft PR in zdoc that updates only `next` in `lock.yaml`. You can also dispatch it manually in GitHub Actions whenever you want an immediate sync.
+### Inspect the source locally
 
-When reviewing a `shared-update/*` PR:
+From the zdoc root, point the command at a full local milvus-docs clone containing `v3.0.x` and the pinned commits.
 
-1. **Read the impact summary**: Check which pages changed, especially any upstream edit touching a block that Zilliz Cloud replaces or hides.
-2. **Verify `shared-docs-validate` is green**: If upstream renamed or removed a Named block referenced in `page.yaml`, CI fails safely while the previously pinned version remains live. See [Troubleshooting](../troubleshooting/) if a check fails.
-3. **Adjust Cloud overrides on the same branch if needed**: If an upstream rewrite affects a Cloud note or CLI tab, update `page.yaml` or `cloud-*.md` directly on the PR branch so Cloud differences stay aligned.
-4. **Mark ready for review and click Squash and merge**: Merging advances **`next` (English UAT) only**. Production (`current`) stays pinned to the previous verified commit until you promote it.
+```bash
+pnpm docs-tooling shared-docs inspect --shared-docs shared-docs/guides \
+  --page ngram-index-type --repo /path/to/milvus-docs
+```
 
-### Promote verified UAT pages to production
+Compare the expanded Markdown and Named blocks for both pins. This local view precedes Cloud transforms. After review and merge, [trace the publication](../../get-started/branches-and-prs/#track-a-merge-through-uat) and verify both manuals on English UAT.
 
-Once the updated pages render cleanly on English UAT, promote them to production in three steps:
+### Promote a verified pin
 
-1. **Verify on English UAT and note the Jenkins build number**: Check the updated pages on the English UAT preview site. To prove that these pages passed a real UAT build, open the internal Zilliz docs Jenkins release job (`zdoc-release`), locate the successful English UAT build in **Build History**, and note its positive integer build number (for example, `412` for `#412`).
-2. **Dispatch [Shared Guides promote](https://github.com/zilliztech/zdoc/actions/workflows/shared-docs-promote-guides.yml) on `master`**: Enter the UAT Jenkins build number (`jenkins_build`) and choose `all-eligible` (or specific comma-separated page IDs):
-   - First run with **`dry_run: true`**: Previews the exact pages and commit pins that will move without opening a PR.
-   - Then run with **`dry_run: false`**: Opens a single Promotion PR that updates `current` in `lock.yaml`.
-3. **Review and merge the Promotion PR**: Squash-merging advances `current` in `lock.yaml`, and zdoc's publication pipeline publishes those pages to production. Once the English update publishes, any Chinese guide tracking those pages automatically receives a weekday translation PR (see [Chinese user guides (zh-CN)](../chinese-guides/)).
+:::note[Shared promotion requires separate verification]
+Publishing to `dev` leaves the production pin unchanged. Before requesting a promotion PR, the release owner must verify the English deployment and the maintainer must confirm that the promotion preview accepts the evidence for these pages.
+:::
+
+1. Ask the release owner to confirm [authenticated English UAT evidence](https://github.com/zilliztech/zdoc/blob/master/runbook/shared-guides-generation.md#publish-english-uat-evidence). Match the deployed `dev` SHA, Jenkins build and image digest. Check the page text, navigation and overrides in every configured manual. A whole page staged on `next` needs separate coordination.
+2. An authorized maintainer can preview [Shared Guides promote](https://github.com/zilliztech/zdoc/actions/workflows/shared-docs-promote-guides.yml) on protected `master` with `pages` set to the reviewed IDs and `dry_run: true`. With trusted deployment reporting enabled, leave `jenkins_build` and `uat_build` blank to use the current English UAT record. Those overrides are for operators. A build number or local record alone is insufficient.
+3. Compare the summary with UAT and the published page receipts. If evidence is missing, stale or blocked, [stop and escalate](../troubleshooting/#shared-user-guides). For Git publication, the release owner must also authenticate the run, artifact digest and `dev` history, including a non-null `en_commit_sha`.
+4. After approval, the authorized maintainer can request a Promotion PR. The workflow checks the deployment again. Review the actual `current` pin and any transform changes against the preview before merging. The merge updates source. Publication, UAT verification and production approval are still separate.
 
 ## Ship before Milvus merges (temporary variant snapshot)
 
-Normally, `lock.yaml` can only pin commits already merged into milvus-docs. Occasionally, **Zilliz Cloud needs to release a feature this week while the matching milvus-docs PR must wait for an open-source Milvus release** before merging.
-
-For that timing mismatch, use the **variant workflow**: temporarily copy the unmerged PR's Markdown into your zdoc page folder as a snapshot (`variant-next.md`, and optionally `variant-current.md`), ship Zilliz Cloud on schedule, and delete the snapshot once the upstream PR merges.
-
-1. **Borrow the unmerged PR into UAT (`variant-next.md`)**: Dispatch **[shared docs adopt variant](https://github.com/zilliztech/zdoc/actions/workflows/shared-docs-adopt-variant.yml)** on `master` with the `page` ID and upstream `pull` number (run `dry_run: true` first to preview, then `dry_run: false`). The workflow snapshots the unmerged upstream file into `variant-next.md` and opens a validated PR to `master`. Merge it to preview on UAT.
-2. **Ship to production before Milvus merges (optional, `variant-current.md`)**: After confirming UAT looks right, dispatch the same workflow again with `promote: true`. This also writes `variant-current.md` so Zilliz Cloud production can publish the update ahead of Milvus (UAT adoption must exist first).
-3. **Clean up once milvus-docs merges**: After the upstream milvus-docs PR finally merges, the daily pin-drift watchdog flags that reconciliation is due and includes a line diff. Have your AI agent delete the temporary `variant-*` files and re-pin `lock.yaml` onto the merged upstream commit so the page returns to normal shared tracking.
-
-:::note[Existing shared guides only]
-Variant adoption applies only to pages that already exist in both milvus-docs and `shared-docs/guides/pages/`. A brand-new page waits for the upstream PR to merge before onboarding.
-:::
+If an existing Shared guide needs upstream text from an unmerged PR, consult the Shared Guides maintainer about the [variant workflow](https://github.com/zilliztech/zdoc/blob/master/runbook/shared-docs-variants.md). Review the temporary `variant-next.md` snapshot on UAT. Coordinate any `variant-current.md` change and later reconciliation through the maintainer. Wait for the upstream merge before onboarding a brand-new page.

@@ -3,7 +3,7 @@
 // build the Global (EN + JA) and China (zh-CN) documentation sites.
 ---
 
-<figure class="zwt-diagram" role="img" aria-label="Content flow from milvus-docs and zdoc authoring folders to the Global (English and Japanese) and China (Simplified Chinese) documentation sites">
+<figure class="zwt-diagram" role="img" aria-label="Content flow from milvus-docs and zdoc authoring folders to separate English and Chinese builds on dev. A weekday PR brings English changes to Chinese source. Japanese translation runs separately.">
   <svg viewBox="0 0 760 276" xmlns="http://www.w3.org/2000/svg" class="zwt-diagram-svg">
     <defs>
       <marker id="zwt-arrow-solid" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
@@ -14,7 +14,7 @@
     <!-- Column headers -->
     <text x="14" y="22" class="d-col-label">UPSTREAM SOURCE</text>
     <text x="246" y="22" class="d-col-label">AUTHORING IN ZDOC (MASTER)</text>
-    <text x="520" y="22" class="d-col-label">PUBLISHED SITES</text>
+    <text x="520" y="22" class="d-col-label">SITE BUILDS</text>
 
     <!-- Solid primary flow connectors -->
     <g class="d-edge" fill="none" stroke-width="1.25">
@@ -39,7 +39,7 @@
     />
 
     <!-- Edge labels -->
-    <text x="215" y="63" text-anchor="middle" class="d-edge-label">daily PR</text>
+    <text x="215" y="63" text-anchor="middle" class="d-edge-label">pin PR</text>
     <text x="530" y="180" text-anchor="middle" class="d-edge-label-accent">weekday draft PR</text>
 
     <!-- Column 1: milvus-docs -->
@@ -53,29 +53,29 @@
     <g>
       <rect x="246" y="42" width="216" height="60" rx="6" class="d-node" />
       <text x="258" y="67" class="d-mono">shared-docs/guides/</text>
-      <text x="258" y="85" class="d-sub">Pinned upstream + Cloud overrides</text>
+      <text x="258" y="85" class="d-sub">Pin, Cloud overrides + English TOC</text>
 
       <rect x="246" y="114" width="216" height="56" rx="6" class="d-node" />
       <text x="258" y="138" class="d-mono">cloud-docs/guides/</text>
-      <text x="258" y="155" class="d-sub">Cloud-only guides (SaaS &amp; BYOC)</text>
+      <text x="258" y="155" class="d-sub">Cloud-only guides + English TOC</text>
 
       <rect x="246" y="204" width="216" height="56" rx="6" class="d-node" />
       <text x="258" y="228" class="d-mono">localized-docs/zh-CN/</text>
-      <text x="258" y="245" class="d-sub">Translated EN + China-only guides</text>
+      <text x="258" y="245" class="d-sub">Chinese guides + Chinese TOC</text>
     </g>
 
     <!-- Column 3: Published Sites -->
     <g>
       <rect x="520" y="42" width="226" height="112" rx="6" class="d-node-site" />
-      <text x="534" y="68" class="d-site-title">Global site (English)</text>
+      <text x="534" y="68" class="d-site-title">English output on dev</text>
       <text x="534" y="86" class="d-sub">SaaS &amp; BYOC user guides</text>
       <rect x="534" y="100" width="198" height="38" rx="4" class="d-sub-pill" />
       <text x="545" y="117" class="d-pill-title">Japanese (ja-JP)</text>
-      <text x="545" y="131" class="d-pill-sub">Auto-translated via Docusaurus i18n</text>
+      <text x="545" y="131" class="d-pill-sub">Separate translation dispatcher</text>
 
       <rect x="520" y="204" width="226" height="56" rx="6" class="d-node-site" />
-      <text x="534" y="228" class="d-site-title">China site (zh-CN)</text>
-      <text x="534" y="245" class="d-sub">Independent Simplified Chinese site</text>
+      <text x="534" y="228" class="d-site-title">Chinese output on dev</text>
+      <text x="534" y="245" class="d-sub">Independent site build</text>
     </g>
   </svg>
 </figure>

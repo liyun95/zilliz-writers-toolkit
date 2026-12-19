@@ -20,9 +20,11 @@ pnpm build
 pnpm preview
 ```
 
+For the [21 December writer demo](demo/2026-12-21/README.md), use the offline examples or open the local preview under `/zilliz-writers-toolkit/`.
+
 ## AI-native consumption
 
-Every build generates clean, zero-JSX Markdown outputs from the same source as the human-readable website:
+Every build generates Markdown exports from the same source as the human-readable website:
 
 - `/llms.txt`: structured index of all 13 handbook pages and 3 topic bundles
 - `/llms-full.txt`: complete handbook compilation ordered by reading path
@@ -31,9 +33,9 @@ Every build generates clean, zero-JSX Markdown outputs from the same source as t
 
 ## Team Agent Skill (`zdoc-guides-writer`)
 
-The canonical `zdoc-guides-writer` skill lives directly in [`zilliztech/zdoc`](https://github.com/zilliztech/zdoc) (`master`) at [`.agents/skills/zdoc-guides-writer/SKILL.md`](https://github.com/zilliztech/zdoc/blob/master/.agents/skills/zdoc-guides-writer/SKILL.md) (with a `.claude/skills/zdoc-guides-writer` symlink for Claude Code), and links on demand to this handbook's live `/*.md` pages.
+The canonical `zdoc-guides-writer` skill lives directly in [`zilliztech/zdoc`](https://github.com/zilliztech/zdoc) (`master`) at [`.agents/skills/zdoc-guides-writer/SKILL.md`](https://github.com/zilliztech/zdoc/blob/master/.agents/skills/zdoc-guides-writer/SKILL.md) (with a `.claude/skills/zdoc-guides-writer` symlink for Claude Code), and uses the reviewed zdoc checkout for its rules. Writers can request a specific handbook page as supplemental context.
 
-- **Working inside `zilliztech/zdoc` (zero setup)**: Every writer gets the latest skill automatically on `git pull`.
+- **Working inside `zilliztech/zdoc` (zero setup)**: Check that your agent has loaded the skill from the reviewed revision.
 - **Cross-repo or global installation**: Install once across supported coding agents via:
 
 ```bash

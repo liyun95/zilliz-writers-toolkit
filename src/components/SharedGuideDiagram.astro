@@ -2,7 +2,7 @@
 // Compact 1:1 native-scale diagram showing how milvus-docs, zdoc overrides, and lock.yaml drive UAT (next) and Production (current).
 ---
 
-<figure class="zwt-diagram zwt-diagram--compact" role="img" aria-label="Shared Guide assembly flow: milvus-docs shared content and zdoc page.yaml overrides combine through bot-managed lock.yaml pins to build UAT next and, after Shared Guides promote, Production current">
+<figure class="zwt-diagram zwt-diagram--compact" role="img" aria-label="Shared Guide assembly flow: milvus-docs shared content and zdoc page.yaml overrides combine through bot-managed lock.yaml pins to build preview and production candidates. Updating current requires verified UAT and a reviewed promotion PR.">
   <svg viewBox="0 0 760 168" xmlns="http://www.w3.org/2000/svg" class="zwt-diagram-svg">
     <defs>
       <marker id="zwt-sg-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
@@ -32,7 +32,7 @@
       class="sg-edge-accent"
       marker-end="url(#zwt-sg-arrow)"
     />
-    <text x="602" y="87" text-anchor="start" class="sg-promote-label">Shared Guides promote</text>
+    <text x="602" y="87" text-anchor="start" class="sg-promote-label">UAT proof + PR</text>
 
     <!-- Left column: Inputs -->
     <g>
@@ -41,8 +41,8 @@
       <text x="127" y="55" text-anchor="middle" class="sg-sub">Shared content &amp; SDKs (v3.0.x)</text>
 
       <rect x="14" y="100" width="226" height="52" rx="6" class="sg-node-plain" />
-      <text x="127" y="122" text-anchor="middle" class="sg-title">zdoc overrides</text>
-      <text x="127" y="139" text-anchor="middle" class="sg-sub">page.yaml + optional cloud-*.md</text>
+      <text x="127" y="122" text-anchor="middle" class="sg-title">zdoc inputs</text>
+      <text x="127" y="139" text-anchor="middle" class="sg-sub">page.yaml + overrides + Git TOC</text>
     </g>
 
     <!-- Center node: Bot-managed lock.yaml -->
@@ -56,11 +56,11 @@
     <g>
       <rect x="526" y="14" width="220" height="52" rx="6" class="sg-node-plain" />
       <text x="636" y="36" text-anchor="middle" class="sg-title">UAT (next)</text>
-      <text x="636" y="53" text-anchor="middle" class="sg-sub">Advances on shared-update PR</text>
+      <text x="636" y="53" text-anchor="middle" class="sg-sub">Preview pin for review</text>
 
       <rect x="526" y="102" width="220" height="52" rx="6" class="sg-node-prod" />
       <text x="636" y="124" text-anchor="middle" class="sg-title">Production (current)</text>
-      <text x="636" y="141" text-anchor="middle" class="sg-sub">Live on docs.zilliz.com</text>
+      <text x="636" y="141" text-anchor="middle" class="sg-sub">Pin for the release candidate</text>
     </g>
   </svg>
 </figure>

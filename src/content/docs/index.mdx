@@ -3,11 +3,14 @@ title: Zilliz Writers' Toolkit
 description: Practical handbook for technical writers and AI agents maintaining Zilliz Cloud shared guides, cloud-only guides, and Chinese localized guides in zdoc.
 template: splash
 hero:
-  tagline: Everything technical writers and their AI agents need to understand, maintain, and write Zilliz Cloud user guides in the Git-first zdoc workflow.
+  tagline: Write Zilliz Cloud guides in Git, review a pull request and verify the result on UAT.
   actions:
     - text: Start with the routing map
       link: /zilliz-writers-toolkit/get-started/routing-map/
       icon: right-arrow
+    - text: Track a PR through UAT
+      link: /zilliz-writers-toolkit/get-started/branches-and-prs/#track-a-merge-through-uat
+      variant: minimal
 ---
 
 export const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -27,7 +30,7 @@ export const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
   <section class="zwt-hub-col">
     <h3>Workflows</h3>
-    <p class="zwt-hub-desc">Day-to-day maintenance by documentation track.</p>
+    <p class="zwt-hub-desc">Add a page and its sidebar in one PR, stage NEXT or check a Shared pin.</p>
     <ul class="zwt-hub-links">
       <li><a href={`${base}/workflows/shared-guides/`}>Shared user guides</a></li>
       <li><a href={`${base}/workflows/cloud-only-guides/`}>Cloud-only user guides</a></li>
@@ -52,5 +55,5 @@ export const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 ## Use with your AI agent
 
-- **Use the [`zdoc-guides-writer`](https://github.com/zilliztech/zdoc/blob/master/.agents/skills/zdoc-guides-writer/SKILL.md) skill (recommended)**: Give your coding agent (Codex, Gemini, Claude Code, Cursor, or GitHub Copilot) this skill from `zilliztech/zdoc` so it automatically follows zdoc routing, `page.yaml`, component, and CI rules across both zdoc and milvus-docs. See [Work with AI agents](./get-started/ai-agents/) for setup.
+- **Pair with an agent** using the [zdoc Guides writer skill](https://github.com/zilliztech/zdoc/blob/master/.agents/skills/zdoc-guides-writer/SKILL.md). See [Work with AI agents](./get-started/ai-agents/) for setup and review boundaries.
 - **Use any page as AI context**: Click **Copy page** at the top right of any guide for clean Markdown, or point your tool at [`/llms.txt`](./llms.txt).

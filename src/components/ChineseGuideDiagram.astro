@@ -2,7 +2,7 @@
 // Compact 1:1 native-scale diagram showing how automated incremental translations and zh_only / direct edits publish to docs.zilliz.com.cn.
 ---
 
-<figure class="zwt-diagram zwt-diagram--compact" role="img" aria-label="Chinese User Guides flow: English dev diffs compared against .baseline.json trigger the 08:00 CST Translation Bot PR with auto CI for writer review, while zh_only or direct edits move through a PR to master with optional Aliyun OSS image offload and CI, both publishing to docs.zilliz.com.cn">
+<figure class="zwt-diagram zwt-diagram--compact" role="img" aria-label="Chinese User Guides flow: English dev diffs compared against .baseline.json trigger the weekday translation PR for writer review, while zh_only or direct edits move through a PR to master with optional Aliyun OSS image offload and CI, both requiring review and a separate release">
   <svg viewBox="0 0 760 164" xmlns="http://www.w3.org/2000/svg" class="zwt-diagram-svg">
     <defs>
       <marker id="zwt-zh-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
@@ -35,7 +35,7 @@
 
       <rect x="218" y="14" width="174" height="58" rx="6" class="zh-node-bot" />
       <text x="305" y="38" text-anchor="middle" class="zh-title-accent">Translation bot</text>
-      <text x="305" y="56" text-anchor="middle" class="zh-sub">08:00 CST PR + auto CI</text>
+      <text x="305" y="56" text-anchor="middle" class="zh-sub">Weekday draft PR</text>
 
       <rect x="418" y="14" width="146" height="58" rx="6" class="zh-node-plain" />
       <text x="491" y="38" text-anchor="middle" class="zh-title">Writer review</text>
@@ -56,8 +56,8 @@
     <!-- Right output node: China site -->
     <g>
       <rect x="604" y="48" width="142" height="68" rx="6" class="zh-node-prod" />
-      <text x="675" y="77" text-anchor="middle" class="zh-title">China site</text>
-      <text x="675" y="96" text-anchor="middle" class="zh-sub">docs.zilliz.com.cn</text>
+      <text x="675" y="77" text-anchor="middle" class="zh-title">Chinese source</text>
+      <text x="675" y="96" text-anchor="middle" class="zh-sub">Ready for sync</text>
     </g>
   </svg>
 </figure>

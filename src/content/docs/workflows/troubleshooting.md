@@ -11,8 +11,9 @@ Save the PR link, page ID, language, manual, channel, merge SHA and failing run 
 
 | Symptom | Check | Who can help |
 | --- | --- | --- |
-| Merged but absent from `dev` | Open [sync master tooling to dev](https://github.com/zilliztech/zdoc/actions/workflows/sync-master-tooling-to-dev.yml). Check the resolved revision and validation. Then check [which workflow generates Guides](../../get-started/branches-and-prs/#track-a-merge-through-uat). | Docs workflow maintainer for queue, sync or publication failures. Send content errors back to the author for a follow-up PR. |
-| Git candidate failed after sync | After cutover, inspect **Validate and publish Git Guides** and `guides-checks-<run_id>-<run_attempt>`. A fix PR can pick up earlier unpublished changes. | Docs workflow maintainer if the candidate or publication receipt is missing. |
+| Merged but absent from `dev` | Open [sync master tooling to dev](https://github.com/zilliztech/zdoc/actions/workflows/sync-master-tooling-to-dev.yml). Confirm that the run includes your merge and [check the publication result for your site](../../get-started/branches-and-prs/#find-the-published-revision). | Docs workflow maintainer for queue, sync or publication failures. Send content errors back to the author for a follow-up PR. |
+| Git candidate failed after sync | Inspect **Validate and publish Git Guides** and the `guides-checks-<run_id>-<run_attempt>` artifact if available. For a content error, open a fix PR against `master`. | Docs workflow maintainer if the candidate or publication receipt is missing. |
+| Fetch reports “The Git publisher owns Guides on dev” | Git Publisher handles Guides automatically. Follow the sync run for your merge. Select only Reference groups if you intended to run a Reference Fetch. | Docs workflow maintainer if a scheduled job explicitly requests Guides. |
 | `REMOTE_STATE_UNKNOWN` or evidence missing after a push | Stop. Do not retry a writer, edit `dev` or request promotion. | Release owner must reconcile candidate commits against `dev` and authenticate the evidence. |
 | Output exists but UAT is stale | Compare the Jenkins target, site, deployed SHA, route, manual and inherited channel. [Search can be misleading](../release-channels/#check-navigation-direct-urls-and-search). | Release owner for deployment issues, Guides reviewer for scope or channel errors. |
 

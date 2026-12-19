@@ -90,7 +90,7 @@ export default defineConfig({
           customSets: [
             {
               label: 'Get started',
-              description: 'Routing, PR checks, Git Publisher status, Jenkins UAT and production approval.',
+              description: 'Routing, PR checks, automatic Guides publication, Jenkins UAT and production approval.',
               paths: ['get-started/**'],
             },
             {

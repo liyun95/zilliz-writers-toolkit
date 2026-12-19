@@ -1,14 +1,14 @@
 # 周一 Writer 演示 · 从一条 FAQ 到 UAT
 
-**2026 年 12 月 21 日，约 5 分钟。** 用 Markdown 预览打开本文件，按顺序展示图片即可。截图来自 Toolkit 本地构建，示例取自 zdoc，未执行发布。演示时无需网络、Jenkins 权限或任何工作流操作。
+**2026 年 12 月 21 日，约 5 分钟。** 用 Markdown 预览打开本文件，依次展示七张本地截图。FAQ 用来演示怎样提交，SDK 导入页用来展示真实发布结果。全程无需联网或操作工作流。
 
 ## 0:00–0:45 · 合并后去哪里看
 
-**讲稿**　假设我们刚合并了一篇 FAQ，读者什么时候能看到？先看这张图。我们提交到 `master`，自动化排队、验证同步 PR。切换到 Git Publisher 后，日常合并会让它检查实际候选，写入 `dev`。接下来还要核对 Jenkins UAT 的站点和提交，再单独批准生产发布。大家用 Git 提交，不用操作飞书 Bot。
+**讲稿**　合并一篇 FAQ 后，什么时候能看到？现在 Guides 的正文和侧栏都走 Git。合并到 `master` 后，系统会同步源文件，构建并校验受影响的站点，再把成品写入 `dev`。不用去飞书，也不用等定时 Fetch。看图里的第四步，记下这次写入的提交号。第五步由发布负责人部署到 UAT，确认部署版本包含这次改动，再去点页面。生产发布另行审批。
 
-**现场提示**　截至 12 月 18 日，Git 目录已经启用，Guides 仍由 Fetch 生成。图中 Git Publisher 是切换后的流程。只有验收通过后，才能把“不再等定时 Guides Fetch”说成现状。没有固定的到站时长。
+**真实案例**　英文 SDK 导入说明合并后，我们在 UAT 的 SaaS 和 BYOC 页面都看到了新增的“默认保留 24 小时”。随后中文 PR 只更新了中文站的成品。看自己改的站点和版本，不能拿前一次 UAT 的结果验收后一次提交。
 
-![切换后的六步流程，以及 fetch、shadow 和 git 的区别](git-flow.png)
+![从合并 PR 到自动写入 dev、UAT 验收和生产审批的六步流程](git-flow.png)
 
 ## 0:45–1:45 · 新增英文页要一起交什么
 
@@ -46,14 +46,15 @@
 
 **收尾**　遇到红灯，先在 PR 的 **Checks → Details** 找首个错误。内容和目录在原 PR 修，合并后发现的问题另开修复 PR。同步或构建异常找文档工作流维护者，锁和覆盖规则找 Shared 维护者，UAT 证据缺失找发布负责人。带上页面 ID、站点、手册、PR、提交和运行链接。远端写入结果不明时停下核对，别重跑。
 
-## 演示前核对
+## 讲者备忘
 
-下面的记录用于备课，不计入五分钟。只有实际验收证据能改变讲稿中的状态。
+以下记录用于答疑。演示时无需打开链接。
 
-| 核对项 | 12 月 18 日可确认的结果 | 切换前还需要 |
-| --- | --- | --- |
-| 目录与发布 | [zdoc master](https://github.com/zilliztech/zdoc/tree/361fafb1870c23326e998e7844e6419f3b046d1d) 使用 Git 目录。已查看[同步 PR 运行](https://github.com/zilliztech/zdoc/actions/runs/50220384826)和[双站 Guides Fetch](https://github.com/zilliztech/zdoc/actions/runs/50207781717)。 | [#2440](https://github.com/zilliztech/zdoc/pull/2440) 仍为草稿。确认合并、同步到 `dev`、实际模式、成功写入和对应 UAT。`shadow` 仍可同步，不能证明 Guides 已写入。 |
-| Shared | [#2192](https://github.com/zilliztech/zdoc/pull/2192) 是历史 pin 更新示例。 | 核实 Git 发布回执和可信英文 UAT 能通过 [Shared 预检](https://github.com/zilliztech/zdoc/blob/master/runbook/shared-guides-generation.md#publish-english-uat-evidence)。证据不足时不晋级。 |
-| Writer 操作 | 可展示本地手册和上面的离线截图。 | 核对团队 [Writer Skill](https://github.com/zilliztech/zdoc/blob/master/.agents/skills/zdoc-guides-writer/SKILL.md) 的同 PR、通道、中文兼容和故障提示。未验证的自动操作不现场演示。 |
+| 现场问题 | 可核对的证据 |
+| --- | --- |
+| 还需要启动 Fetch 吗？ | Guides 的 `GUIDES_TOC_SOURCE` 和 `GUIDES_PUBLISH_MODE` 均为 `git`。[发布工作流](https://github.com/zilliztech/zdoc/actions/workflows/sync-master-tooling-to-dev.yml) 在合并后自动运行。Reference 保留 Fetch。 |
+| 如何确认正文已发布到 UAT？ | [英文 #2456](https://github.com/zilliztech/zdoc/pull/2456) 经 [#2457](https://github.com/zilliztech/zdoc/pull/2457) 同步，[首次自动发布](https://github.com/zilliztech/zdoc/actions/runs/50322601119) 写入双站。Jenkins #221 从 `dev` 的 `1e26cb542` 部署到双站 UAT，未部署生产。英文两个手册均实测了侧栏往返和 SDK 新文案。中文站核验了成品和部署状态，当时未能访问中文网页。 |
+| 每次都会重发双站吗？ | [中文 #2447](https://github.com/zilliztech/zdoc/pull/2447) 触发的[增量发布](https://github.com/zilliztech/zdoc/actions/runs/50341684974) 只写入中文成品 `82851e8b7`。它晚于 #221，需要另查包含该提交的部署。 |
+| 可以直接晋级 Shared 吗？ | [#2192](https://github.com/zilliztech/zdoc/pull/2192) 是历史示例。晋级前，维护者还要核验[可信英文 UAT 记录](https://github.com/zilliztech/zdoc/blob/master/runbook/shared-guides-generation.md#publish-english-uat-evidence)并完成 Promote 预检。本次演示不执行晋级。 |
 
-如需现场切换页面，在 Toolkit 根目录提前执行 `pnpm build` 和 `pnpm preview`，打开输出地址下的 `/zilliz-writers-toolkit/`。搜索 `TOC_ORPHAN_PAGE`、`GUIDES_PUBLISH_MODE` 或 `pending-initial-translation`。若本地服务不可用，直接展示上述图片。
+如需现场切换页面，在 Toolkit 根目录提前执行 `pnpm build` 和 `pnpm preview`，打开输出地址下的 `/zilliz-writers-toolkit/`。搜索 `TOC_ORPHAN_PAGE`、`Git Publisher` 或 `pending-initial-translation`。若本地服务不可用，直接展示上述图片。

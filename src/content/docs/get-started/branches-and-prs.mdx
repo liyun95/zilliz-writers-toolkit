@@ -1,6 +1,6 @@
 ---
 title: Branches, PRs, and automation
-description: Follow a Guides PR from master through the sync PR, Fetch or Git Publisher, dev and Jenkins UAT. Check what is live before requesting a production release.
+description: Follow a Guides PR from master to dev, find the published revision and verify it on UAT before requesting a production release.
 ---
 
 import BranchFlowDiagram from '../../../components/BranchFlowDiagram.astro';
@@ -10,11 +10,9 @@ Open a pull request (PR) against `master` in [zilliztech/zdoc](https://github.co
 
 ## How `master` and `dev` work
 
-Writers review source on `master`. Automation owns `dev`, the branch Jenkins builds for user acceptance testing (UAT). Leave generated files under `content/`, `generated/` and `i18n/ja-JP/` alone. A merge confirms source review. Check the deployed revision before testing a page.
+When your PR merges into `master`, Git Publisher automatically builds and validates the affected guides and sidebars. It writes the generated files to `dev`. **Guides no longer require Feishu or a scheduled Fetch.** Leave `content/`, `generated/` and `i18n/ja-JP/` to automation.
 
-:::note[Publication status on 18 December 2026]
-Git navigation is active (`GUIDES_TOC_SOURCE=git`). [Fetch](https://github.com/zilliztech/zdoc/actions/workflows/fetch-docs.yml) still generates Guides. The separate `GUIDES_PUBLISH_MODE` switch is unset and [the proposed workflow](https://github.com/zilliztech/zdoc/pull/2440) is pending. Writers use Git in either case. There is no Feishu Bot step.
-:::
+The release owner deploys a revision of `dev` to user acceptance testing (UAT) through Jenkins. Check which revision is running before testing your page. Production requires separate approval.
 
 ## The pull request lifecycle
 
@@ -27,27 +25,30 @@ Git navigation is active (`GUIDES_TOC_SOURCE=git`). [Fetch](https://github.com/z
 
 ## Track a merge through UAT
 
-Open [sync master tooling to dev](https://github.com/zilliztech/zdoc/actions/workflows/sync-master-tooling-to-dev.yml) in **Actions**. The sync job shares the `docs-production-dev` queue with other writers to `dev`. It validates the exact sync PR candidate and rechecks the baseline before merging, or reports that the revision is already synced.
+Open [sync master tooling to dev](https://github.com/zilliztech/zdoc/actions/workflows/sync-master-tooling-to-dev.yml) in GitHub Actions. Find the run for your merge and open **Validate and publish Git Guides**. The sync PR brings source and tooling to `dev`. Check the publication step for the generated pages.
 
 <BranchFlowDiagram />
 
-| `GUIDES_PUBLISH_MODE` | Where to look for the generated page |
+### Find the published revision
+
+The workflow can pick up later merges while it waits in the queue. Check that the `master` revision in the run summary includes your change. The English site build includes Japanese.
+
+For a successful write, open `publication.json` in the run's `guides-git-publication-<run_id>-<run_attempt>` artifact. Check `en_commit_sha` or `zh_commit_sha` for the site you edited. Save `result_sha` for the release owner. A skipped run or a state update alone cannot confirm a page change.
+
+| Example | What to check |
 | --- | --- |
-| Unset or `fetch` (current) | Sync carries source and tooling. Check the relevant English or Chinese Guides assembly and publication result in Fetch. |
-| `shadow` (planned) | Fetch still publishes. The sync PR can merge, then the Guides stage compares a Git candidate without publishing Guides or uploading images. |
-| `git` (planned) | A push to protected `master` starts the normal flow. Git Publisher runs after sync in the same queue. No scheduled Guides Fetch is needed. |
-
-### Check the Git candidate after cutover
-
-The queued job can include later reviewed commits. Check the resolved `master` SHA and `dev` baseline in the summary. Git Publisher generates the affected sites and checks the inventory, sidebars and site builds on the actual candidate before writing to `dev`. English checks include the Japanese build. Use **Validate and publish Git Guides** to check the result.
-
-For a write, look for `publication.json` in `guides-git-publication-<run_id>-<run_attempt>`. Confirm the affected site and resulting commit. A sync alone, a shadow comparison, a state-only change or a skipped job cannot prove that the page reached `dev`. Scheduled sync can catch up on missed changes. An explicit `tooling_sha` dispatch only syncs tooling.
+| [English SDK import instructions](https://github.com/zilliztech/zdoc/pull/2456) | [The English PR run](https://github.com/zilliztech/zdoc/actions/runs/50322601119) wrote both sites. The English change appeared in both SaaS and BYOC on UAT at `1e26cb542`. |
+| [Chinese SDK import instructions](https://github.com/zilliztech/zdoc/pull/2447) | [The Chinese PR run](https://github.com/zilliztech/zdoc/actions/runs/50341684974) updated only the Chinese site at `82851e8b7`. Check the Chinese deployment separately. |
 
 ### Verify the deployment
 
 Ask the release owner for the successful Jenkins UAT build for the intended site. Match its source SHA to the published `dev` revision, or verify that the deployed revision includes it. Check both the sidebar and the direct URL in each affected manual. For a Shared update, [check the English UAT evidence](../../workflows/shared-guides/#promote-a-verified-pin) before requesting promotion.
 
-Production needs separate approval and a [verified release](https://github.com/zilliztech/zdoc/blob/master/README.md#release-verification-uat--production). Queue time and build duration vary. If the page is missing, [trace the first missing result](../../workflows/troubleshooting/#after-merge).
+If the page is missing, [trace the first missing result](../../workflows/troubleshooting/#after-merge). Once UAT passes, follow the [production release checks](https://github.com/zilliztech/zdoc/blob/master/README.md#release-verification-uat--production).
+
+:::note[For workflow maintainers]
+The repository uses `GUIDES_TOC_SOURCE=git` and `GUIDES_PUBLISH_MODE=git`. Scheduled sync can pick up missed changes. A manual `tooling_sha` dispatch only syncs tooling. See the [operator runbook](https://github.com/zilliztech/zdoc/blob/master/README.md#git-guides-publication-and-rollback) for shadow comparisons and rollback.
+:::
 
 ## Automated bots you will encounter
 

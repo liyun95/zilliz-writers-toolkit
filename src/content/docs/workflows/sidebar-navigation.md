@@ -22,7 +22,7 @@ To put the cluster FAQ first under **Get Started → FAQs**, move the existing i
 
 Keep the ID, `publish[].path`, source and generated files unchanged. Preserve the item's label, targets and channel. If moving between groups, compare both parents for inherited restrictions. Moving into a SaaS-only group can remove the BYOC entry. The Chinese sidebar has its own order.
 
-In the PR, check `toc-validate` and confirm that the production summary shows no new or promoted pages for a pure reorder. On UAT verify the new position and the original links, `/docs/faq-cluster` and `/docs/byoc/faq-cluster`.
+In the PR, check `toc-validate` and confirm that the production summary shows no new or promoted pages for a pure reorder. After merging, [find the published revision and confirm the UAT deployment](../../get-started/branches-and-prs/#track-a-merge-through-uat). Open the FAQ from each sidebar and check that it appears first. Then try the original links, `/docs/faq-cluster` and `/docs/byoc/faq-cluster`. Both should open the same pages as before.
 
 ## Check navigation locally
 

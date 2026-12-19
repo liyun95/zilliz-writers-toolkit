@@ -1,12 +1,12 @@
-<figure class="publication" role="img" aria-label="After cutover, a reviewed master push enters the shared queue. The validated sync PR precedes Git Publisher checks on the actual candidate. Automation writes dev. Jenkins UAT verification and production approval are separate.">
-  <figcaption>Git Publisher after cutover</figcaption>
+<figure class="publication" role="img" aria-label="After a merge to master, automation syncs the source, checks affected guides and writes dev. The release owner deploys to UAT for review. Production requires separate approval.">
+  <figcaption>From a Guides PR to a website release</figcaption>
   <ol>
     <li><strong>Writer PR</strong> Review and merge to <code>master</code></li>
-    <li><strong>Shared queue</strong> Validate the sync PR</li>
-    <li><strong>Git Publisher</strong> Build and check the candidate</li>
-    <li><strong>Write <code>dev</code></strong> Record the commit</li>
-    <li><strong>Jenkins UAT</strong> Verify each manual</li>
-    <li><strong>Production</strong> Separate release approval</li>
+    <li><strong>Automatic sync</strong> Validate and sync the source</li>
+    <li><strong>Git Publisher</strong> Build and check affected sites</li>
+    <li><strong>Publish to <code>dev</code></strong> Save the resulting commit</li>
+    <li><strong>Jenkins UAT</strong> Deploy and verify each manual</li>
+    <li><strong>Production</strong> Approve and deploy separately</li>
   </ol>
 </figure>
 

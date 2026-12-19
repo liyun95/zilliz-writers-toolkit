@@ -3,7 +3,7 @@ title: Release channels and retirement
 description: Check current, NEXT, hidden and pending translations in Git TOC. Compare UAT and production sidebars, direct URLs and search, then launch or retire a guide.
 ---
 
-In [zilliztech/zdoc](https://github.com/zilliztech/zdoc), choose a whole page's release channel in the [Git TOC](../sidebar-navigation/#pages). An entry inherits its group's channel. At the root the default is `current`. A channel controls what readers can see **once that revision is deployed**.
+In [zilliztech/zdoc](https://github.com/zilliztech/zdoc), choose a whole page's release channel in the [Git TOC](../sidebar-navigation/#pages). An entry inherits its group's channel. At the root the default is `current`. A channel controls what readers can see **once that revision is deployed**. Merging a channel change triggers [automatic publication to `dev`](../../get-started/branches-and-prs/#track-a-merge-through-uat). Each website continues to serve its deployed revision until the release owner updates it.
 
 | Entry | UAT (`next`) | Production (`current`) |
 | --- | --- | --- |

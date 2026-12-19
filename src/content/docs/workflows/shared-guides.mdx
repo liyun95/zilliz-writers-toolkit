@@ -90,8 +90,8 @@ Compare the expanded Markdown and Named blocks for both pins. This local view pr
 
 ### Promote a verified pin
 
-:::note[Git Publisher handoff pending]
-The release team still needs to confirm that the upstream update and promotion workflows accept Git Publisher evidence for a real English deployment. A local preview, a shadow comparison or a green sync PR cannot authorize promotion.
+:::note[Shared promotion requires separate verification]
+Publishing to `dev` leaves the production pin unchanged. Before requesting a promotion PR, the release owner must verify the English deployment and the maintainer must confirm that the promotion preview accepts the evidence for these pages.
 :::
 
 1. Ask the release owner to confirm [authenticated English UAT evidence](https://github.com/zilliztech/zdoc/blob/master/runbook/shared-guides-generation.md#publish-english-uat-evidence). Match the deployed `dev` SHA, Jenkins build and image digest. Check the page text, navigation and overrides in every configured manual. A whole page staged on `next` needs separate coordination.

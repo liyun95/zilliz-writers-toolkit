@@ -203,7 +203,7 @@ Open your BYOC data-plane project and set the KMS key ARN in settings.
 
 - `target="saas"` matches `guides` (SaaS); `target="paas"` matches `guides-byoc` (BYOC). Both `<include target="...">` and `<exclude target="...">` are supported.
 - Leave blank lines immediately inside opening and closing tags so headings and lists parse cleanly.
-- Never use `target="next"` or `target="current"` on `<include>`; release channel gating uses `<NextChannel>`.
+- Never use `target="next"` or `target="current"` on `<include>`; use [feature blocks](../../workflows/feature-based-releases/) or the channel syntax below for release timing.
 
 ## Shared variables (`config/guides/`)
 
@@ -221,6 +221,8 @@ Reference variables with `{{var.<key>}}`. Current built-in keys:
 Always check the live `Variables.json` file before introducing a new placeholder key.
 
 ## Block-level channel gating (`<NextChannel>`)
+
+Prefer [feature-based releases](../../workflows/feature-based-releases/) for new English Cloud changes with independent launch dates. Preserve existing channel-based pages until deliberately migrated. Never mix `<Feature>` with `<NextChannel>` or channel code directives on the same page.
 
 Use `<NextChannel>` only in **Cloud-only English pages (`cloud-docs/guides/`)** and **China-only or manual Chinese pages (`mode: zh_only` or `manual`)** when staging a new section or updated wording inside an already-published (`current`) page so it appears on UAT (`next`) only. Do **not** hand-write `<NextChannel>` in shared guides (`shared-docs/guides/`) or incremental Chinese translations (`mode: incremental`); zdoc's merge and translation pipelines generate and clean up those tags automatically.
 

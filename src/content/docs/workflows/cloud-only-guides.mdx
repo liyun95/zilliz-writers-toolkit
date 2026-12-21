@@ -7,6 +7,8 @@ import CloudGuideDiagram from '../../../components/CloudGuideDiagram.astro';
 
 Write a guide directly in [zilliztech/zdoc](https://github.com/zilliztech/zdoc) when it covers a Cloud feature such as billing or console access. For content shared with Milvus, use the [Shared workflow](../shared-guides/).
 
+For routine fixes, edit the text directly. If a change needs its own launch date, [stage a feature](../feature-based-releases/) across the affected guides.
+
 ## How a cloud-only guide works
 
 Each folder under [`cloud-docs/guides/pages/`](https://github.com/zilliztech/zdoc/tree/master/cloud-docs/guides/pages) supplies the English text and its output paths. The folder name is the page ID you use in the Git table of contents (TOC).
@@ -65,7 +67,7 @@ In [`toc/en/guides/get-started.yaml`](https://github.com/zilliztech/zdoc/blob/ma
        - faq-cluster
 ```
 
-For an unreleased page use `- { page: faq-get-started, channel: next }` **instead of** the bare ID. Confirm the [channel](../release-channels/) with the reviewer. If the check reports an orphan, fix the missing entry on this branch before merging.
+For a standalone unreleased page use `- { page: faq-get-started, channel: next }` **instead of** the bare ID. Confirm the [channel](../release-channels/) with the reviewer. If the check reports an orphan, fix the missing entry on this branch before merging.
 
 ## Edit an existing cloud-only guide
 

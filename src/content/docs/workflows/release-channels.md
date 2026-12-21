@@ -5,6 +5,8 @@ description: Check current, NEXT, hidden and pending translations in Git TOC. Co
 
 In [zilliztech/zdoc](https://github.com/zilliztech/zdoc), choose a whole page's release channel in the [Git TOC](../sidebar-navigation/#pages). An entry inherits its group's channel. At the root the default is `current`. A channel controls what readers can see **once that revision is deployed**. Merging a channel change triggers [automatic publication to `dev`](../../get-started/branches-and-prs/#track-a-merge-through-uat). Each website continues to serve its deployed revision until the release owner updates it.
 
+For an independently timed English Cloud change, start with [Feature-based releases](../feature-based-releases/). A single ID can control several paragraphs and page entries. Use the steps below for standalone page changes and existing channel markup. Keep feature-bound entries and wrappers intact when promoting by ID.
+
 | Entry | UAT (`next`) | Production (`current`) |
 | --- | --- | --- |
 | `current` | Listed and accessible by URL | Listed and accessible by URL |
@@ -18,7 +20,7 @@ These results assume the page has one placement and its own route. A navigation 
 
 ## Stage a new page or group (`channel: next`)
 
-For an unreleased feature, add `channel: next` in the same PR as the new page or set it on the parent group. The [English tools section](https://github.com/zilliztech/zdoc/blob/master/toc/en/guides/tools.yaml) and [Chinese tools section](https://github.com/zilliztech/zdoc/blob/master/toc/zh-CN/guides/tools.yaml) both stage `google-antigravity-plugin`. Review each site's entry separately.
+For a standalone preview, add `channel: next` in the same PR as the new page or set it on the parent group. The [English tools section](https://github.com/zilliztech/zdoc/blob/master/toc/en/guides/tools.yaml) and [Chinese tools section](https://github.com/zilliztech/zdoc/blob/master/toc/zh-CN/guides/tools.yaml) both stage `google-antigravity-plugin`. Review each site's entry separately.
 
 ```yaml
 - page: google-antigravity-plugin
@@ -45,7 +47,7 @@ Check **TOC Production Publish Check** under `toc-validate`. A brand-new `curren
 
 ## Stage edits inside a live page (`<NextChannel>`)
 
-Use `<NextChannel>` for a paragraph or code change on an existing `current` page. You can write these tags in Cloud-only English guides and Chinese guides in `zh_only` or `manual` mode.
+Keep `<NextChannel>` for existing channel-based edits or line-level code changes on a live page. Never mix these tags or channel code directives with `<Feature>` on the same page. You can write these tags in Cloud-only English guides and Chinese guides in `zh_only` or `manual` mode.
 
 1. Wrap new text in `<NextChannel action="include">`. When replacing an existing paragraph, keep the old text in an `exclude` block for production.
 

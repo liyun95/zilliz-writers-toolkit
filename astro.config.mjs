@@ -38,6 +38,7 @@ const sidebar = [
       {
         label: 'Publishing and support',
         items: [
+          { label: 'Feature-based releases', slug: 'workflows/feature-based-releases' },
           { label: 'Release channels and retirement', slug: 'workflows/release-channels' },
           { label: 'Troubleshooting', slug: 'workflows/troubleshooting' },
         ],
@@ -118,12 +119,13 @@ export default defineConfig({
             {
               label: 'User guide workflows',
               description:
-                'Add a guide and its Git TOC entry in one PR, move a sidebar item, check Chinese compatibility, stage NEXT or review a Shared pin.',
+                'Add a guide and its Git TOC entry in one PR, move a sidebar item, check Chinese compatibility, stage a feature, check release channels or review a Shared pin.',
               paths: [
                 'workflows/shared-guides',
                 'workflows/cloud-only-guides',
                 'workflows/chinese-guides',
                 'workflows/sidebar-navigation',
+                'workflows/feature-based-releases',
                 'workflows/release-channels',
                 'workflows/troubleshooting',
               ],

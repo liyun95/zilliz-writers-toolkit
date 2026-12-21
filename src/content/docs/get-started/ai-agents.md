@@ -33,6 +33,8 @@ If you use Option 1 with Claude Code, also add the matching global symlink under
 
 Ask the agent to review the diff before any remote action. For example, “Check that my new Cloud-only page includes `source.md`, `page.yaml` and Git TOC entry in one PR. Check parent groups for inherited channels and manual restrictions. Report the effective channel, URLs and checks you ran. Keep the review read-only.”
 
+For [feature-based releases](../../workflows/feature-based-releases/), try “Review this pending feature without making changes. List its English paragraphs, TOC entries and dependencies. Simulate promotion locally, flag any other pending content that could reach current, and tell me which checks still need a browser or a release owner.”
+
 After merge, [check the publication receipt and deployed revision](../branches-and-prs/#find-the-published-revision) with the release owner. A review of local files cannot establish which version UAT serves or authorize a [Shared promotion](../../workflows/shared-guides/#promote-a-verified-pin).
 
 :::note[Scope and local checks]

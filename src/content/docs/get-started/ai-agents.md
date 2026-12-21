@@ -35,6 +35,8 @@ Ask the agent to review the diff before any remote action. For example, “Check
 
 After merge, [check the publication receipt and deployed revision](../branches-and-prs/#find-the-published-revision) with the release owner. A review of local files cannot establish which version UAT serves or authorize a [Shared promotion](../../workflows/shared-guides/#promote-a-verified-pin).
 
-:::note[Local checks are optional]
-You do not need Node.js or `pnpm` installed just to edit Markdown and open PRs, because GitHub Actions runs all required checks automatically. Only install dependencies (Node 22+ and `pnpm install --frozen-lockfile`) if you want your local agent to run `pr-check` locally before pushing.
+:::note[Scope and local checks]
+The `zdoc-guides-writer` skill currently focuses on **User Guides**. When working on API and SDK Reference PRs, click **Copy page** on the relevant workflow guide in this handbook (or point your agent at `/llms.txt`) to give your agent accurate reference context.
+
+You do not need Node.js or `pnpm` installed just to edit Markdown and open PRs, because GitHub Actions runs all required checks automatically. Only install dependencies (Node 22+ and `pnpm install --frozen-lockfile`) if you want your local agent to run validation scripts locally before pushing.
 :::

@@ -1,6 +1,6 @@
 ---
 title: Branches, PRs, and automation
-description: Follow a Guides PR from master to dev, find the published revision and verify it on UAT before requesting a production release.
+description: Follow a PR from master to dev, find the published revision, verify it on UAT before production approval, and understand automated bots across User Guides and API and SDK References.
 ---
 
 import BranchFlowDiagram from '../../../components/BranchFlowDiagram.astro';
@@ -10,7 +10,7 @@ Open a pull request (PR) against `master` in [zilliztech/zdoc](https://github.co
 
 ## How `master` and `dev` work
 
-When your PR merges into `master`, Git Publisher automatically builds and validates the affected guides and sidebars. It writes the generated files to `dev`. **Guides no longer require Feishu or a scheduled Fetch.** Leave `content/`, `generated/` and `i18n/ja-JP/` to automation.
+When your PR merges into `master`, Git Publisher automatically builds and validates the affected guides and sidebars, and writes the generated files to `dev`. **Guides no longer require Feishu or a scheduled Fetch.** For generated Cloud references (REST, CLI, Terraform, and Cloud SDK), merging to `master` also compiles the updated reference pages and sidebars onto `dev`. Leave generated files under `content/`, `generated/` and `i18n/ja-JP/` to automation (except the small allowlist of hand-authored reference landing pages; see [Reference overview](../../workflows/reference-overview/#where-to-edit-and-what-automation-owns)).
 
 The release owner deploys a revision of `dev` to user acceptance testing (UAT) through Jenkins. Check which revision is running before testing your page. Production requires separate approval.
 
@@ -52,6 +52,8 @@ If the page is missing, [trace the first missing result](../../workflows/trouble
 
 ## Automated bots you will encounter
 
+Automated bots handle routine bookkeeping across zdoc PRs so writers do not have to manage version pins, image hosting, English-to-Chinese diff tracking, or upstream API syncs by hand.
+
 ### Shared docs lock and sync (`lock.yaml`)
 
 The lock bot pins the upstream revision for a [new Shared guide](../../workflows/shared-guides/#onboard-a-new-shared-guide). Later update PRs move the preview pin. Writers review the diff and leave `lock.yaml` to automation.
@@ -63,3 +65,7 @@ For local screenshots in `./assets/`, the bot uploads English images to Amazon S
 ### Chinese translation bot (`.baseline.json`)
 
 The [weekday Chinese workflow](../../workflows/chinese-guides/#review-an-automated-translation-pr) compares tracked English output on `dev` with the saved baseline and can open a review PR. Leave `.baseline.json` to the bot. SDK Reference stays on its own Fetch path. The [Japanese Translation Dispatcher](https://github.com/zilliztech/zdoc/actions/workflows/translation-dispatcher.yml) schedules eligible work separately. An English build does not guarantee that either translation is ready.
+
+### Reference refresh and discovery bots
+
+Daily watchdogs monitor upstream repositories and OpenAPI specs for Milvus SDKs, REST, CLI, Terraform, and Cloud SDK (`zilliz-sdk`). When an upstream release or Cloud-only SDK surface changes, automation opens one Draft PR against `master` authored by `github-actions[bot]` and dispatches required CI checks explicitly. Automation stops at the Draft PR and never auto-merges. See [REST API reference](../../workflows/rest-reference/), [CLI, Terraform, and Cloud SDK references](../../workflows/cloud-tool-references/), and [Milvus SDK references](../../workflows/sdk-references/) for review checklists.

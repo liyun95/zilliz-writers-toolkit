@@ -17,12 +17,31 @@ const sidebar = [
   {
     label: 'Workflows',
     items: [
-      { label: 'Shared user guides', slug: 'workflows/shared-guides' },
-      { label: 'Cloud-only user guides', slug: 'workflows/cloud-only-guides' },
-      { label: 'Chinese user guides (zh-CN)', slug: 'workflows/chinese-guides' },
-      { label: 'Sidebar navigation', slug: 'workflows/sidebar-navigation' },
-      { label: 'Release channels and retirement', slug: 'workflows/release-channels' },
-      { label: 'Troubleshooting', slug: 'workflows/troubleshooting' },
+      {
+        label: 'User guides',
+        items: [
+          { label: 'Shared user guides', slug: 'workflows/shared-guides' },
+          { label: 'Cloud-only user guides', slug: 'workflows/cloud-only-guides' },
+          { label: 'Chinese user guides (zh-CN)', slug: 'workflows/chinese-guides' },
+          { label: 'Sidebar navigation', slug: 'workflows/sidebar-navigation' },
+        ],
+      },
+      {
+        label: 'API and SDK references',
+        items: [
+          { label: 'Reference overview', slug: 'workflows/reference-overview' },
+          { label: 'Milvus SDK references', slug: 'workflows/sdk-references' },
+          { label: 'REST API reference', slug: 'workflows/rest-reference' },
+          { label: 'CLI, Terraform, and Cloud SDK references', slug: 'workflows/cloud-tool-references' },
+        ],
+      },
+      {
+        label: 'Publishing and support',
+        items: [
+          { label: 'Release channels and retirement', slug: 'workflows/release-channels' },
+          { label: 'Troubleshooting', slug: 'workflows/troubleshooting' },
+        ],
+      },
     ],
   },
   {
@@ -35,7 +54,10 @@ const sidebar = [
     ],
   },
 ];
-const pages = sidebar.flatMap(({ items }) => items);
+
+const flattenPages = (items) =>
+  items.flatMap((item) => ('items' in item ? flattenPages(item.items) : [item]));
+const pages = flattenPages(sidebar);
 
 export default defineConfig({
   site: SITE,
@@ -65,7 +87,7 @@ export default defineConfig({
     starlight({
       title: "Zilliz Writers' Toolkit",
       description:
-        'Practical authoring, workflow, and troubleshooting handbook for technical writers and AI agents maintaining Zilliz Cloud user guides in zdoc.',
+        'Practical authoring, workflow, and troubleshooting handbook for technical writers and AI agents maintaining Zilliz Cloud user guides and API and SDK references in zdoc.',
       customCss: ['./src/styles/custom.css'],
       components: {
         Header: './src/components/Header.astro',
@@ -82,7 +104,7 @@ export default defineConfig({
         starlightLlmsTxt({
           projectName: "Zilliz Writers' Toolkit",
           description:
-            'Authoritative handbook for technical writers and AI agents maintaining Zilliz Cloud shared guides, cloud-only guides, and Chinese localized guides in zdoc.',
+            'Authoritative handbook for technical writers and AI agents maintaining Zilliz Cloud user guides and API and SDK references in zdoc.',
           promote: ['index*', ...pages.map(({ slug }) => slug)],
           details: pages.map(({ label, slug }) => `- [${label}](${SITE}${BASE}/${slug}.md)`).join('\n'),
           minify: { note: false, whitespace: false },
@@ -94,10 +116,29 @@ export default defineConfig({
               paths: ['get-started/**'],
             },
             {
-              label: 'Workflows',
+              label: 'User guide workflows',
               description:
                 'Add a guide and its Git TOC entry in one PR, move a sidebar item, check Chinese compatibility, stage NEXT or review a Shared pin.',
-              paths: ['workflows/**'],
+              paths: [
+                'workflows/shared-guides',
+                'workflows/cloud-only-guides',
+                'workflows/chinese-guides',
+                'workflows/sidebar-navigation',
+                'workflows/release-channels',
+                'workflows/troubleshooting',
+              ],
+            },
+            {
+              label: 'API and SDK reference workflows',
+              description:
+                'Architecture, ownership, and review workflows for Milvus SDK references (shared-docs), REST API OpenAPI fragments, Zilliz CLI, Terraform provider, and Zilliz Cloud SDK (zilliz-sdk).',
+              paths: [
+                'workflows/reference-overview',
+                'workflows/sdk-references',
+                'workflows/rest-reference',
+                'workflows/cloud-tool-references',
+                'workflows/troubleshooting',
+              ],
             },
             {
               label: 'Write',

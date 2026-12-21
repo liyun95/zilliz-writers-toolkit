@@ -1,9 +1,9 @@
 ---
 title: Zilliz Writers' Toolkit
-description: Practical handbook for technical writers and AI agents maintaining Zilliz Cloud shared guides, cloud-only guides, and Chinese localized guides in zdoc.
+description: Practical handbook for technical writers and AI agents maintaining Zilliz Cloud user guides and API and SDK references in zdoc.
 template: splash
 hero:
-  tagline: Write Zilliz Cloud guides in Git, review a pull request and verify the result on UAT.
+  tagline: Maintain Zilliz Cloud user guides and API and SDK references in Git, review pull requests, and verify changes on UAT.
   actions:
     - text: Start with the routing map
       link: /zilliz-writers-toolkit/get-started/routing-map/
@@ -30,12 +30,16 @@ export const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
   <section class="zwt-hub-col">
     <h3>Workflows</h3>
-    <p class="zwt-hub-desc">Add a page and its sidebar in one PR, stage NEXT or check a Shared pin.</p>
+    <p class="zwt-hub-desc">Day-to-day workflows for user guides and API and SDK references.</p>
     <ul class="zwt-hub-links">
       <li><a href={`${base}/workflows/shared-guides/`}>Shared user guides</a></li>
       <li><a href={`${base}/workflows/cloud-only-guides/`}>Cloud-only user guides</a></li>
       <li><a href={`${base}/workflows/chinese-guides/`}>Chinese user guides (zh-CN)</a></li>
       <li><a href={`${base}/workflows/sidebar-navigation/`}>Sidebar navigation</a></li>
+      <li><a href={`${base}/workflows/reference-overview/`}>Reference overview</a></li>
+      <li><a href={`${base}/workflows/sdk-references/`}>Milvus SDK references</a></li>
+      <li><a href={`${base}/workflows/rest-reference/`}>REST API reference</a></li>
+      <li><a href={`${base}/workflows/cloud-tool-references/`}>CLI, Terraform, and Cloud SDK references</a></li>
       <li><a href={`${base}/workflows/release-channels/`}>Release channels and retirement</a></li>
       <li><a href={`${base}/workflows/troubleshooting/`}>Troubleshooting</a></li>
     </ul>
@@ -55,5 +59,5 @@ export const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 ## Use with your AI agent
 
-- **Pair with an agent** using the [zdoc Guides writer skill](https://github.com/zilliztech/zdoc/blob/master/.agents/skills/zdoc-guides-writer/SKILL.md). See [Work with AI agents](./get-started/ai-agents/) for setup and review boundaries.
-- **Use any page as AI context**: Click **Copy page** at the top right of any guide for clean Markdown, or point your tool at [`/llms.txt`](./llms.txt).
+- **Pair with an agent for user guides** using the [`zdoc-guides-writer`](https://github.com/zilliztech/zdoc/blob/master/.agents/skills/zdoc-guides-writer/SKILL.md) skill. See [Work with AI agents](./get-started/ai-agents/) for setup and review boundaries.
+- **Use any page as AI context (including reference workflows)**: Click **Copy page** at the top right of any guide for clean Markdown, or point your tool at [`/llms.txt`](./llms.txt).

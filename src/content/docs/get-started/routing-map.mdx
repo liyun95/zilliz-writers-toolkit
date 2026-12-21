@@ -1,6 +1,6 @@
 ---
 title: Docs architecture and routing map
-description: Understand how milvus-docs and zdoc organize and publish Zilliz Cloud's Global and Simplified Chinese User Guides, how guides are structured on master, and where any edit belongs.
+description: Understand how milvus-docs, web-content, and zdoc organize and publish Zilliz Cloud's User Guides and API and SDK References, and locate where any edit belongs.
 ---
 
 import ArchitectureDiagram from '../../../components/ArchitectureDiagram.astro';
@@ -11,7 +11,7 @@ Zilliz Cloud builds and publishes **two independent documentation sites** from a
 - **China site (`docs.zilliz.com.cn`)**: An independent Simplified Chinese (`zh-CN`) site tailored to China's cloud providers, console UI, and regional features.
 
 :::note[Scope of this handbook]
-This handbook currently focuses on **User Guides**, and contributors are welcome to expand it with additional documentation tracks. For automated API Reference pipelines (SDK, REST, CLI, Terraform) and Japanese translation operations, see [`zdoc/runbook/`](https://github.com/zilliztech/zdoc/tree/master/runbook).
+This handbook covers writer and review workflows for **User Guides** and **API and SDK References** (Milvus SDKs, REST, CLI, Terraform, and Cloud SDK). For deep pipeline operations, kill switches, and Japanese translation runbooks, see [`zdoc/runbook/`](https://github.com/zilliztech/zdoc/tree/master/runbook).
 :::
 
 ## How user guides are organized
@@ -48,5 +48,9 @@ Use this table to locate the right repository and open the matching guide.
 | Cloud-only guide (SaaS and BYOC) | [`cloud-docs/guides/pages/`](https://github.com/zilliztech/zdoc/tree/master/cloud-docs/guides/pages) in zdoc | [Cloud-only user guides](../../workflows/cloud-only-guides/) |
 | Chinese guide (translated or China-only) | [`localized-docs/zh-CN/guides/pages/`](https://github.com/zilliztech/zdoc/tree/master/localized-docs/zh-CN/guides/pages) in zdoc | [Chinese user guides (zh-CN)](../../workflows/chinese-guides/) |
 | Shared guide variables and product-name rules | [`config/guides/en/`](https://github.com/zilliztech/zdoc/tree/master/config/guides/en) and [`config/guides/zh-CN/`](https://github.com/zilliztech/zdoc/tree/master/config/guides/zh-CN) in zdoc | [Reuse, variables, and page.yaml](../../write/reuse-and-config/) |
-| Sidebar placement, order, and groups | [`toc/en/guides/`](https://github.com/zilliztech/zdoc/tree/master/toc/en/guides) and [`toc/zh-CN/guides/`](https://github.com/zilliztech/zdoc/tree/master/toc/zh-CN/guides) in zdoc | [Sidebar navigation](../../workflows/sidebar-navigation/) |
-| UAT staging or page retirement | `toc/` YAML for whole pages or `<NextChannel>` for eligible blocks | [Release channels and retirement](../../workflows/release-channels/) |
+| Sidebar placement, order, and groups (User Guides) | [`toc/en/guides/`](https://github.com/zilliztech/zdoc/tree/master/toc/en/guides) and [`toc/zh-CN/guides/`](https://github.com/zilliztech/zdoc/tree/master/toc/zh-CN/guides) in zdoc | [Sidebar navigation](../../workflows/sidebar-navigation/) |
+| Milvus SDK reference (Python, Java, Node.js, Go, C++, Rust) | [milvus-io/web-content](https://github.com/milvus-io/web-content) (`v3.0.x`) and `shared-docs/<sdk>/` in zdoc | [Milvus SDK references](../../workflows/sdk-references/) |
+| REST API reference (OpenAPI fragments and `titles.json`) | [`packages/docs-tooling/src/reference/rest/meta/`](https://github.com/zilliztech/zdoc/tree/master/packages/docs-tooling/src/reference/rest/meta) in zdoc | [REST API reference](../../workflows/rest-reference/) |
+| CLI, Terraform, or Zilliz Cloud SDK (`zilliz-sdk`) reference | `packages/docs-tooling/src/reference/{cli,terraform,cloud-sdk}/meta/` in zdoc | [CLI, Terraform, and Cloud SDK references](../../workflows/cloud-tool-references/) |
+| Hand-authored reference landing pages | `content/en/reference/api/<sdk>/<sdk>/<sdk>.md`, `restful/restful/*.md`, `cli/cli/Overview.md` | [Reference overview](../../workflows/reference-overview/#hand-authored-landing-pages) |
+| UAT staging or page retirement | `toc/` YAML, `<NextChannel>`, or reference channel fields | [Release channels and retirement](../../workflows/release-channels/) |

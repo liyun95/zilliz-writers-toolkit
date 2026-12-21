@@ -64,11 +64,12 @@ Use `<NextChannel>` for a paragraph or code change on an existing `current` page
 
 2. To launch, delete `<NextChannel action="exclude">` blocks, remove the `<NextChannel action="include">` wrapper tags (keeping the updated text inside), and submit the change for review and release.
 
-:::note[What about shared guides and translated Chinese pages?]
-Leave `<NextChannel>` tags to automation in these cases.
+:::note[What about shared guides, translated Chinese pages, and API references?]
+Leave `<NextChannel>` tags to automation in these tracks:
 
 - **Shared user guides** use [explicit pin review and promotion](../shared-guides/#promote-a-verified-pin) for upstream changes.
 - **Incremental Chinese translations** inherit the tags from English. [Check that they match](../chinese-guides/#review-an-automated-translation-pr).
+- **API and SDK references**: Milvus SDKs stage new pages via `lock.yaml` (`next` vs `current`; see [Milvus SDK references](../sdk-references/)), REST uses `x-next-channel` inside OpenAPI fragments (see [REST API reference](../rest-reference/)), and Terraform and Cloud SDK use `nextChannel: "include"` inside page fragments (see [CLI, Terraform, and Cloud SDK references](../cloud-tool-references/)).
 :::
 
 ## Retire or split a live page (`retire-in-next`)
@@ -105,3 +106,7 @@ Never hard-delete a live page directly from `toc/`. When retiring an obsolete pa
    ```
 
    Always deploy Step 2 before the 301 redirect. Deploying a 301 early redirects Production visitors to a replacement page that is still gated as `next` (404).
+
+:::note[Retiring an API or SDK reference page]
+Reference pages do not use `toc/`. To permanently remove or rename a live English reference page, declare the retirement in [`config/reference-retirements.json`](https://github.com/zilliztech/zdoc/blob/master/config/reference-retirements.json) in a `master` PR alongside your source edit, and never delete translated Chinese or Japanese reference files by hand.
+:::

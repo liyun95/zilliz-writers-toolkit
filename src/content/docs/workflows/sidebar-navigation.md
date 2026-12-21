@@ -3,7 +3,7 @@ title: Sidebar navigation
 description: Reference for User Guides sidebar YAML files under toc/ in zdoc, including file layout, top-level sections, extra sidebars, and page, group, and link entries.
 ---
 
-The table of contents (TOC) in [zilliztech/zdoc](https://github.com/zilliztech/zdoc) sets the sidebar order, labels and page channels. Edit [English YAML](https://github.com/zilliztech/zdoc/tree/master/toc/en/guides) or [Chinese YAML](https://github.com/zilliztech/zdoc/tree/master/toc/zh-CN/guides) on a branch from `master`.
+The table of contents (TOC) in [zilliztech/zdoc](https://github.com/zilliztech/zdoc) sets the sidebar order, labels and page channels for **User Guides**. Edit [English YAML](https://github.com/zilliztech/zdoc/tree/master/toc/en/guides) or [Chinese YAML](https://github.com/zilliztech/zdoc/tree/master/toc/zh-CN/guides) on a branch from `master`. (API and SDK reference sidebars are generated automatically from `manual.yaml` or `meta/` configuration files rather than `toc/`; see [Reference overview](../reference-overview/).)
 
 **Register a new page in the same PR as its `page.yaml`.** Include `source.md` for Cloud-only pages or any Cloud overrides for [Shared pages](../shared-guides/#onboard-a-new-shared-guide). Keep shared text upstream.
 

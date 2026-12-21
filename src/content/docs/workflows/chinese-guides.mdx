@@ -30,7 +30,9 @@ Keep existing `publish` entries and paths. [Quick Start](https://github.com/zill
 
 Create a folder for your page ID and add the same ID to the appropriate section in [`toc/zh-CN/guides/`](https://github.com/zilliztech/zdoc/tree/master/toc/zh-CN/guides). The [sidebar](../sidebar-navigation/#pages) controls where the page appears. You can move the entry without changing its output path or its SaaS URL, `/docs/<page-id>`.
 
-### Translate an existing English guide
+#For a coordinated launch, you can [bind a ready Chinese page](../feature-based-releases/#add-or-retire-a-whole-page) to a feature that includes `zh-CN`. Keep `<Feature>` out of all Chinese source files. Incremental translation follows published English output.
+
+## Translate an existing English guide
 
 1. Find the published English guide. Use `shared_page` for a guide that shares content with Milvus, such as [FM Index](https://github.com/zilliztech/zdoc/blob/master/shared-docs/guides/pages/fmindex-index-type/page.yaml). For a guide written specifically for Zilliz Cloud, replace the last line with the matching ID, such as `cloud_page: aws-kms`.
 

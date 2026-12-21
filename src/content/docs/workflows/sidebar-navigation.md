@@ -120,7 +120,7 @@ pages:
   - page: google-antigravity-plugin
     label: Google Antigravity Plugin
     targets: [saas]                     # Show in SaaS only
-    channel: next                       # Required for UAT-only new pages
+    channel: next                       # Standalone preview
 ```
 
 | Field | Required | Purpose |
@@ -130,6 +130,7 @@ pages:
 | `targets` | Optional | Use `[saas]` or `[paas]` to narrow the page’s publishing targets. You can only select manuals that the page publishes to. |
 | `status` | Optional | Use `hidden` for a [pending Chinese translation](../chinese-guides/#translate-an-existing-english-guide). The entry reserves a place in the sidebar without publishing a page to UAT or Production. |
 | `channel` | Optional | Inherits from the parent, defaulting to `current`. Choose `next` for UAT preview or `retire-in-next` to stage removal. [Check visibility and launch steps](../release-channels/). |
+| `feature` or `retired_by` | Optional | [Introduce or retire this page with a feature](../feature-based-releases/#add-or-retire-a-whole-page). Use one binding without `channel` or `nav_only: true`. Groups and links cannot bind features. |
 
 ### Groups
 

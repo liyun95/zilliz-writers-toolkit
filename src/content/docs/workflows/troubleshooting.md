@@ -26,6 +26,21 @@ Save the PR link, page ID, language, manual, channel, merge SHA and failing run 
 | `CLOUD_FORK_IMAGE_OFFLOAD_UNSUPPORTED` | A PR carrying local images was opened from a personal fork, which cannot access upload credentials or bot writeback. | Close the fork PR and reopen it from a branch inside [zilliztech/zdoc](https://github.com/zilliztech/zdoc), or upload images separately and paste permanent URLs. |
 | `CLOUD_UNTRUSTED_IMAGE_URL` | A Markdown image link points to Feishu or an untrusted external host rather than the approved Zilliz image bed. | Paste the image locally in VS Code so it lands in `./assets/` and let the Image Offload Bot upload it cleanly. See [Images and screenshots](../../write/images-and-screenshots/). |
 
+## Feature-based releases
+
+Use the [feature impact report](../feature-based-releases/#check-what-would-change) to locate affected files. Rerun the relevant source and TOC checks after fixing the cause.
+
+| Symptom | What to check |
+| --- | --- |
+| `FEATURE_ID_FILENAME_MISMATCH` or `FEATURE_UNKNOWN_ID` | Match the declaration filename, ID, references and allowed sites. Check prerequisites too. |
+| `CLOUD_SOURCE_RAW_NEXT_CHANNEL_FORBIDDEN` | The page mixes feature markup and legacy channel controls. Keep one authoring style across the page. |
+| `FEATURE_TAG_ORDER_INVALID` or `FEATURE_NESTING_FORBIDDEN` | Move product filters inside the feature and separate nested features. |
+| `FEATURE_CONFLICT_UNORDERED` | Separate unrelated edits into distinct paragraphs or tables. Declare a dependency only if the launches must happen in order. |
+| `FEATURE_DEPENDENCY_ORDER_INVALID` or `FEATURE_DEPENDENCY_CYCLE` | Check `depends_on` for cycles and pending prerequisites. For withdrawal, check current dependents. |
+| `TOC_CHANNEL_AMBIGUOUS` on a bound page | Choose one of `feature`, `retired_by` or `channel`. Check all mounts for consistent bindings and remove opposite-channel shortcuts. |
+| `SOURCE_SHELL_FORBIDDEN` for a feature in Chinese prose | Remove raw feature syntax. Follow the [Chinese workflow](../chinese-guides/). |
+| A hotfix vanishes in preview | Compare the replacement’s current and next wording manually and update each applicable branch. |
+
 ## Shared user guides
 
 | Error or symptom | Cause | Fix |

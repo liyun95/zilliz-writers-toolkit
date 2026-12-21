@@ -37,6 +37,7 @@ Use the [feature impact report](../feature-based-releases/#check-what-would-chan
 | `FEATURE_TAG_ORDER_INVALID` or `FEATURE_NESTING_FORBIDDEN` | Move product filters inside the feature and separate nested features. |
 | `FEATURE_CONFLICT_UNORDERED` | Separate unrelated edits into distinct paragraphs or tables. Declare a dependency only if the launches must happen in order. |
 | `FEATURE_DEPENDENCY_ORDER_INVALID` or `FEATURE_DEPENDENCY_CYCLE` | Check `depends_on` for cycles and pending prerequisites. For withdrawal, check current dependents. |
+| `RETIRE_IN_NEXT_WITH_NEXT_CHANNEL` | A pending `retired_by` binding stages retirement of the whole page. Resolve feature blocks, channel tags and channel code directives on the old page first. Preserve its current wording and route. |
 | `TOC_CHANNEL_AMBIGUOUS` on a bound page | Choose one of `feature`, `retired_by` or `channel`. Check all mounts for consistent bindings and remove opposite-channel shortcuts. |
 | `SOURCE_SHELL_FORBIDDEN` for a feature in Chinese prose | Remove raw feature syntax. Follow the [Chinese workflow](../chinese-guides/). |
 | A hotfix vanishes in preview | Compare the replacement’s current and next wording manually and update each applicable branch. |

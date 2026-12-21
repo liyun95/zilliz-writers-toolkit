@@ -9,6 +9,8 @@ In [zilliztech/zdoc](https://github.com/zilliztech/zdoc), a feature selects the 
 
 ## Choose how to stage the change
 
+Writers maintain Cloud-only guides, such as billing instructions, directly in zdoc. Shared guides reuse upstream Milvus content, such as a tutorial on building an index.
+
 | What you're changing | What to use |
 | --- | --- |
 | A correction that should appear in both views | Edit ordinary prose outside any feature. For a correction inside a replacement, check both versions manually. |
@@ -21,7 +23,7 @@ In [zilliztech/zdoc](https://github.com/zilliztech/zdoc), a feature selects the 
 
 In the [StructArray pilot](https://github.com/zilliztech/zdoc/pull/2562), two existing English guides described how an external collection can select fields from a source collection. The writer linked both previews to one declaration. Use a new ID for your own work.
 
-Create `releases/features/external-collection-structarray-projection.yaml` on a branch targeting `master`. Include the declaration, source edits and any new page files and TOC entries in the same PR.
+Create `releases/features/<your-id>.yaml` on a branch targeting `master`. The existing `external-collection-structarray-projection.yaml` below is an example. Replace the ID and summary with your own. Include the declaration, source edits and any new page files and TOC entries in the same PR.
 
 ```yaml
 id: external-collection-structarray-projection
@@ -84,6 +86,8 @@ The pilot kept both pages live. For a different launch that replaces a page, you
 - { page: old-roles, retired_by: account-roles }
 ```
 
+Before adding `retired_by`, resolve any feature blocks, channel wrappers or channel code directives on the old page. Preserve its current wording and route during preview.
+
 While pending, current keeps the old page and next shows the new one. After promotion, both show the new page and the old mount is hidden. Keep the old source through verification. Check direct URLs as well as the sidebar and follow the [redirect procedure](../release-channels/#retire-or-split-a-live-page-retire-in-next) after removal.
 
 Use the same binding across all placements and manuals for a page on a site. Avoid opposite-channel shortcuts. Omit `channel` and `nav_only`. Groups and links use their usual channels. A Chinese entry requires a declaration covering `zh-CN` and a ready Chinese page. Keep feature tags out of Chinese source.
@@ -100,9 +104,9 @@ pnpm docs-tooling toc validate
 
 The first report lists the working copy. The second simulates promotion in memory. In the pilot, `changedCurrentBodies` listed the two English source files and `navigation` was empty because no page changed its mount. Stop if pages are missing or unexpected. Check [validation messages](../troubleshooting/#feature-based-releases) and review the references for every ID involved.
 
-The report does not render pages or check translations and links. Review the PR checks, then [track the merge through UAT](../../get-started/branches-and-prs/#track-a-merge-through-uat). For the pilot, search for “If the source collection has StructArray fields” in each manual.
+The report does not render pages or check translations and links. Review the PR checks, then [track the merge through UAT](../../get-started/branches-and-prs/#track-a-merge-through-uat). For the pilot, first confirm both guides open in both manuals. Then search for “If the source collection has StructArray fields” in each manual.
 
-| Page | SaaS next | BYOC next | Current while pending |
+| Target paragraph | SaaS next | BYOC next | Current while pending |
 | --- | --- | --- | --- |
 | External Collection Limits | Once | Absent | Absent in both |
 | Collection as Source | Once | Once | Absent in both |

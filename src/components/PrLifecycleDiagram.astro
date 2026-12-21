@@ -2,7 +2,7 @@
 // Compact 1:1 native-scale PR lifecycle diagram showing how bots, CI, and review work before merge.
 ---
 
-<figure class="zwt-diagram zwt-diagram--compact" role="img" aria-label="Pull request lifecycle: open PR in zdoc, optional bot commits with rebase loop if pushing more edits, automated CI validation, and review and merge to master">
+<figure class="zwt-diagram zwt-diagram--compact" role="img" aria-label="Pull request lifecycle: open PR in zdoc, optional bot commits to inspect before pushing more edits, automated CI validation, and review and merge to master">
   <svg viewBox="0 0 760 116" xmlns="http://www.w3.org/2000/svg" class="zwt-diagram-svg">
     <defs>
       <marker id="zwt-pr-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
@@ -17,7 +17,7 @@
       <path d="M 544 38 H 574" marker-end="url(#zwt-pr-arrow)" />
     </g>
 
-    <!-- Rebase loop-back arrow from Bot commits -> Open PR -->
+    <!-- Review loop-back arrow from Bot commits -> Open PR -->
     <path
       d="M 280 64 V 88 H 88 V 68"
       fill="none"
@@ -26,7 +26,7 @@
       class="pr-edge-accent"
       marker-end="url(#zwt-pr-arrow)"
     />
-    <text x="184" y="105" text-anchor="middle" class="pr-loop-label">if you push more edits: git pull --rebase</text>
+    <text x="184" y="105" text-anchor="middle" class="pr-loop-label">inspect branch changes before pushing</text>
 
     <!-- Main step nodes -->
     <g>

@@ -7,7 +7,7 @@ import ArchitectureDiagram from '../../../components/ArchitectureDiagram.astro';
 
 Zilliz Cloud builds and publishes **two independent documentation sites** from a single repository, [zilliztech/zdoc](https://github.com/zilliztech/zdoc), pulling shared Milvus topics from [milvus-io/milvus-docs](https://github.com/milvus-io/milvus-docs):
 
-- **Global site (`docs.zilliz.com`)**: English is the authored source for both **SaaS** and **BYOC** documentation; Japanese (`ja-JP`) is generated automatically from English through Docusaurus i18n.
+- **Global site (`docs.zilliz.com`)**: English is the authored source for both **SaaS** and **BYOC** documentation; Japanese (`ja-JP`) follows English through a separate translation workflow.
 - **China site (`docs.zilliz.com.cn`)**: An independent Simplified Chinese (`zh-CN`) site tailored to China's cloud providers, console UI, and regional features.
 
 :::note[Scope of this handbook]
@@ -16,7 +16,7 @@ This handbook covers writer and review workflows for **User Guides** and **API a
 
 ## How user guides are organized
 
-All writer contributions in zdoc go to the **`master`** branch, and automation later compiles approved changes into **`dev`** for publication (see [Branches, PRs, and automation](../branches-and-prs/#how-master-and-dev-work) for the full branch model). On `master`, User Guides live in three authoring folders:
+All writer contributions in zdoc go to the **`master`** branch, and automation prepares **`dev`** for UAT (see [Branches, PRs, and automation](../branches-and-prs/#how-master-and-dev-work) for the full branch model). On `master`, User Guides live in three authoring folders:
 
 ```text
 zdoc (master)
@@ -31,20 +31,15 @@ zdoc (master)
 
 ## How milvus-docs and zdoc work together
 
-The diagram below traces how updates move from upstream Milvus and zdoc authoring folders out to both published sites:
+Use the source folders and the matching [Git sidebar](../../workflows/sidebar-navigation/) together. For a new Cloud-only page, submit `source.md`, `page.yaml` and navigation in one PR. For a Shared page, submit `page.yaml`, any Cloud overrides and navigation together. Keep the shared text in milvus-docs.
 
 <ArchitectureDiagram />
 
-Following the arrows from left to right:
-
-1. **Upstream Milvus syncs in via daily PR (`milvus-docs` → `shared-docs/guides/`)**: Edits merged into milvus-docs (`v3.0.x`) never auto-publish to Production. A daily workflow batches them into a review PR in zdoc; merging that PR advances **UAT** only, and **Production** updates only after explicit promotion.
-2. **Writers author directly on zdoc `master`**: Cloud overrides (`shared-docs/guides/`), Cloud-Only pages (`cloud-docs/guides/`), and China-only pages (`localized-docs/zh-CN/`) are authored via PRs to `master`. One English source page can publish to both SaaS (`guides`) and BYOC (`guides-byoc`), so you only tag the sections that differ.
-3. **Publication pipeline builds both sites (`master` → `dev` → live sites)**: Approved changes on `master` compile into `dev` to publish the Global site (English plus automated Japanese) and the China site.
-4. **English updates trigger Chinese draft PRs (dashed arrow)**: After English updates publish, a weekday workflow automatically opens incremental Chinese translation PRs into `localized-docs/zh-CN/` for human review and merge.
+A Milvus change needs a [pin update](../../workflows/shared-guides/#review-an-upstream-update) before zdoc can build it. English output on `dev` feeds weekday Chinese review PRs. Japanese translation runs separately. [Track your merge](../branches-and-prs/#track-a-merge-through-uat) to find the revision Git Publisher wrote to `dev` and check it on UAT.
 
 ## Where to make your edit
 
-Use this table to locate the right repository and jump straight to the matching guide:
+Use this table to locate the right repository and open the matching guide.
 
 | What you are maintaining | Repository and path | Guide |
 | --- | --- | --- |
@@ -58,4 +53,4 @@ Use this table to locate the right repository and jump straight to the matching 
 | REST API reference (OpenAPI fragments and `titles.json`) | [`packages/docs-tooling/src/reference/rest/meta/`](https://github.com/zilliztech/zdoc/tree/master/packages/docs-tooling/src/reference/rest/meta) in zdoc | [REST API reference](../../workflows/rest-reference/) |
 | CLI, Terraform, or Zilliz Cloud SDK (`zilliz-sdk`) reference | `packages/docs-tooling/src/reference/{cli,terraform,cloud-sdk}/meta/` in zdoc | [CLI, Terraform, and Cloud SDK references](../../workflows/cloud-tool-references/) |
 | Hand-authored reference landing pages | `content/en/reference/api/<sdk>/<sdk>/<sdk>.md`, `restful/restful/*.md`, `cli/cli/Overview.md` | [Reference overview](../../workflows/reference-overview/#hand-authored-landing-pages) |
-| UAT/Production staging or page retirement | `toc/` YAML, `<NextChannel>`, or reference channel fields | [Release channels and retirement](../../workflows/release-channels/) |
+| UAT staging or page retirement | `toc/` YAML, `<NextChannel>`, or reference channel fields | [Release channels and retirement](../../workflows/release-channels/) |

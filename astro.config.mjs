@@ -5,10 +5,85 @@ import starlightLlmsTxt from 'starlight-llms-txt';
 const SITE = 'https://liyun95.github.io';
 const BASE = '/zilliz-writers-toolkit';
 
+const sidebar = [
+  {
+    label: 'Get started',
+    items: [
+      { label: 'Docs architecture and routing map', slug: 'get-started/routing-map' },
+      { label: 'Branches, PRs, and automation', slug: 'get-started/branches-and-prs' },
+      { label: 'Work with AI agents', slug: 'get-started/ai-agents' },
+    ],
+  },
+  {
+    label: 'Workflows',
+    items: [
+      {
+        label: 'User guides',
+        items: [
+          { label: 'Shared user guides', slug: 'workflows/shared-guides' },
+          { label: 'Cloud-only user guides', slug: 'workflows/cloud-only-guides' },
+          { label: 'Chinese user guides (zh-CN)', slug: 'workflows/chinese-guides' },
+          { label: 'Sidebar navigation', slug: 'workflows/sidebar-navigation' },
+        ],
+      },
+      {
+        label: 'API and SDK references',
+        items: [
+          { label: 'Reference overview', slug: 'workflows/reference-overview' },
+          { label: 'Milvus SDK references', slug: 'workflows/sdk-references' },
+          { label: 'REST API reference', slug: 'workflows/rest-reference' },
+          { label: 'CLI, Terraform, and Cloud SDK references', slug: 'workflows/cloud-tool-references' },
+        ],
+      },
+      {
+        label: 'Publishing and support',
+        items: [
+          { label: 'Release channels and retirement', slug: 'workflows/release-channels' },
+          { label: 'Troubleshooting', slug: 'workflows/troubleshooting' },
+        ],
+      },
+    ],
+  },
+  {
+    label: 'Write',
+    items: [
+      { label: 'Markdown, front matter, and links', slug: 'write/markdown-and-links' },
+      { label: 'Components and embeds', slug: 'write/components-and-embeds' },
+      { label: 'Reuse, variables, and page.yaml', slug: 'write/reuse-and-config' },
+      { label: 'Images and screenshots', slug: 'write/images-and-screenshots' },
+    ],
+  },
+];
+
+const flattenPages = (items) =>
+  items.flatMap((item) => ('items' in item ? flattenPages(item.items) : [item]));
+const pages = flattenPages(sidebar);
+
 export default defineConfig({
   site: SITE,
   base: BASE,
   integrations: [
+    {
+      name: 'handbook-links',
+      hooks: {
+        'astro:config:setup'({ config }) {
+          // Bundles lose each page's directory, so resolve links before combining pages.
+          config.markdown.processor.options.mdastPlugins.push(({ fileURL }) => {
+            const slug = fileURL?.pathname.split('/content/docs/')[1]?.replace(/\.mdx?$/, '');
+            if (!slug) return;
+            const page = new URL(BASE + '/' + (slug === 'index' ? '' : slug + '/'), SITE);
+            return {
+              name: 'handbook-links',
+              link(node) {
+                if (!/^(?:\.\.?\/|#)/.test(node.url)) return;
+                const url = new URL(node.url, page);
+                return { ...node, url: url.pathname + url.search + url.hash };
+              },
+            };
+          });
+        },
+      },
+    },
     starlight({
       title: "Zilliz Writers' Toolkit",
       description:
@@ -30,36 +105,20 @@ export default defineConfig({
           projectName: "Zilliz Writers' Toolkit",
           description:
             'Authoritative handbook for technical writers and AI agents maintaining Zilliz Cloud user guides and API and SDK references in zdoc.',
-          promote: [
-            'index*',
-            'get-started/routing-map',
-            'get-started/branches-and-prs',
-            'get-started/ai-agents',
-            'workflows/shared-guides',
-            'workflows/cloud-only-guides',
-            'workflows/chinese-guides',
-            'workflows/sidebar-navigation',
-            'workflows/reference-overview',
-            'workflows/sdk-references',
-            'workflows/rest-reference',
-            'workflows/cloud-tool-references',
-            'workflows/release-channels',
-            'workflows/troubleshooting',
-            'write/markdown-and-links',
-            'write/components-and-embeds',
-            'write/reuse-and-config',
-            'write/images-and-screenshots',
-          ],
+          promote: ['index*', ...pages.map(({ slug }) => slug)],
+          details: pages.map(({ label, slug }) => `- [${label}](${SITE}${BASE}/${slug}.md)`).join('\n'),
+          minify: { note: false, whitespace: false },
+          customSelectors: { all: ['.sl-anchor-link'] },
           customSets: [
             {
               label: 'Get started',
-              description: 'Documentation architecture, repository relationships, routing map, and PR/AI collaboration rules.',
+              description: 'Routing, PR checks, automatic Guides publication, Jenkins UAT and production approval.',
               paths: ['get-started/**'],
             },
             {
               label: 'User guide workflows',
               description:
-                'End-to-end workflows for shared user guides, cloud-only user guides, Chinese user guides (zh-CN), sidebar navigation, release channels, and troubleshooting.',
+                'Add a guide and its Git TOC entry in one PR, move a sidebar item, check Chinese compatibility, stage NEXT or review a Shared pin.',
               paths: [
                 'workflows/shared-guides',
                 'workflows/cloud-only-guides',
@@ -90,55 +149,7 @@ export default defineConfig({
           ],
         }),
       ],
-      sidebar: [
-        {
-          label: 'Get started',
-          items: [
-            { label: 'Docs architecture and routing map', slug: 'get-started/routing-map' },
-            { label: 'Branches, PRs, and automation', slug: 'get-started/branches-and-prs' },
-            { label: 'Work with AI agents', slug: 'get-started/ai-agents' },
-          ],
-        },
-        {
-          label: 'Workflows',
-          items: [
-            {
-              label: 'User guides',
-              items: [
-                { label: 'Shared user guides', slug: 'workflows/shared-guides' },
-                { label: 'Cloud-only user guides', slug: 'workflows/cloud-only-guides' },
-                { label: 'Chinese user guides (zh-CN)', slug: 'workflows/chinese-guides' },
-                { label: 'Sidebar navigation', slug: 'workflows/sidebar-navigation' },
-              ],
-            },
-            {
-              label: 'API and SDK references',
-              items: [
-                { label: 'Reference overview', slug: 'workflows/reference-overview' },
-                { label: 'Milvus SDK references', slug: 'workflows/sdk-references' },
-                { label: 'REST API reference', slug: 'workflows/rest-reference' },
-                { label: 'CLI, Terraform, and Cloud SDK references', slug: 'workflows/cloud-tool-references' },
-              ],
-            },
-            {
-              label: 'Publishing and support',
-              items: [
-                { label: 'Release channels and retirement', slug: 'workflows/release-channels' },
-                { label: 'Troubleshooting', slug: 'workflows/troubleshooting' },
-              ],
-            },
-          ],
-        },
-        {
-          label: 'Write',
-          items: [
-            { label: 'Markdown, front matter, and links', slug: 'write/markdown-and-links' },
-            { label: 'Components and embeds', slug: 'write/components-and-embeds' },
-            { label: 'Reuse, variables, and page.yaml', slug: 'write/reuse-and-config' },
-            { label: 'Images and screenshots', slug: 'write/images-and-screenshots' },
-          ],
-        },
-      ],
+      sidebar,
     }),
   ],
 });

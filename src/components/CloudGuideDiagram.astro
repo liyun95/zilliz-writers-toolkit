@@ -2,7 +2,7 @@
 // Compact 1:1 native-scale diagram showing how a Cloud-Only Guide moves from source.md + page.yaml through PR automation to SaaS and BYOC.
 ---
 
-<figure class="zwt-diagram zwt-diagram--compact" role="img" aria-label="Cloud-Only Guide flow: page.yaml and source.md under cloud-docs/guides move through a PR to master with optional S3 Image Offload and cloud-docs-validate, then publish to SaaS guides and or BYOC guides-byoc">
+<figure class="zwt-diagram zwt-diagram--compact" role="img" aria-label="Cloud-Only Guide flow: English source.md, page.yaml and a Git TOC entry go in one PR for the configured SaaS and BYOC outputs">
   <svg viewBox="0 0 760 164" xmlns="http://www.w3.org/2000/svg" class="zwt-diagram-svg">
     <defs>
       <marker id="zwt-cg-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
@@ -25,17 +25,17 @@
     <!-- Left box: Authoring folder -->
     <g>
       <rect x="14" y="46" width="224" height="72" rx="6" class="cg-node-plain" />
-      <text x="126" y="69" text-anchor="middle" class="cg-title">cloud-docs/guides/</text>
+      <text x="126" y="69" text-anchor="middle" class="cg-title">One change</text>
       <text x="126" y="88" text-anchor="middle" class="cg-sub">page.yaml + source.md</text>
-      <text x="126" y="105" text-anchor="middle" class="cg-sub">Optional &lt;include&gt; &amp; local assets/</text>
+      <text x="126" y="105" text-anchor="middle" class="cg-sub">+ toc/en/guides/ entry</text>
     </g>
 
     <!-- Center box: PR automation -->
     <g>
       <rect x="274" y="46" width="196" height="72" rx="6" class="cg-node-bot" />
       <text x="372" y="69" text-anchor="middle" class="cg-title-accent">PR to master</text>
-      <text x="372" y="88" text-anchor="middle" class="cg-sub">Image offload to S3 (optional)</text>
-      <text x="372" y="105" text-anchor="middle" class="cg-sub">cloud-docs-validate</text>
+      <text x="372" y="88" text-anchor="middle" class="cg-sub">cloud-docs-validate</text>
+      <text x="372" y="105" text-anchor="middle" class="cg-sub">toc-validate</text>
     </g>
 
     <!-- Right column: Output targets -->

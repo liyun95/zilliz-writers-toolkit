@@ -9,7 +9,7 @@ Most technical writers pair a local clone of [zilliztech/zdoc](https://github.co
 
 The **[`zdoc-guides-writer`](https://github.com/zilliztech/zdoc/blob/master/.agents/skills/zdoc-guides-writer/SKILL.md)** skill packages zdoc's routing rules, authoring guardrails, and handbook page references so your coding agent applies the right conventions automatically without manual prompt setup.
 
-- **Working inside `zilliztech/zdoc` (zero setup)**: The canonical skill lives inside zdoc at [`.agents/skills/zdoc-guides-writer/SKILL.md`](https://github.com/zilliztech/zdoc/blob/master/.agents/skills/zdoc-guides-writer/SKILL.md) (with a `.claude/skills/zdoc-guides-writer` symlink for Claude Code). Whenever you `git pull` `zdoc` (`master`), Codex, Gemini, Claude Code, Cursor, and GitHub Copilot load the latest rules automatically.
+- **Inside zdoc** use the reviewed copy at [`.agents/skills/zdoc-guides-writer/SKILL.md`](https://github.com/zilliztech/zdoc/blob/master/.agents/skills/zdoc-guides-writer/SKILL.md). Check that your agent has loaded it.
 - **Working across both `zdoc` and `milvus-docs` (one-time global setup)**: If you also open [milvus-docs](https://github.com/milvus-io/milvus-docs) to edit Shared Guides or add Named Blocks, link or install the same skill globally once so those rules follow you across repositories:
 
 ```bash
@@ -28,8 +28,12 @@ If you use Option 1 with Claude Code, also add the matching global symlink under
 
 | Responsibility | Best handled by |
 | --- | --- |
-| Creating branches, scaffolding page folders and configs, rebasing after bot commits, running checks, and diagnosing CI logs | **Your AI agent** |
-| Product accuracy, deciding what belongs in milvus-docs vs a Cloud override, reviewing Chinese phrasing and confirmation items, and deciding when UAT ships to Production | **Technical writer** |
+| Creating branches, scaffolding page folders and configs, inspecting bot commits, running checks, and diagnosing CI logs | **Your AI agent** |
+| Product accuracy, deciding what belongs in milvus-docs vs a Cloud override, reviewing Chinese phrasing and confirmation items, and verifying UAT with the release owner | **Technical writer** |
+
+Ask the agent to review the diff before any remote action. For example, “Check that my new Cloud-only page includes `source.md`, `page.yaml` and Git TOC entry in one PR. Check parent groups for inherited channels and manual restrictions. Report the effective channel, URLs and checks you ran. Keep the review read-only.”
+
+After merge, [check the publication receipt and deployed revision](../branches-and-prs/#find-the-published-revision) with the release owner. A review of local files cannot establish which version UAT serves or authorize a [Shared promotion](../../workflows/shared-guides/#promote-a-verified-pin).
 
 :::note[Scope and local checks]
 The `zdoc-guides-writer` skill currently focuses on **User Guides**. When working on API and SDK Reference PRs, click **Copy page** on the relevant workflow guide in this handbook (or point your agent at `/llms.txt`) to give your agent accurate reference context.

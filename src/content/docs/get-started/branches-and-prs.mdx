@@ -1,6 +1,6 @@
 ---
 title: Branches, PRs, and automation
-description: Understand how master and dev work in zdoc, how a PR moves through automated bots, CI, and review, and what bots handle across Shared, Cloud-Only, and Chinese User Guides.
+description: Understand how master and dev work in zdoc, how a PR moves through automated bots, CI, and review, and what bots handle across User Guides and API and SDK References.
 ---
 
 import BranchFlowDiagram from '../../../components/BranchFlowDiagram.astro';
@@ -21,9 +21,9 @@ zdoc separates **where writers edit** (`master`) from **what the site builds and
 | **`master`** | Authoring source, where all edits and reviews happen | Writers, AI agents, and reviewed PRs | Edit source files and open PRs (see [Docs architecture and routing map](../routing-map/) for folder paths). |
 | **`dev`** | Publication state containing compiled docs and site manifests | Automation only (publication pipeline) | Read-only. Never commit or open PRs against `dev`. |
 
-After your PR merges to `master`, zdoc's publication pipeline compiles approved changes into `dev` so the Global and China sites can deploy them.
+After your PR merges to `master`, zdoc's publication pipeline compiles approved changes into `dev` so the Global and China sites can deploy them. For generated Cloud references (REST, CLI, Terraform, and Cloud SDK), `sync-master-tooling-to-dev.yml` regenerates pages and sidebars directly onto `dev` after merge.
 
-Even on `master`, some metadata files are maintained exclusively by automation rather than writers. Leave those bot-managed files untouched; the bot overview below explains what each one does.
+Even on `master`, some metadata files are maintained exclusively by automation rather than writers, while a small allowlist of hand-authored reference landing pages under `content/en/reference/` stays editable on `master`. See [Reference overview](../../workflows/reference-overview/#where-to-edit-and-what-automation-owns) for the complete reference boundary, and leave bot-managed files untouched.
 
 :::note[Editing milvus-docs instead of zdoc?]
 When updating shared Milvus content or generic SDK examples in [milvus-io/milvus-docs](https://github.com/milvus-io/milvus-docs), open your PR against the **`v3.0.x`** tracking branch rather than `master`. Once merged there, zdoc's daily Shared Guides workflow pulls the change into zdoc as a review PR; zdoc's Lock and Image Offload bots do not run in milvus-docs.
@@ -42,7 +42,7 @@ Whether you open a PR yourself or a scheduled workflow opens one for you to revi
 
 ## Automated bots you will encounter
 
-Three bots handle routine bookkeeping across zdoc PRs so writers do not have to manage version pins, image hosting, or English-to-Chinese diff tracking by hand.
+Automated bots handle routine bookkeeping across zdoc PRs so writers do not have to manage version pins, image hosting, English-to-Chinese diff tracking, or upstream API syncs by hand.
 
 ### Shared docs lock and sync (`lock.yaml`)
 
@@ -55,3 +55,7 @@ Storing large PNG screenshots directly in Git bloats the repository, while exter
 ### Chinese translation bot (`.baseline.json`)
 
 To keep translated Chinese guides aligned with English without overwriting human phrasing edits, each tracked page stores a bot-managed English snapshot in `.baseline.json`. Whenever published English docs change, the **Translation Bot** translates only the changed sections, updates `.baseline.json`, and opens a review PR with required CI checks already running. Never edit `.baseline.json` by hand. For review, confirmation checkboxes, and timing switches, see [Chinese user guides (zh-CN)](../../workflows/chinese-guides/).
+
+### Reference refresh and discovery bots
+
+Daily watchdogs monitor upstream repositories and OpenAPI specs for Milvus SDKs, REST, CLI, Terraform, and Cloud SDK (`zilliz-sdk`). When an upstream release or Cloud-only SDK surface changes, automation opens one Draft PR against `master` authored by `github-actions[bot]` and dispatches required CI checks explicitly. Automation stops at the Draft PR and never auto-merges. See [REST API reference](../../workflows/rest-reference/), [CLI, Terraform, and Cloud SDK references](../../workflows/cloud-tool-references/), and [Milvus SDK references](../../workflows/sdk-references/) for review checklists.

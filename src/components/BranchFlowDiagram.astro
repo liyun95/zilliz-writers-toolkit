@@ -1,8 +1,8 @@
-<figure class="publication" role="img" aria-label="After a merge to master, automation syncs the source, checks affected guides and writes dev. The release owner deploys to UAT for review. Production requires separate approval.">
+<figure class="publication" role="img" aria-label="After a merge to master, automation validates the sync PR in the shared queue, checks affected guides and writes dev. The release owner deploys to UAT for review. Production requires separate approval.">
   <figcaption>From a Guides PR to a website release</figcaption>
   <ol>
     <li><strong>Writer PR</strong> Review and merge to <code>master</code></li>
-    <li><strong>Automatic sync</strong> Validate and sync the source</li>
+    <li><strong>Shared queue</strong> Validate and merge the sync PR</li>
     <li><strong>Git Publisher</strong> Build and check affected sites</li>
     <li><strong>Publish to <code>dev</code></strong> Save the resulting commit</li>
     <li><strong>Jenkins UAT</strong> Deploy and verify each manual</li>

@@ -6,7 +6,7 @@ description: Follow a Guides PR from master to dev, find the published revision 
 import BranchFlowDiagram from '../../../components/BranchFlowDiagram.astro';
 import PrLifecycleDiagram from '../../../components/PrLifecycleDiagram.astro';
 
-Open a pull request (PR) against `master` in [zilliztech/zdoc](https://github.com/zilliztech/zdoc). For a new English guide, include **the content, `page.yaml` and its Git sidebar entry in the same PR**. For a move, [change only the sidebar](../../workflows/sidebar-navigation/#move-a-page-without-changing-its-url).
+Open a pull request (PR) against `master` in [zilliztech/zdoc](https://github.com/zilliztech/zdoc). For a new Cloud-only guide, submit **`source.md`, `page.yaml` and the Git sidebar entry in one PR**. For a [Shared guide](../../workflows/shared-guides/#onboard-a-new-shared-guide), keep the common text upstream and submit the configuration, any Cloud overrides and navigation together in zdoc. For a move, [change only the sidebar](../../workflows/sidebar-navigation/#move-a-page-without-changing-its-url).
 
 ## How `master` and `dev` work
 
@@ -25,20 +25,20 @@ The release owner deploys a revision of `dev` to user acceptance testing (UAT) t
 
 ## Track a merge through UAT
 
-Open [sync master tooling to dev](https://github.com/zilliztech/zdoc/actions/workflows/sync-master-tooling-to-dev.yml) in GitHub Actions. Find the run for your merge and open **Validate and publish Git Guides**. The sync PR brings source and tooling to `dev`. Check the publication step for the generated pages.
+Open [sync master tooling to dev](https://github.com/zilliztech/zdoc/actions/workflows/sync-master-tooling-to-dev.yml) in GitHub Actions. Find the run for your merge and open **Validate and publish Git Guides**. The validated sync PR brings source and tooling to `dev`. Git Publisher then checks the actual candidate’s inventory, sidebar and build for each affected site before writing the generated files.
 
 <BranchFlowDiagram />
 
 ### Find the published revision
 
-The workflow can pick up later merges while it waits in the queue. Check that the `master` revision in the run summary includes your change. The English site build includes Japanese.
+The workflow reads `master` when it reaches the front of the shared `docs-production-dev` queue. Check that the revision in the summary includes your merge. It may include later changes too. The English build includes Japanese.
 
-For a successful write, open `publication.json` in the run's `guides-git-publication-<run_id>-<run_attempt>` artifact. Check `en_commit_sha` or `zh_commit_sha` for the site you edited. Save `result_sha` for the release owner. A skipped run or a state update alone cannot confirm a page change.
+Open `publication.json` in the run’s `guides-git-publication-<run_id>-<run_attempt>` artifact. Check that `status` is `published` and find a nonempty `en_commit_sha` or `zh_commit_sha` for your site. Save `result_sha` for the release owner. A skipped run or a state update alone cannot confirm a page change.
 
 | Example | What to check |
 | --- | --- |
-| [English SDK import instructions](https://github.com/zilliztech/zdoc/pull/2456) | [The English PR run](https://github.com/zilliztech/zdoc/actions/runs/50322601119) wrote both sites. The English change appeared in both SaaS and BYOC on UAT at `1e26cb542`. |
-| [Chinese SDK import instructions](https://github.com/zilliztech/zdoc/pull/2447) | [The Chinese PR run](https://github.com/zilliztech/zdoc/actions/runs/50341684974) updated only the Chinese site at `82851e8b7`. Check the Chinese deployment separately. |
+| [English SDK import instructions](https://github.com/zilliztech/zdoc/pull/2456) | [English publication](https://github.com/zilliztech/zdoc/actions/runs/50322601119) wrote English at `066eff598` and finished both sites at `1e26cb542`. Jenkins #221 served the new text on SaaS and BYOC UAT. |
+| [Chinese SDK import instructions](https://github.com/zilliztech/zdoc/pull/2447) | [Chinese publication](https://github.com/zilliztech/zdoc/actions/runs/50341684974) updated only Chinese at `82851e8b7`. Jenkins #222 included this commit. The Chinese page still needs a browser check. |
 
 ### Verify the deployment
 
@@ -47,7 +47,7 @@ Ask the release owner for the successful Jenkins UAT build for the intended site
 If the page is missing, [trace the first missing result](../../workflows/troubleshooting/#after-merge). Once UAT passes, follow the [production release checks](https://github.com/zilliztech/zdoc/blob/master/README.md#release-verification-uat--production).
 
 :::note[For workflow maintainers]
-The repository uses `GUIDES_TOC_SOURCE=git` and `GUIDES_PUBLISH_MODE=git`. Scheduled sync can pick up missed changes. A manual `tooling_sha` dispatch only syncs tooling. See the [operator runbook](https://github.com/zilliztech/zdoc/blob/master/README.md#git-guides-publication-and-rollback) for shadow comparisons and rollback.
+`GUIDES_TOC_SOURCE=git` selects navigation. `GUIDES_PUBLISH_MODE=git` selects Git Publisher. A push to `master` starts the normal run. Scheduled sync can pick up missed changes. A manual `tooling_sha` dispatch only syncs tooling. In `fetch` or `shadow` mode, Fetch owns Guides. In `shadow`, the sync PR can still merge while the Guides step only checks the candidate. See the [operator runbook](https://github.com/zilliztech/zdoc/blob/master/README.md#git-guides-publication-and-rollback) for shadow comparisons and rollback.
 :::
 
 ## Automated bots you will encounter

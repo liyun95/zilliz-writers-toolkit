@@ -5,7 +5,9 @@ description: Reference for User Guides sidebar YAML files under toc/ in zdoc, in
 
 The table of contents (TOC) in [zilliztech/zdoc](https://github.com/zilliztech/zdoc) sets the sidebar order, labels and page channels. Edit [English YAML](https://github.com/zilliztech/zdoc/tree/master/toc/en/guides) or [Chinese YAML](https://github.com/zilliztech/zdoc/tree/master/toc/zh-CN/guides) on a branch from `master`.
 
-**Register a new page in the same PR as its source and `page.yaml`.** The validator checks page configuration changes even if you forgot to edit the TOC. A missing entry leaves an orphan. Add a primary page entry in the right language. A shortcut link cannot replace it. For a [pending first translation](../chinese-guides/#translate-an-existing-english-guide), register a hidden entry with its configuration.
+**Register a new page in the same PR as its `page.yaml`.** Include `source.md` for Cloud-only pages or any Cloud overrides for [Shared pages](../shared-guides/#onboard-a-new-shared-guide). Keep shared text upstream.
+
+The validator checks page configuration changes even if you forgot to edit the TOC. A missing entry leaves an orphan. Add a primary page entry in the right language. A shortcut link cannot replace it. For a [pending first translation](../chinese-guides/#translate-an-existing-english-guide), register a hidden entry with its configuration.
 
 ## Move a page without changing its URL
 

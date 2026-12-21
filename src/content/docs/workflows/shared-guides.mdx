@@ -75,7 +75,7 @@ On weekdays the [Shared Guides upstream update](https://github.com/zilliztech/zd
 +next: d77d971904344711aa851bb24635bb142e272fcb
 ```
 
-The existing page stays on the default TOC channel. Review what changed in the new upstream revision, especially any blocks used by Cloud overrides. If the batch is blocked or a block has disappeared, ask the Shared Guides maintainer to reconcile it. Never patch a bot-managed lock by hand.
+This diff shows a past update. [PR #2465](https://github.com/zilliztech/zdoc/pull/2465) later moved `current` to `d77d971`. The page stayed on the default TOC channel. Review what changed in the new upstream revision, especially any blocks used by Cloud overrides. If the batch is blocked or a block has disappeared, ask the Shared Guides maintainer to reconcile it. Never patch a bot-managed lock by hand.
 
 ### Inspect the source locally
 
@@ -91,13 +91,15 @@ Compare the expanded Markdown and Named blocks for both pins. This local view pr
 ### Promote a verified pin
 
 :::note[Shared promotion requires separate verification]
-Publishing to `dev` leaves the production pin unchanged. Before requesting a promotion PR, the release owner must verify the English deployment and the maintainer must confirm that the promotion preview accepts the evidence for these pages.
+Publishing a `next`-only update to `dev` leaves the production pin unchanged. Before requesting a promotion PR, the release owner must verify the English deployment and the maintainer must confirm that the promotion preview accepts the evidence for these pages.
 :::
 
 1. Ask the release owner to confirm [authenticated English UAT evidence](https://github.com/zilliztech/zdoc/blob/master/runbook/shared-guides-generation.md#publish-english-uat-evidence). Match the deployed `dev` SHA, Jenkins build and image digest. Check the page text, navigation and overrides in every configured manual. A whole page staged on `next` needs separate coordination.
 2. An authorized maintainer can preview [Shared Guides promote](https://github.com/zilliztech/zdoc/actions/workflows/shared-docs-promote-guides.yml) on protected `master` with `pages` set to the reviewed IDs and `dry_run: true`. With trusted deployment reporting enabled, leave `jenkins_build` and `uat_build` blank to use the current English UAT record. Those overrides are for operators. A build number or local record alone is insufficient.
 3. Compare the summary with UAT and the published page receipts. If evidence is missing, stale or blocked, [stop and escalate](../troubleshooting/#shared-user-guides). For Git publication, the release owner must also authenticate the run, artifact digest and `dev` history, including a non-null `en_commit_sha`.
 4. After approval, the authorized maintainer can request a Promotion PR. The workflow checks the deployment again. Review the actual `current` pin and any transform changes against the preview before merging. The merge updates source. Publication, UAT verification and production approval are still separate.
+
+For example, Jenkins #222 deployed `bbb4ef32c` before [a later English publication](https://github.com/zilliztech/zdoc/actions/runs/50490184028) at `955a1a0a6`. Even a matching local preview on both manuals could not establish that UAT contained that update. Ask the release owner for a deployment containing the latest authenticated English publication, then have the maintainer repeat the preview.
 
 ## Ship before Milvus merges (temporary variant snapshot)
 

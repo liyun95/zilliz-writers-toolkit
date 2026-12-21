@@ -30,7 +30,7 @@ For an unreleased feature, add `channel: next` in the same PR as the new page or
 
 On the matching UAT build, open **Tools → Agents & Prompts**. Test `/docs/google-antigravity-plugin` and `/docs/byoc/google-antigravity-plugin` directly. On the corresponding production build, a NEXT-only route should return 404 even if a search result still points to it.
 
-NEXT pages carry `noindex` and are omitted from the sitemap, static `.md` copies and `llms.txt`. English search uses a separate index. UAT visibility does not guarantee a search hit. The [Chinese local index can still show the title](https://github.com/zilliztech/zdoc/blob/master/runbook/release-channel-gating.md) on production. Verify the route itself. Keep confidential content off merged branches.
+NEXT pages carry `noindex` and are omitted from the sitemap, static `.md` copies and `llms.txt`. English search uses a separate index. UAT visibility does not guarantee a search hit. The Chinese local index can still show the title on production. Verify the route itself. Keep confidential content off merged branches.
 
 ### Launch a page explicitly
 

@@ -4,7 +4,7 @@
 
 ## 0:00–0:45 · 合并后去哪里看
 
-**讲稿**　合并一篇 FAQ 后，什么时候能看到？现在 Guides 的正文和侧栏都走 Git。合并到 `master` 后，系统会同步源文件，构建并校验受影响的站点，再把成品写入 `dev`。不用去飞书，也不用等定时 Fetch。看图里的第四步，记下这次写入的提交号。第五步由发布负责人部署到 UAT，确认部署版本包含这次改动，再去点页面。生产发布另行审批。
+**讲稿**　合并一篇 FAQ 后，什么时候能看到？现在 Guides 的正文和侧栏都走 Git。合并到 `master` 后，系统会排队，校验并合并同步 PR，再构建和检查受影响的站点，再把成品写入 `dev`。不用去飞书，也不用等定时 Fetch。看图里的第四步，记下这次写入的提交号。第五步由发布负责人部署到 UAT，确认部署版本包含这次改动，再去点页面。生产发布另行审批。
 
 **真实案例**　英文 SDK 导入说明合并后，我们在 UAT 的 SaaS 和 BYOC 页面都看到了新增的“默认保留 24 小时”。随后中文 PR 只更新了中文站的成品。看自己改的站点和版本，不能拿前一次 UAT 的结果验收后一次提交。
 
@@ -12,7 +12,7 @@
 
 ## 0:45–1:45 · 新增英文页要一起交什么
 
-**讲稿**　拿已经存在的 `faq-get-started` 回放一次新增。看第一张图，英文正文在 `cloud-docs/guides/pages/faq-get-started/source.md`。新页面请换成自己的 ID。
+**讲稿**　拿已经存在的 `faq-get-started` 回放一次新增。看下面的截图，英文正文在 `cloud-docs/guides/pages/faq-get-started/source.md`。新页面请换成自己的 ID。
 
 ![英文正文的路径、标题和相对链接](source.png)
 
@@ -40,7 +40,7 @@
 
 ## 4:00–5:00 · Shared 更新后，什么才算验收
 
-**讲稿**　最后看历史 PR #2192。上游版本从 `9db9964` 到 `d77d971`，只动了锁里的 `next`。整页仍然走默认通道。我们可以在本地检查两份上游文本，实际验收要看英文 UAT 部署的 SHA、镜像和页面，确认两个手册都正确。由有权限的维护者先预检 Promote，核对受认证的发布证据。锁由自动化维护，晋级 PR 仍需审核。今天只看这张图。
+**讲稿**　看 #2192。锁里的 `next` 从 `9db9964` 更新到 `d77d971`，后来 #2465 才改了 `current`。整页通道没变。举个预检暂停的例子。用 Jenkins #222 比对 BM25，两个手册的内容都匹配，但英文 UAT 版本落后，预检停了。发布负责人要核对新版部署的提交、镜像和页面，再由维护者做正式预检。锁交给自动化，晋级 PR 仍需审核。
 
 ![ngram-index-type 的真实 lock.yaml 差异，current 保持原值](shared.png)
 
@@ -54,7 +54,14 @@
 | --- | --- |
 | 还需要启动 Fetch 吗？ | Guides 的 `GUIDES_TOC_SOURCE` 和 `GUIDES_PUBLISH_MODE` 均为 `git`。[发布工作流](https://github.com/zilliztech/zdoc/actions/workflows/sync-master-tooling-to-dev.yml) 在合并后自动运行。Reference 保留 Fetch。 |
 | 如何确认正文已发布到 UAT？ | [英文 #2456](https://github.com/zilliztech/zdoc/pull/2456) 经 [#2457](https://github.com/zilliztech/zdoc/pull/2457) 同步，[首次自动发布](https://github.com/zilliztech/zdoc/actions/runs/50322601119) 写入双站。Jenkins #221 从 `dev` 的 `1e26cb542` 部署到双站 UAT，未部署生产。英文两个手册均实测了侧栏往返和 SDK 新文案。中文站核验了成品和部署状态，当时未能访问中文网页。 |
-| 每次都会重发双站吗？ | [中文 #2447](https://github.com/zilliztech/zdoc/pull/2447) 触发的[增量发布](https://github.com/zilliztech/zdoc/actions/runs/50341684974) 只写入中文成品 `82851e8b7`。它晚于 #221，需要另查包含该提交的部署。 |
+| 每次都会重发双站吗？ | [中文 #2447](https://github.com/zilliztech/zdoc/pull/2447) 触发的[增量发布](https://github.com/zilliztech/zdoc/actions/runs/50341684974) 只写入中文成品 `82851e8b7`。它晚于 #221。[提交历史](https://github.com/zilliztech/zdoc/compare/82851e8b7...bbb4ef32c)显示 #222 的双站 UAT 部署已包含它。中文页面仍待浏览器验收。 |
 | 可以直接晋级 Shared 吗？ | [#2192](https://github.com/zilliztech/zdoc/pull/2192) 是历史示例。晋级前，维护者还要核验[可信英文 UAT 记录](https://github.com/zilliztech/zdoc/blob/master/runbook/shared-guides-generation.md#publish-english-uat-evidence)并完成 Promote 预检。本次演示不执行晋级。 |
+
+## 12 月 20 日复核与周一补充
+
+- **已启用**　Git 目录决定导航，Git Publisher 负责生成和写入。手动指定 `tooling_sha` 只做同步。英文 [#2465](https://github.com/zilliztech/zdoc/pull/2465) 和中文 [#2472](https://github.com/zilliztech/zdoc/pull/2472) 分别通过[英文单站写入](https://github.com/zilliztech/zdoc/actions/runs/50490184028)和[中文单站写入](https://github.com/zilliztech/zdoc/actions/runs/50501290093)调整了发布范围。两站的 Google Antigravity Plugin 仍为 NEXT。
+- **待验收**　#222 的 UAT 部署版本 `bbb4ef32c` 早于英文写入 `955a1a0a6`。周一补查的[双站回执](https://github.com/zilliztech/zdoc/actions/runs/50702560887)又写入英文 `5c49f93a5` 和最终版本 `6cf13a7e1`。目前没有覆盖这次写入的英文 UAT 验收证据。演示用历史截图，不承诺现场站点已更新。
+- **Shared 待联调**　[认证逻辑](https://github.com/zilliztech/zdoc/pull/2443)已合并。复核时未查到受信英文部署记录或成功的[正式预检](https://github.com/zilliztech/zdoc/actions/workflows/shared-docs-promote-guides.yml)。本地比对不能授权晋级。生产发布须另行审批。
+- **Writer Skill**　[仓库版](https://github.com/zilliztech/zdoc/blob/master/.agents/skills/zdoc-guides-writer/SKILL.md)可辅助检查孤页、首译占位和历史双端路径。请显式要求检查同一 PR 的文件、父级通道和手册范围。合并后按第一张图核验回执和实际部署。
 
 如需现场切换页面，在 Toolkit 根目录提前执行 `pnpm build` 和 `pnpm preview`，打开输出地址下的 `/zilliz-writers-toolkit/`。搜索 `TOC_ORPHAN_PAGE`、`Git Publisher` 或 `pending-initial-translation`。若本地服务不可用，直接展示上述图片。

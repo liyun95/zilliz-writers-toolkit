@@ -31,7 +31,9 @@ If you use Option 1 with Claude Code, also add the matching global symlink under
 | Creating branches, scaffolding page folders and configs, inspecting bot commits, running checks, and diagnosing CI logs | **Your AI agent** |
 | Product accuracy, deciding what belongs in milvus-docs vs a Cloud override, reviewing Chinese phrasing and confirmation items, and verifying UAT with the release owner | **Technical writer** |
 
-Ask the agent to review the diff before any remote action. For example, “Check that my new English page includes its source, `page.yaml` and Git TOC entry in one PR. Report the effective channel and manual URLs, and list the checks you ran. Keep the review read-only.”
+Ask the agent to review the diff before any remote action. For example, “Check that my new Cloud-only page includes `source.md`, `page.yaml` and Git TOC entry in one PR. Check parent groups for inherited channels and manual restrictions. Report the effective channel, URLs and checks you ran. Keep the review read-only.”
+
+After merge, [check the publication receipt and deployed revision](../branches-and-prs/#find-the-published-revision) with the release owner. A review of local files cannot establish which version UAT serves or authorize a [Shared promotion](../../workflows/shared-guides/#promote-a-verified-pin).
 
 :::note[Local checks are optional]
 You do not need Node.js or `pnpm` installed just to edit Markdown and open PRs, because GitHub Actions runs all required checks automatically. Only install dependencies (Node 22+ and `pnpm install --frozen-lockfile`) if you want your local agent to run `pr-check` locally before pushing.

@@ -1,0 +1,44 @@
+---
+title: Reference overview
+description: A plain-English overview of Zilliz Cloud's API and SDK reference manuals, how they are maintained on master, what automation owns, and where to go for each workflow.
+---
+
+import ReferenceArchitectureDiagram from '../../../components/ReferenceArchitectureDiagram.astro';
+
+Unlike User Guides, where writers author Markdown page by page, Zilliz Cloud's **API and SDK reference manuals** contain thousands of pages that stay synchronized with upstream code and OpenAPI specs. Instead of editing compiled Markdown pages, writers review automated Draft PRs and maintain lightweight configuration or JSON source files on `master` in [zilliztech/zdoc](https://github.com/zilliztech/zdoc).
+
+## How API and SDK references are organized
+
+Every reference manual in zdoc belongs to one of two tracks depending on where its source content comes from:
+
+<ReferenceArchitectureDiagram />
+
+1. **Milvus SDK references**: Python (`pymilvus`), Java, Node.js, Go, C++, and Rust. These work much like [Shared user guides](../shared-guides/): base English pages come from [milvus-io/web-content](https://github.com/milvus-io/web-content), while zdoc stores exclusions, sidebar order, and Cloud-only SDK pages under `shared-docs/<sdk>/`.
+2. **Generated Cloud references**: RESTful API (`rest`), Zilliz CLI (`cli`), Terraform provider (`terraform`), and Zilliz Cloud Python SDK (`cloud-sdk`, the `zilliz-sdk` control-plane package, distinct from `pymilvus`). These store structured JSON source files on `master` under `packages/docs-tooling/src/reference/<lane>/meta/`. Whenever a PR merges to `master`, automation compiles the final MDX pages and sidebars onto `dev`.
+
+## Where to edit and what automation owns
+
+Use this map to jump to the right source location and detailed workflow guide:
+
+| Reference track | Where writers edit | How Chinese and Japanese update | Workflow guide |
+| --- | --- | --- | --- |
+| **Milvus SDKs** (Python, Java, Node.js, Go, C++, Rust) | [milvus-io/web-content](https://github.com/milvus-io/web-content) (shared pages) and `shared-docs/<sdk>/` in zdoc (Cloud-only pages and config) | Auto-translated to `dev` after English publishes | [Milvus SDK references](../sdk-references/) |
+| **REST API** (`rest`) | `packages/docs-tooling/src/reference/rest/meta/` (OpenAPI JSON + `titles.json`) | Inline `x-i18n` inside OpenAPI JSON (`zh-CN` and `ja-JP`) | [REST API reference](../rest-reference/) |
+| **Zilliz CLI** (`cli`) | `packages/docs-tooling/src/reference/cli/meta/` (command JSON) | Inline `x-i18n` inside command JSON (`zh-CN` and `ja-JP`) | [CLI, Terraform, and Cloud SDK references](../cloud-tool-references/) |
+| **Terraform and Cloud SDK** (`terraform`, `cloud-sdk`) | `packages/docs-tooling/src/reference/{terraform,cloud-sdk}/meta/` (resource and method JSON) | `meta/i18n/zh-CN.json` file (`ja-JP` deferred) | [CLI, Terraform, and Cloud SDK references](../cloud-tool-references/) |
+
+In every track, **automation owns the generated outputs and version pins**. Never hand-edit compiled pages under `content/{en,zh-CN}/reference/`, `i18n/ja-JP/`, `generated/`, `sidebar-overrides/en/`, or bot-managed pin and snapshot files (`lock.yaml`, `*-lock.json`, `*-skeleton.json`, and `decisions.jsonl`).
+
+### Hand-authored landing pages
+
+While compiled reference pages live on `dev`, a short allowlist of overview and support pages stays hand-authored on `master` so writers can update introduction copy directly:
+
+- **Milvus SDKs**: each SDK's overview page (`content/en/reference/api/<sdk>/<sdk>/<sdk>.md`)
+- **REST API**: `restful.md`, `versioning.md`, `v1/error-codes.md`, and `v2/error-codes-v2.md` under `content/en/reference/api/restful/restful/`
+- **Zilliz CLI**: `content/en/reference/cli/cli/Overview.md`
+
+Terraform and Cloud SDK generate their landing pages from JSON (`meta/provider.json` and `meta/landing.json`), so they have no hand-authored Markdown landing page.
+
+:::note[Retiring pages or onboarding a new manual]
+To permanently retire a live reference page, see [Retire or split a live page](../release-channels/#retire-or-split-a-live-page-retire-in-next). When launching a brand-new reference manual with docs engineering, writers handle Cloud scope exclusions, the landing page, and User Guide links while engineering follows [`runbook/content-production.md`](https://github.com/zilliztech/zdoc/blob/master/runbook/content-production.md).
+:::

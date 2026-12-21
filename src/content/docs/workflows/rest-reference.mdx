@@ -1,0 +1,116 @@
+---
+title: REST API reference
+description: Edit OpenAPI fragments, map Chinese page titles, apply key x-* attributes, review automated REST refresh PRs, and keep shared data-plane endpoints safe for milvus.io.
+---
+
+Zilliz Cloud's RESTful API reference (v1 and v2 control-plane and data-plane endpoints) is generated from OpenAPI 3.0 fragments on `master` in [zilliztech/zdoc](https://github.com/zilliztech/zdoc) under [`packages/docs-tooling/src/reference/rest/meta/openapi/`](https://github.com/zilliztech/zdoc/tree/master/packages/docs-tooling/src/reference/rest/meta/openapi). Writers edit these fragments and a few hand-authored overview pages on `master`, never the compiled MDX pages on `dev`.
+
+## How the REST reference is structured
+
+All generated REST pages and sidebars are built from one folder on `master`:
+
+```text
+packages/docs-tooling/src/reference/rest/meta/
+├── openapi/                   # OpenAPI 3.0 fragments split by resource area
+│   ├── 05-collection-operations-v2.json
+│   ├── 21-project-operations-v2.json
+│   └── ...
+├── titles.json                # Required Chinese title -> stable English slug map
+├── descriptions.json          # Category intro text
+├── positions.json             # Sidebar ordering overrides
+├── admonitions.json           # Shared callout definitions
+├── fragment-migration.json    # List of fragments included in publication
+└── upstream/                  # Bot-managed pins and decision records (never hand-edit)
+```
+
+- **Two upstream sources feed these fragments**: Zilliz Cloud control-plane endpoints (projects, clusters, backups, billing, ACL, PrivateLink, jobs) sync from the control-plane OpenAPI spec, while data-plane endpoints (collections, vectors, partitions, indexes, aliases) sync from Milvus Go HTTP handlers.
+- **Automatic publishing on merge**: When a PR modifying REST fragments merges to `master`, automation compiles the updated English, Chinese, and Japanese pages and sidebars onto `dev` automatically.
+- **Hand-authored support pages**: Overview and reference-table pages live outside the OpenAPI fragments and are edited directly as Markdown on `master`: `restful.md`, `versioning.md`, `v1/error-codes.md`, and `v2/error-codes-v2.md` under `content/en/reference/api/restful/restful/`.
+
+## Add or update an operation manually
+
+When documenting a new endpoint or updating descriptions, examples, or translations by hand:
+
+1. **Edit the matching OpenAPI fragment**: Open the resource file under `packages/docs-tooling/src/reference/rest/meta/openapi/` and update the endpoint's `summary`, `description`, schemas, and inline `x-i18n` translations. If you create a brand-new fragment file, register it in `meta/fragment-migration.json`.
+
+   The commented excerpt below is from [`21-project-operations-v2.json`](https://github.com/zilliztech/zdoc/blob/master/packages/docs-tooling/src/reference/rest/meta/openapi/21-project-operations-v2.json):
+
+   ```jsonc
+   "/v2/projects": {
+     "get": {
+       "summary": "List Projects",                      // English page H1 and sidebar label
+       "deprecated": false,
+       "description": "List all projects scoped to API-Key.",
+       "x-i18n": {                                      // Inline translations for zh-CN and ja-JP
+         "zh-CN": {
+           "summary": "查看项目列表",                    // Must match the key in meta/titles.json
+           "description": "本接口可列出当前 API Key 可访问的所有项目。"
+         },
+         "ja-JP": {
+           "summary": "プロジェクトを一覧表示",
+           "description": "API-Key にスコープされたすべてのプロジェクトを一覧表示します。"
+         }
+       },
+       "tags": ["Project Operations (V2)"]              // Sidebar category
+     }
+   }
+   ```
+
+2. **Add the Chinese title mapping in `meta/titles.json` (required for every `zh-CN` operation)**: Map the exact Chinese `summary` string to the stable English slug (without the automatic `-v2` suffix). Missing entries stop Chinese REST generation before the site builds:
+
+   ```jsonc
+   {
+     "查看集群": "list-clusters",                       // zh-CN summary -> English slug (no -v2)
+     "创建 Spark 回填任务": "create-spark-backfill-job"
+   }
+   ```
+
+3. **Set any needed `x-*` attributes**: Use zdoc's OpenAPI extensions for target scoping, preview badges, and UAT staging (see the reference table below). Never hand-edit compiled MDX files, sidebars, or Japanese output files.
+4. **Verify locally before pushing**: Run the single verification command to check canonical JSON formatting, derived inventories, `titles.json` coverage, and contract tests:
+
+   ```bash
+   node scripts/rest-upstream/verify-rest-meta.js
+   ```
+
+When removing or renaming an existing operation, update the source fragment and let automation clean up downstream translation files rather than deleting translation files by hand (see [Troubleshooting](../troubleshooting/#api-and-sdk-references) if validation flags a missing retirement).
+
+### Key OpenAPI `x-*` attributes for writers
+
+| Attribute | Required | Purpose and guardrail |
+| --- | --- | --- |
+| `x-i18n` | Optional (required for localized endpoints) | Stores `zh-CN` and `ja-JP` `summary`, `description`, and tag names inline. Keep `zh-CN.summary` identical to the key in `meta/titles.json`. |
+| `x-include-target` | Conditional | Splits shared data-plane fragments between `["zilliz"]` and `["milvus"]`. Never put unmarked Cloud-only fields inside a `["milvus"]`-pinned operation. |
+| `x-beta` | Optional | Displays a page-level status badge (such as Public Preview or Private Preview). Update when Zilliz release notes change a feature's tier. |
+| `x-next-channel` | Optional | Stages an unreleased endpoint or field on UAT (`include`) before Production launch. Remove it in a `master` PR when launching to Production. |
+| `x-added-at` and `x-zilliz-availability` | Optional | Tracks the Milvus release line (`3.0.x`, `2.6.x`) and drives automatic `PUBLIC_PREVIEW` badges on Zilliz v2 pages. Spot-check preview badges on every refresh PR and when a release line reaches GA. |
+
+For the full specification of all OpenAPI `x-*` extensions and inline `<include>` / `<exclude>` tags, see [`CUSTOM_ATTRIBUTES.md`](https://github.com/zilliztech/zdoc/blob/master/packages/docs-tooling/src/reference/rest/CUSTOM_ATTRIBUTES.md).
+
+## Review a REST upstream refresh PR
+
+A daily automated check compares both upstream API sources against zdoc's pinned revisions. Whenever structural API changes appear (wording-only upstream edits do not open a PR), automation opens one Draft PR against `master` while preserving all previously reviewed English, Chinese, and Japanese wording and filling in `zh-CN` for new control-plane descriptions.
+
+Automation stops at the Draft PR; nothing merges without human review. Review the PR in this order:
+
+1. **Start with "At a glance" and "Decisions required"**: Focus on items tagged `**[new]**` (changes since the last reviewed pin) rather than standing differences:
+   - **New operations**: Land conservatively as `deferred` until you decide whether to publish, defer, or reject each one.
+   - **Removed fields**: Confirm the field or constraint really disappeared upstream (renaming a parent object reports all of its inner fields as removed).
+   - **Pending confirmations**: Ambiguous changes (such as a required parameter becoming optional) that need a quick check with engineering.
+   - **Scenario tab placement**: Confirm newly added request fields landed in the right example tab.
+   - **Dropped descriptions or translations**: Polish any item automation left blank rather than guessing.
+2. **Spot-check preview badges**: Fields whose `x-added-at` falls in the current preview release line automatically receive a `PUBLIC_PREVIEW` badge on Zilliz v2 pages (unless overridden by `x-zilliz-availability` or a page-level badge). Confirm badges look right on the affected endpoints.
+3. **Record decisions and push edits**: Leave a short summary of your decisions in a PR comment, commit any fragment or `titles.json` updates to the PR branch, and run `node scripts/rest-upstream/verify-rest-meta.js`.
+4. **Confirm CI is green and merge**: Because refresh PRs are opened by `github-actions[bot]`, the workflow triggers required checks explicitly. Once green, mark ready for review and squash-merge to `master`.
+
+## Keep shared endpoints safe for milvus.io
+
+The open-source RESTful reference on `milvus.io` (`milvus-io/web-content`, `v2.6.x` and `v3.0.x`) is built from a synchronized copy of zdoc's REST OpenAPI fragments, using `x-include-target` to separate Milvus and Zilliz Cloud fields.
+
+Keep two rules in mind whenever you edit shared data-plane fragments:
+
+- **Always fix in zdoc `master` first**: Never patch OpenAPI metadata directly in [milvus-io/web-content](https://github.com/milvus-io/web-content). Local patches there are overwritten on the next sync.
+- **Scope Cloud-only fields explicitly**: Keep Zilliz Cloud parameters (such as `clusterId`, `projectId`, `regionId`, or `volumeName`) inside `["zilliz"]`-scoped operations or branches so they never leak into `milvus.io`.
+
+:::note[Operator runbooks]
+For manual refresh dispatches, live-cluster availability checks, kill switches, and the `milvus-io/web-content` sync procedure, see [`runbook/rest-reference-pipeline.md`](https://github.com/zilliztech/zdoc/blob/master/runbook/rest-reference-pipeline.md) and [`runbook/web-content-restful-mirror.md`](https://github.com/zilliztech/zdoc/blob/master/runbook/web-content-restful-mirror.md).
+:::

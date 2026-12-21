@@ -3,7 +3,7 @@ title: Sidebar navigation
 description: Reference for User Guides sidebar YAML files under toc/ in zdoc, including file layout, top-level sections, extra sidebars, and page, group, and link entries.
 ---
 
-In [zilliztech/zdoc](https://github.com/zilliztech/zdoc), the left sidebar for Global and China user guides is maintained as YAML files on `master` under [`toc/en/guides/`](https://github.com/zilliztech/zdoc/tree/master/toc/en/guides) and [`toc/zh-CN/guides/`](https://github.com/zilliztech/zdoc/tree/master/toc/zh-CN/guides). Edit these files in a normal pull request (alongside a new page or in a dedicated navigation PR); GitHub Actions (`toc-validate`) checks syntax, page IDs, links, and `page.yaml` target alignment automatically.
+In [zilliztech/zdoc](https://github.com/zilliztech/zdoc), the left sidebar for Global and China **User Guides** is maintained as YAML files on `master` under [`toc/en/guides/`](https://github.com/zilliztech/zdoc/tree/master/toc/en/guides) and [`toc/zh-CN/guides/`](https://github.com/zilliztech/zdoc/tree/master/toc/zh-CN/guides). (API and SDK reference sidebars are generated automatically from `manual.yaml` or `meta/` configuration files rather than `toc/`; see [Reference overview](../reference-overview/).) Edit `toc/` files in a normal pull request (alongside a new page or in a dedicated navigation PR); GitHub Actions (`toc-validate`) checks syntax, page IDs, links, and `page.yaml` target alignment automatically.
 
 Register each Chinese guide in the sidebar when you add its `page.yaml`. For English guides, you can omit the entry if the page supports `unlisted: true` and you set it explicitly. To retire a live page, follow [Release channels and retirement](../release-channels/).
 

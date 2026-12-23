@@ -7,6 +7,8 @@ Use one feature ID for all the text and pages that should launch together. For e
 
 In [zilliztech/zdoc](https://github.com/zilliztech/zdoc), a feature selects the content for two views. UAT normally shows `next`. Production shows `current`. Jenkins deploys the built site. Keep confidential information out of both views because a single image can contain both.
 
+Try steps 6 to 8 of [From edit to live page](../../get-started/writer-walkthrough/) to compare preview, release and withdrawal in both manuals.
+
 ## Choose how to stage the change
 
 Writers maintain Cloud-only guides, such as billing instructions, directly in zdoc. Shared guides reuse upstream Milvus content, such as a tutorial on building an index.
@@ -110,6 +112,20 @@ The report does not render pages or check translations and links. Review the PR 
 | --- | --- | --- | --- |
 | External Collection Limits | Once | Absent | Absent in both |
 | Collection as Source | Once | Once | Absent in both |
+
+## Check a correction against pending text
+
+When a fix changes the wording readers see today, compare the pending version before closing the PR. A future launch could otherwise bring back the old wording.
+
+From a trusted, updated [zdoc checkout](https://github.com/zilliztech/zdoc/blob/master/runbook/feature-release.md), run the read-only audit on your committed changes. Use a current local copy of `origin/master`. The merge base identifies the common starting point of the PR and its target.
+
+```bash
+BASE=$(git merge-base origin/master HEAD)
+HEAD_SHA=$(git rev-parse HEAD)
+pnpm --silent docs-tooling feature-release audit --base "$BASE" --head "$HEAD_SHA"
+```
+
+Read `hotfix.warnings`. Open the reported file at the line or heading and compare the named pending branches. If the tool cannot match a copied or moved paragraph reliably, review the alternatives yourself. A warning never rewrites your draft. A clean report still needs a human wording check. For uncommitted work, review the diff manually.
 
 ## Release one feature or withdraw it
 

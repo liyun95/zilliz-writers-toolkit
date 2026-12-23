@@ -3,13 +3,13 @@ title: Zilliz Writers' Toolkit
 description: Practical handbook for technical writers and AI agents maintaining Zilliz Cloud user guides and API and SDK references in zdoc.
 template: splash
 hero:
-  tagline: Maintain Zilliz Cloud user guides and API and SDK references in Git, review pull requests, and verify changes on UAT.
+  tagline: Find the source for a Zilliz Cloud guide or reference, review the change in Git, and verify what readers see.
   actions:
-    - text: Start with the routing map
-      link: /zilliz-writers-toolkit/get-started/routing-map/
+    - text: From edit to live page
+      link: /zilliz-writers-toolkit/get-started/writer-walkthrough/
       icon: right-arrow
-    - text: Track a PR through UAT
-      link: /zilliz-writers-toolkit/get-started/branches-and-prs/#track-a-merge-through-uat
+    - text: Where is my change?
+      link: /zilliz-writers-toolkit/workflows/release-status/
       variant: minimal
 ---
 
@@ -20,8 +20,9 @@ export const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 <div class="zwt-hub-grid">
   <section class="zwt-hub-col">
     <h3>Get started</h3>
-    <p class="zwt-hub-desc">Architecture, repo boundaries, PR flow, and AI agent pairing.</p>
+    <p class="zwt-hub-desc">Follow a guide update in ten minutes, or jump to the right source.</p>
     <ul class="zwt-hub-links">
+      <li><a href={`${base}/get-started/writer-walkthrough/`}>From edit to live page</a></li>
       <li><a href={`${base}/get-started/routing-map/`}>Docs architecture and routing map</a></li>
       <li><a href={`${base}/get-started/branches-and-prs/`}>Branches, PRs, and automation</a></li>
       <li><a href={`${base}/get-started/ai-agents/`}>Work with AI agents</a></li>
@@ -40,6 +41,7 @@ export const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       <li><a href={`${base}/workflows/sdk-references/`}>Milvus SDK references</a></li>
       <li><a href={`${base}/workflows/rest-reference/`}>REST API reference</a></li>
       <li><a href={`${base}/workflows/cloud-tool-references/`}>CLI, Terraform, and Cloud SDK references</a></li>
+      <li><a href={`${base}/workflows/release-status/`}>Where is my change?</a></li>
       <li><a href={`${base}/workflows/feature-based-releases/`}>Feature-based releases</a></li>
       <li><a href={`${base}/workflows/release-channels/`}>Release channels and retirement</a></li>
       <li><a href={`${base}/workflows/troubleshooting/`}>Troubleshooting</a></li>

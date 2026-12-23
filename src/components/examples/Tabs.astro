@@ -233,9 +233,14 @@ const carousel = name === 'carousel';
     }
   }
   @media print {
-    [data-preview-tabs] .toolbar, [data-preview-tabs] .playback { display: none; }
-    [data-preview-tabs] .viewport { overflow: visible; }
-    [data-preview-tabs] .track { display: block; transform: none !important; }
+    [data-preview-tabs] .toolbar, [data-preview-tabs] .playback:not([hidden]) { display: none; }
+    [data-preview-tabs='carousel'][data-ready] { display: block; }
+    [data-preview-tabs='carousel'][data-ready] .viewport { overflow: visible; }
+    [data-preview-tabs='carousel'][data-ready] .track {
+      display: block;
+      transition: none;
+      transform: none !important;
+    }
     [data-preview-tabs] .panel, [data-preview-tabs] .fallback-label { display: block !important; }
     [data-preview-tabs] .panel { break-inside: avoid; }
   }

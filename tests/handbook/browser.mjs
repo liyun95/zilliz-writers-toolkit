@@ -81,12 +81,30 @@ async function checkReader(page) {
       const rect = panel.getBoundingClientRect();
       return !panel.inert && rect.width > 0 && rect.left >= 0 && rect.right <= window.innerWidth + 1;
     }, target);
-    await page.emulateMedia({media:'print'});
+    await page.emulateMedia({ media: 'print' });
     const panels = page.locator('[data-preview-tabs] .panel, .ref-panel');
     for (const panel of await panels.all()) {
       assert.ok(await panel.isVisible(), 'Print should show every alternative in ' + path);
     }
-    await page.emulateMedia({media:'screen'});
+    if (target === 'example-carousel-panel-cards') {
+      const slides = page.locator('[data-preview-tabs="carousel"] .panel');
+      assert.equal(await page.locator('[data-preview-tabs="carousel"] .playback').isVisible(), false);
+      const positions = await slides.evaluateAll((elements) => elements.map((slide) => {
+        const bounds = slide.getBoundingClientRect();
+        const view = slide.closest('.viewport').getBoundingClientRect();
+        return {
+          top: bounds.top, bottom: bounds.bottom,
+          inside: bounds.left >= view.left - 1 && bounds.right <= view.right + 1,
+        };
+      }));
+      assert.ok(positions.length >= 2);
+      for (const [index, slide] of positions.entries()) {
+        assert.ok(slide.inside, 'Printed slide should fit the carousel width');
+        if (index > 0) assert.ok(slide.top >= positions[index - 1].bottom - 1,
+          'Printed slides should stack vertically');
+      }
+    }
+    await page.emulateMedia({ media: 'screen' });
   }
   await readerRoutes(page);
 }

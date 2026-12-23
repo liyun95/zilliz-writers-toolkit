@@ -95,6 +95,7 @@ const frames: Frame[] = [
 ---
 
 <writer-walkthrough class="not-content writer-demo" data-pagefind-ignore>
+  <p class="hint">Select <strong>Present</strong> for a ten-minute walkthrough. Use the arrow keys to move and Esc to return.</p>
   <section class="stage" aria-label="Guided example" aria-roledescription="carousel">
     <div class="bar">
       <div class="series">
@@ -224,6 +225,7 @@ const frames: Frame[] = [
     color: var(--muted);
     container-type: inline-size;
   }
+  .hint { font-size: .92em; margin-bottom: .8em; }
   .stage {
     display: flex;
     flex-direction: column;
@@ -321,7 +323,7 @@ const frames: Frame[] = [
   dialog .stage { font-size: clamp(1rem, min(2vw, 2.38vh), 1.56rem); gap: .78em; border: 0; }
   dialog .screen { min-height: min(21.5em, 50vh); }
   :global(body:has(writer-walkthrough dialog[open])) { overflow: hidden; }
-  writer-walkthrough:not([data-ready]) :is(.bar, .rail, .controls) { display: none; }
+  writer-walkthrough:not([data-ready]) :is(.hint, .bar, .rail, .controls) { display: none; }
   writer-walkthrough:not([data-ready]) .frame { display: grid; padding-block: 1.2em; }
   @container (max-width: 41rem) {
     .name { display: none; }
@@ -345,7 +347,7 @@ const frames: Frame[] = [
   }
   @media print {
     .stage, .screen { border: 0; padding: 0; }
-    .bar, .rail, .controls { display: none; }
+    .hint, .bar, .rail, .controls { display: none; }
     .frame, .frame[hidden] { display: grid; break-inside: avoid; margin-bottom: 1.5em; }
   }
 </style>

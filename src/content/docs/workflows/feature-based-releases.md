@@ -7,7 +7,7 @@ Use one feature ID for all the text and pages that should launch together. For e
 
 In [zilliztech/zdoc](https://github.com/zilliztech/zdoc), a feature selects the content for two views. UAT normally shows `next`. Production shows `current`. Jenkins deploys the built site. Keep confidential information out of both views because a single image can contain both.
 
-Try steps 6 to 8 of [From edit to live page](../../get-started/writer-walkthrough/) to compare preview, release and withdrawal in both manuals.
+Try the interactive exercise in [From edit to live page](../../get-started/writer-walkthrough/) to compare preview, release and withdrawal in both manuals.
 
 ## Choose how to stage the change
 
@@ -117,12 +117,18 @@ The report does not render pages or check translations and links. Review the PR 
 
 When a fix changes the wording readers see today, compare the pending version before closing the PR. A future launch could otherwise bring back the old wording.
 
-From a trusted, updated [zdoc checkout](https://github.com/zilliztech/zdoc/blob/master/runbook/feature-release.md), run the read-only audit on your committed changes. Use a current local copy of `origin/master`. The merge base identifies the common starting point of the PR and its target.
+Run the [read-only audit](https://github.com/zilliztech/zdoc/blob/master/runbook/feature-release.md) from an up-to-date, reviewed checkout of zdoc on `master`. Keep the PR code in a separate branch. Replace `my-docs-branch` with a local ref for the latest PR commit. Update your copy of `origin/master` first, then confirm the printed revision matches the PR before running the audit.
 
 ```bash
-BASE=$(git merge-base origin/master HEAD)
-HEAD_SHA=$(git rev-parse HEAD)
-pnpm --silent docs-tooling feature-release audit --base "$BASE" --head "$HEAD_SHA"
+HEAD_SHA=$(git rev-parse --verify 'my-docs-branch^{commit}') && echo "$HEAD_SHA"
+```
+
+If the revision matches, compare it with the common starting point of the PR and its target. Stop if the PR is already merged or the two commits are identical.
+
+```bash
+BASE=$(git merge-base origin/master "$HEAD_SHA") &&
+  test "$BASE" != "$HEAD_SHA" &&
+  pnpm --silent docs-tooling feature-release audit --base "$BASE" --head "$HEAD_SHA"
 ```
 
 Read `hotfix.warnings`. Open the reported file at the line or heading and compare the named pending branches. If the tool cannot match a copied or moved paragraph reliably, review the alternatives yourself. A warning never rewrites your draft. A clean report still needs a human wording check. For uncommitted work, review the diff manually.

@@ -11,7 +11,7 @@ Here’s a point-in-time example from [zilliztech/zdoc PR #2632](https://github.
 
 > **Analyze Cost · English · SaaS and BYOC**
 >
-> Removed the outdated public preview notice for Query Daily Usage. Both [generated guides](https://github.com/zilliztech/zdoc/actions/runs/51219780045) have the correction. UAT and production still need a page check.
+> Removed the outdated public preview notice for Query Daily Usage. Both [generated guides](https://github.com/zilliztech/zdoc/actions/runs/51219780045) have the correction. User acceptance testing (UAT) and production still need a page check.
 >
 > **Next** · The writer will confirm the version on UAT, then check the REST API section in both manuals.
 

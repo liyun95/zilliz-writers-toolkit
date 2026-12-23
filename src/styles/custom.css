@@ -527,7 +527,7 @@ starlight-toc a[aria-current='true'] {
   }
 }
 
-/* 3-column unified directory on splash homepage */
+/* Five chapters in two rows on the landing page. */
 .zwt-hub-grid {
   display: grid;
   grid-template-columns: 1fr;
@@ -537,7 +537,15 @@ starlight-toc a[aria-current='true'] {
 
 @media (min-width: 56rem) {
   .zwt-hub-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .zwt-hub-col {
+    grid-column: span 2;
+  }
+
+  .zwt-hub-col:nth-child(n + 4) {
+    grid-column: span 3;
   }
 }
 
@@ -610,4 +618,67 @@ starlight-toc a[aria-current='true'] {
 .zwt-hub-col ul.zwt-hub-links a:hover::after {
   color: var(--sl-color-accent);
   transform: translateX(2px);
+}
+
+@media (max-width: 32rem) {
+  .zwt-title-row {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .zwt-title-row h1 {
+    min-width: 0;
+    flex-basis: 100%;
+    text-wrap: balance;
+  }
+}
+
+@media (max-width: 23rem) {
+  .sl-markdown-content table :is(th, td) {
+    padding-inline: 0.27rem;
+  }
+}
+
+@media (max-width: 48rem) {
+  .sl-markdown-content :is(p,li,td) code {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Reserve space for the site header and mobile table of contents. */
+.sl-markdown-content :is(details[id], #published-check, #set-translation-visibility, #quick-lookup) {
+  scroll-margin-top: calc(var(--sl-nav-height) + 3.75rem);
+}
+
+@media (scripting: enabled) {
+  .export-only { display: none; }
+  .ft-demo[hidden] + .export-only { display: block; }
+}
+
+@media (scripting: none), print {
+  [data-handbook-tabs], .copy-snippet, .ts-find, fieldset[data-reader-only], button[data-reader-only] {
+    display: none !important;
+  }
+}
+
+/* Supplemental text for a diagram whose labels are already visible. */
+.export-only[data-pagefind-ignore] { display: none; }
+
+@media print {
+  .ft-demo,
+  .showcase .playback {
+    display: none;
+  }
+
+  .ft-demo + .export-only,
+  [data-handbook-tabs] ~ [role='tabpanel'][hidden],
+  .templatepicker [role='tabpanel'][hidden],
+  .switch-code [role='tabpanel'][hidden],
+  .ref-panel[hidden],
+  .ts-check [data-result][hidden],
+  .ts-check .ts-early[hidden],
+  .export-only:not([data-pagefind-ignore]) {
+    display: block !important;
+  }
 }

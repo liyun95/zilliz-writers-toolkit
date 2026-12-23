@@ -1,60 +1,52 @@
 ---
-title: Work with AI agents
-description: Set up the zdoc-guides-writer skill for Codex, Gemini, Claude Code, Cursor, or GitHub Copilot and understand what to delegate to your coding agent.
+title: Work with an AI agent
+description: Check your setup, enable the zdoc-guides-writer skill, and verify that your agent can find the right source.
 ---
 
-Most technical writers pair a local clone of [zilliztech/zdoc](https://github.com/zilliztech/zdoc) (and [milvus-io/milvus-docs](https://github.com/milvus-io/milvus-docs) when editing Shared Guides) with an AI coding agent such as Codex, Gemini, Claude Code, Cursor, or GitHub Copilot.
+```text wrap title="Check your setup"
+Help me get ready to update Zilliz Cloud user guides.
 
-## Set up the `zdoc-guides-writer` skill
+Use read-only checks. Identify the open repository and branch,
+report any local changes, and check access to zilliztech/zdoc.
+Check whether you can load the zdoc-guides-writer skill.
+Tell me which copy you used, what is ready, and what is missing.
 
-The **[`zdoc-guides-writer`](https://github.com/zilliztech/zdoc/blob/master/.agents/skills/zdoc-guides-writer/SKILL.md)** skill packages zdoc's routing rules, authoring guardrails, and handbook page references so your coding agent applies the right conventions automatically without manual prompt setup.
+Suggest the next step. Do not install anything, edit files,
+or change anything on GitHub.
+```
 
-- **Inside zdoc** use the reviewed copy at [`.agents/skills/zdoc-guides-writer/SKILL.md`](https://github.com/zilliztech/zdoc/blob/master/.agents/skills/zdoc-guides-writer/SKILL.md). Check that your agent has loaded it.
-- **Working across both `zdoc` and `milvus-docs` (one-time global setup)**: If you also open [milvus-docs](https://github.com/milvus-io/milvus-docs) to edit Shared Guides or add Named Blocks, link or install the same skill globally once so those rules follow you across repositories:
+Run this check in the project where you plan to work. If your agent already uses the project skill, skip to [Verify your setup](#verify-your-setup).
 
-```bash
-# Option 1: Symlink from an up-to-date local zdoc clone (auto-syncs on git pull)
-mkdir -p ~/.agents/skills
-ln -sfn /path/to/zdoc/.agents/skills/zdoc-guides-writer \
-  ~/.agents/skills/zdoc-guides-writer
+## Set up the Guides skill
 
-# Option 2: Install globally via the skills CLI (clones zdoc, ~30-40s)
+The [zdoc-guides-writer skill](https://github.com/zilliztech/zdoc/blob/master/.agents/skills/zdoc-guides-writer/SKILL.md) helps your agent locate editable sources, follow guide maintenance rules, and choose checks for your changes.
+
+### Work in zdoc
+
+Open your local copy of [zilliztech/zdoc](https://github.com/zilliztech/zdoc) in your agent. The repository includes the skill at `.agents/skills/zdoc-guides-writer/SKILL.md`.
+
+If the setup check identifies this copy and the agent can use it, you’re ready to verify the result. If the file exists but the agent didn’t load it, select the project skill in your agent or point it to that file.
+
+### Work across repositories
+
+If you also edit shared guides in [milvus-io/milvus-docs](https://github.com/milvus-io/milvus-docs), check whether the skill is still available after switching projects. If it’s missing, you can install it for your user account with the [skills CLI](https://github.com/vercel-labs/skills).
+
+```bash wrap
 npx skills add zilliztech/zdoc --skill zdoc-guides-writer -g
 ```
 
-If you use Option 1 with Claude Code, also add the matching global symlink under `~/.claude/skills/zdoc-guides-writer` (`mkdir -p ~/.claude/skills && ln -sfn ...`). If you use Option 2, pull future skill updates with `npx skills update zdoc-guides-writer -g`.
+Choose your agent if prompted. Open the other project and run the setup check again to confirm which copy the agent uses.
 
-## What to delegate vs what you own
+## Verify your setup
 
-| Responsibility | Best handled by |
-| --- | --- |
-| Creating branches, scaffolding page folders and configs, inspecting bot commits, running checks, and diagnosing CI logs | **Your AI agent** |
-| Product accuracy, deciding what belongs in milvus-docs vs a Cloud override, reviewing Chinese phrasing and confirmation items, and verifying UAT with the release owner | **Technical writer** |
+Start with a guide you know. Give your agent the page URL and check that it can identify the editable file, explain how it found that file, and name the affected manuals before making changes.
 
-Ask the agent to review the diff before any remote action. For example, “Check that my new Cloud-only page includes `source.md`, `page.yaml` and Git TOC entry in one PR. Check parent groups for inherited channels and manual restrictions. Report the effective channel, URLs and checks you ran. Keep the review read-only.”
+If the agent can only read the repository on GitHub, it can still help you [find the source](../routing-map/#find-the-editable-source). A local checkout is needed to preview your own edits on your computer.
 
-For [feature-based releases](../../workflows/feature-based-releases/), try “Review this pending feature without making changes. List its English paragraphs, TOC entries and dependencies. Simulate promotion locally, flag any other pending content that could reach current, and tell me which checks still need a browser or a release owner.”
+## Start your first update
 
-After merge, [check the publication receipt and deployed revision](../branches-and-prs/#find-the-published-revision) with the release owner. A review of local files cannot establish which version UAT serves or authorize a [Shared promotion](../../workflows/shared-guides/#promote-a-verified-pin).
+Describe the result you want, who should see it, and what should stay unchanged. Decide how far the agent can proceed. Review the proposed changes and any checks the agent could not complete.
 
-## Check a merged change
-
-Give the agent your PR link or page title and the intended readers. Copy this prompt and replace the text in brackets.
-
-```text
-Check [PR or page] for [language and manuals] using read-only evidence.
-Start with the title and what changed. Report each manual separately.
-Distinguish the reviewed source, generated output, UAT and production.
-Check the running revision and actual page if available.
-Name the last verified step, missing evidence, next action and owner.
-Put revisions, run links and digests in an evidence section.
-Do not change any branch, run a deployment, approve or promote anything.
-```
-
-Compare the result with [Where is my change?](../../workflows/release-status/). If the agent cannot read a deployment or view, keep that part unverified.
-
-:::note[Scope and local checks]
-The `zdoc-guides-writer` skill currently focuses on **User Guides**. When working on API and SDK Reference PRs, click **Copy page** on the relevant workflow guide in this handbook (or point your agent at `/llms.txt`) to give your agent accurate reference context.
-
-You do not need Node.js or `pnpm` installed just to edit Markdown and open PRs, because GitHub Actions runs all required checks automatically. Only install dependencies (Node 22+ and `pnpm install --frozen-lockfile`) if you want your local agent to run validation scripts locally before pushing.
-:::
+- For an existing guide, [identify the page and passage](../routing-map/#identify-the-page).
+- For a merged guide PR, [check publication status](../../workflows/release-status/#check-publication-status).
+- For an API, SDK, or tool reference, use **Copy page** to share the [reference workflow](../../workflows/reference-overview/) with your agent. The Guides skill covers user guides.

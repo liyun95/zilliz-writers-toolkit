@@ -152,3 +152,26 @@ test('matching every heading without exporting the article text still fails', ()
   files.set('llms-full.txt', full.replace(guide, outline));
   for (const file of ['write/guide.md', 'llms-full.txt']) expectError(files, file, 'empty article');
 });
+
+test('a retired article needs a destination and must stay out of search', () => {
+  const files = fixture();
+  const model = { ...baseline, retired: ['old'], oldAnchors: { ...baseline.oldAnchors, old: [] } };
+  files.set('old/index.html','<meta name="robots" content="noindex"><main><h1>Old</h1></main>');
+  files.set('old.md', '# Old\n\n[Guide](' + site + 'write/guide/)\n');
+  assert.deepEqual(verifyHandbook(files,model),[]);
+  files.set('old/index.html','<main data-pagefind-body><h1>Old</h1></main>');
+  files.set('old.md','# Old\n\nSee elsewhere.\n');
+  const errors = verifyHandbook(files,model).join('\n');
+  assert.match(errors,/old\.md missing/);
+  assert.match(errors,/old\/index\.html.*search/);
+});
+
+test('missing an instructional example or exposing an interactive control must fail', () => {
+  const files = fixture();
+  const model = { ...baseline, requiredText: {'write/guide':[sample]} };
+  assert.deepEqual(verifyHandbook(files,model),[]);
+  files.set('llms-full.txt', full.replace(sample,'Click to select'));
+  assert.match(verifyHandbook(files,model).join('\n'),/llms-full\.txt.*Create a resource/);
+  files.set('write/guide.md',guide + '\n<LegacyLinks slug="guide" />');
+  assert.match(verifyHandbook(files,model).join('\n'),/write\/guide\.md.*component/);
+});

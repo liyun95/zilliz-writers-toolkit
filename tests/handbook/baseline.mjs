@@ -1,6 +1,7 @@
 export const site = 'https://liyun95.github.io/zilliz-writers-toolkit/';
 
 // Public page and section URLs at 594758b. Preserve these even when the reading path changes.
+export const retired = ['get-started/branches-and-prs'];
 export const oldAnchors = {
   '': [
     'explore-the-toolkit', 'use-with-your-ai-agent',
@@ -109,11 +110,10 @@ export const oldAnchors = {
 // The current reading path and bundle membership are independent of the site generator.
 const getStarted = [
   'get-started/writer-walkthrough',
-  'get-started/routing-map',
-  'get-started/branches-and-prs',
   'get-started/ai-agents',
 ];
 const guides = [
+  'get-started/routing-map',
   'workflows/shared-guides',
   'workflows/cloud-only-guides',
   'workflows/chinese-guides',
@@ -127,22 +127,47 @@ const references = [
 ];
 const publishing = [
   'workflows/release-status',
+  'workflows/promote-shared-guides',
   'workflows/feature-based-releases',
   'workflows/release-channels',
   'workflows/troubleshooting',
 ];
 const write = [
   'write/markdown-and-links',
+  'write/code-examples',
   'write/components-and-embeds',
   'write/reuse-and-config',
   'write/images-and-screenshots',
 ];
 
-export const topNav = [getStarted[0], guides[0], write[0]];
-export const articles = [...getStarted, ...guides, ...references, ...publishing, ...write];
+export const topNav = [getStarted[0], guides[0], write[0], publishing[0], references[0]];
+export const articles = [...getStarted, ...guides, ...write, ...publishing, ...references];
 export const topics = {
   'get-started': getStarted,
   'user-guide-workflows': [...guides, ...publishing],
-  'api-and-sdk-reference-workflows': [...references, 'workflows/troubleshooting'],
+  'api-and-sdk-reference-workflows': ['workflows/troubleshooting', ...references],
   write,
+};
+
+// Public chapter order and a few high-risk examples expected even in compact exports.
+export const sectionLabels = [
+  'Get started', 'Maintain user guides', 'Format and reuse content', 'Review and publish', 'Maintain API references',
+];
+export const requiredText = {
+  'get-started/ai-agents': ['zdoc-guides-writer'],
+  'workflows/chinese-guides': ['status: hidden'],
+  'write/markdown-and-links': ['[Create a resource](./create-a-resource)'],
+  'write/code-examples': ['fields.append("Region")'],
+  'write/components-and-embeds': ['<Procedures>', '<UI>'],
+  'write/reuse-and-config': [
+    'Shared guide template', 'Cloud-only guide template', 'Chinese guide template',
+    'manual: guides-byoc', 'operation: replace', 'operation: add',
+  ],
+  'write/images-and-screenshots': ['<ImageCarousel>'],
+  'workflows/promote-shared-guides': ['dry_run', 'setup-guide,configure-resource', 'noop'],
+  'workflows/feature-based-releases': ['SaaS current', 'BYOC next', 'feature: saved-views', 'A and B'],
+  'workflows/release-channels': ['<NextChannel', 'Split a page', '404'],
+  'workflows/troubleshooting': ['TOC_TARGET_EXCEEDS_PAGE','REMOTE_STATE_UNKNOWN'],
+  'workflows/reference-overview': ['`terraform/meta/resources/`','`terraform/meta/data-sources/`','Verified in preview'],
+  'workflows/rest-reference': ['list-example-items-v2','x-i18n','displayMode'],
 };

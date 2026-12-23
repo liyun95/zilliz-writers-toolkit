@@ -1,5 +1,13 @@
+import mdxServer from '@astrojs/mdx/server.js';
 import type { APIRoute } from 'astro';
-import { getCollection } from 'astro:content';
+import { getCollection, render } from 'astro:content';
+import { experimental_AstroContainer } from 'astro/container';
+import { handbookPath } from '../handbook/catalog.mjs';
+import { renderMarkdown } from '../handbook/markdown.mjs';
+
+const container = await experimental_AstroContainer.create({
+  renderers: [{ name: 'astro:jsx', ssr: mdxServer }],
+});
 
 export async function getStaticPaths() {
   const docs = await getCollection('docs');
@@ -11,28 +19,16 @@ export async function getStaticPaths() {
     }));
 }
 
-export const GET: APIRoute = ({ props, site }) => {
-  const { entry } = props;
-  const header = [
-    `# ${entry.data.title}`,
-    entry.data.description ? `\n> ${entry.data.description}` : '',
-    '',
-  ].join('\n');
+export const GET: APIRoute = async (context) => {
+  const { entry } = context.props;
+  const page = new URL(handbookPath(entry.id + '/'), context.site);
+  const { Content } = await render(entry);
+  const html = await container.renderToString(Content, context);
+  const markdown = renderMarkdown(html, page);
+  const header = ['# ' + entry.data.title];
+  if (entry.data.description) header.push('> ' + entry.data.description);
 
-  // Copy page also works outside the handbook. Keep example links like
-  // ./faq-cluster intact and resolve sibling pages and section anchors.
-  const page = new URL(`${import.meta.env.BASE_URL.replace(/\/$/, '')}/${entry.id}/`, site);
-  const body: string = entry.body ?? '';
-  const markdown = body
-    .replace(/^import\s+.+?from\s+['"][^'"]+['"];?\s*\n?/gm, '')
-    .replace(/<[A-Z][A-Za-z0-9]*Diagram\s*\/>/g, '')
-    .replace(/\]\(((?:\.\.\/|#)[^\s)]+)\)/g, (_, href) => `](${new URL(href, page)})`)
-    .trim();
-  const content = `${header}\n${markdown}\n`;
-
-  return new Response(content, {
-    headers: {
-      'Content-Type': 'text/markdown; charset=utf-8',
-    },
+  return new Response([...header, markdown].join('\n\n'), {
+    headers: { 'Content-Type': 'text/markdown; charset=utf-8' },
   });
 };

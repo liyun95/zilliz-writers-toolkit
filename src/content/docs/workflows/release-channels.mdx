@@ -1,0 +1,189 @@
+---
+title: Publish and retire pages
+description: Preview a page or group, publish it in both views, or split a guide and redirect its old URL.
+---
+
+import ChannelTabs from '../../../components/ChannelTabs.astro';
+import SplitPreview from '../../../components/SplitPreview.astro';
+import RedirectFlow from '../../../components/RedirectFlow.astro';
+
+Use release channels when a page or group has its own publication schedule. If a product launch determines when the content goes live, [release it by feature](../feature-based-releases/). To move or rename a sidebar item, [update the sidebar](../sidebar-navigation/#update-the-sidebar).
+
+For a page with one sidebar entry and its own URL, the channel controls both the sidebar and direct access.
+
+| Channel | Current view | Next view |
+| --- | --- | --- |
+| `current` | Available | Available |
+| `next` | Hidden (404) | Available |
+| `retire-in-next` | Available | Hidden (404) |
+
+An entry [inherits its parent’s channel](../sidebar-navigation/#how-sidebar-defaults-work) and defaults to `current` if none is set. Keep confidential material out of both views.
+
+## Preview and publish a page or group
+
+In the [sidebar file](../sidebar-navigation/#sidebar-files), set `channel: next` under `pages`. Include the new content in the same PR. These examples assume the parent is on `current`.
+
+<ChannelTabs>
+
+<div slot="page">
+
+<div class="rc-codepair">
+<div>
+<div class="rc-cap">Preview</div>
+
+```yaml wrap
+- page: manage-settings
+  channel: next
+```
+
+</div>
+<div>
+<div class="rc-cap">Publish</div>
+
+```yaml wrap
+- manage-settings
+```
+
+</div>
+</div>
+
+</div>
+
+<div slot="group">
+
+<div class="rc-codepair">
+<div>
+<div class="rc-cap">Preview</div>
+
+```yaml wrap
+- group: Settings
+  channel: next
+  pages:
+    - manage-settings
+    - review-changes
+```
+
+</div>
+<div>
+<div class="rc-cap">Publish</div>
+
+```yaml wrap
+- group: Settings
+  pages:
+    - manage-settings
+    - review-changes
+```
+
+</div>
+</div>
+
+</div>
+
+</ChannelTabs>
+
+[Preview both views](../release-status/#preview-your-changes). In each affected manual, check that the sidebar entry and direct URL work only in next. For a group, check each child for its own channel or feature binding.
+
+After approval, remove `channel: next` in a follow-up PR. Preserve the other settings.
+
+**Is the parent group still on `next`?** The page inherits that setting. To release just this page, [move its entry](../sidebar-navigation/#move-or-reorder-a-page) to a suitable group on `current` with the same target manuals. If it must stay in place, ask the sidebar maintainer how to keep the other pages in preview.
+
+[Verify the new build](../release-status/#check-publication-status) on UAT. Check the sidebar and direct URL in both views before production approval.
+
+<details id="stage-edits-inside-a-live-page-nextchannel">
+<summary>Maintain existing <code>&lt;NextChannel&gt;</code> content</summary>
+
+Some English Cloud-only guides and Chinese guides in `zh_only` or `manual` mode use inline markers. Keep both versions together until approval.
+
+```mdx wrap
+<NextChannel action="exclude">
+
+Select **Save**.
+
+</NextChannel>
+
+<NextChannel action="include">
+
+Select **Save settings**.
+
+</NextChannel>
+```
+
+In code, use the language’s comment syntax.
+
+```python wrap
+# current-channel-start
+label = "Save"
+# current-channel-end
+# next-channel-start
+label = "Save settings"
+# next-channel-end
+```
+
+Single lines can use `# current-channel-next-line` or `# next-channel-next-line`. To publish the replacement, keep the new text and code, delete the old versions, and remove the markers.
+
+Avoid nesting markers or mixing them with feature blocks. Follow the [shared guide workflow](../promote-shared-guides/) for Milvus revisions. Preserve generated markers in [incremental Chinese translations](../chinese-guides/#review-a-translation-pr).
+
+</details>
+
+## Retire or split a page
+
+For pages bound to a feature, follow [Add or retire a page](../feature-based-releases/#add-or-retire-a-page). For an independent page, check incoming links and other sidebar entries. A shortcut in next can keep the old URL accessible.
+
+### Retire a page
+
+Resolve any `<Feature>` blocks, `<NextChannel>` tags, and channel code directives first. They block retirement.
+
+```yaml wrap
+- page: manage-settings
+  channel: retire-in-next
+```
+
+Keep the old source during preview. Confirm that **Manage settings** still opens in current and returns 404 in next.
+
+Before removing the last primary entry, check whether other pages or manuals still use the source. Leaving an ordinary source page without a TOC entry can trigger [`TOC_ORPHAN_PAGE`](../troubleshooting/#sidebar-errors).
+
+After approval, update incoming links and remove the old entry and any obsolete source in the same PR. If the source is still needed, keep a valid entry for it. [Verify the new build](../release-status/#check-publication-status) before deployment to production.
+
+### Split a page
+
+To split **Manage settings** into two guides, give each a new URL. Stage all three entries in one PR.
+
+```yaml wrap
+- page: manage-settings
+  channel: retire-in-next
+- page: set-defaults
+  channel: next
+- page: reset-settings
+  channel: next
+```
+
+Switch stages to compare the sidebars and check when the old URL stops working.
+
+<SplitPreview />
+
+After approval, publish both replacements, [retire the old page](#retire-a-page), and update incoming links in the same PR. Verify both new URLs in `current` on the new UAT build.
+
+## Redirect old URLs
+
+Choose one destination for each old URL in the same language and manual. For a split, choose the page that best matches the original task.
+
+<RedirectFlow />
+
+Wait until the old page is gone and the destination opens in current. An early redirect can send readers to a preview-only page.
+
+Propose a permanent redirect in a separate PR to `master`. Edit `deploy/en/nginx.conf` or `deploy/zh-CN/nginx.conf` and request review from the release owner.
+
+<details>
+<summary>Example redirect for a split page</summary>
+
+Replace both sample paths with the actual paths for the affected manual.
+
+```nginx wrap
+location = /docs/manage-settings {
+    return 301 /docs/set-defaults;
+}
+```
+
+</details>
+
+After deployment, open the old URL. Check for a 301 response and confirm the destination loads without a redirect loop.

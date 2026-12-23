@@ -1,0 +1,260 @@
+---
+title: Add components and embeds
+description: Preview common Zilliz Cloud components and copy the source into a guide.
+---
+import Sample from '../../../components/Sample.astro';
+
+Find the effect you want, then expand **View source** to copy the example into your guide.
+
+| I want to… | Use |
+| --- | --- |
+| Walk readers through the console | [Procedures and UI](#describe-console-procedures) |
+| Offer alternative steps | [Tabs](#show-alternative-steps-in-tabs) |
+| Flag a risk or explain a restriction | [Admonition](#add-a-notice) or [FeatureNote](#show-feature-availability) |
+| Embed a walkthrough | [Supademo](#embed-an-interactive-demo) |
+| List related pages or highlight options | [DocCardList or FeatureCardGrid](#link-to-related-pages) |
+| Arrange columns or hide optional details | [Grid or details](#organize-content-on-a-page) |
+| Show regions, feature support, or IPs | [Cloud data tables](#display-live-cloud-data) |
+| Add a series of screenshots | [ImageCarousel](../images-and-screenshots/#show-multiple-images-in-a-carousel) |
+
+Editing a Cloud override for a guide shared with Milvus? Check [which components the override file supports](../reuse-and-config/#override-file-support) before you copy an example.
+
+## Describe console procedures
+
+Use `Procedures` when each step needs a heading and supporting instructions. Wrap the exact name of a button, menu, or field in `<UI>`.
+
+<Sample name="steps" />
+
+<details>
+<summary>View source for the console procedure</summary>
+
+```mdx wrap
+<Procedures>
+
+1. Open the settings.
+
+    Select <UI>Settings</UI> in the sidebar.
+
+2. Rename the resource.
+
+    Enter a new name and click <UI>Save</UI>.
+
+</Procedures>
+```
+
+</details>
+
+Put a single numbered list inside `<Procedures>`. The first paragraph of each item becomes the step heading. Leave a blank line after it, then indent instructions and [screenshots](../images-and-screenshots/#add-or-replace-an-image) four spaces. Keep the introduction outside the component.
+
+## Show alternatives and notices
+
+### Show alternative steps in tabs
+
+Use a tab for each path readers can take. Put shared steps outside the tabs. For programming languages, see [Add code examples](../code-examples/#show-examples-in-multiple-languages).
+
+<Sample name="paths" />
+
+<details>
+<summary>View source for the two tabs</summary>
+
+```mdx wrap
+<Tabs>
+<TabItem value="new" label="Create a resource">
+
+1. Enter a resource name.
+2. Select <UI>Create</UI>.
+
+</TabItem>
+<TabItem value="existing" label="Use an existing resource">
+
+1. Select a resource from the list.
+2. Select <UI>Continue</UI>.
+
+</TabItem>
+</Tabs>
+```
+
+</details>
+
+Give each tab a unique `value` and a short `label`. Switch tabs to check that each path includes all the steps a reader needs.
+
+### Add a notice
+
+Use `Admonition` for extra information or a risk. Place a warning before the affected step. If it applies to just one path, put it inside that tab.
+
+<Sample name="notices" />
+
+<details>
+<summary>View source for Note, Warning, and Danger</summary>
+
+```mdx wrap
+<Admonition type="info" title="Note">
+
+Changes may take a few minutes to appear.
+
+</Admonition>
+
+<Admonition type="warning" title="Warning">
+
+Saving replaces your previous settings.
+
+</Admonition>
+
+<Admonition type="danger" title="Danger">
+
+Deleting this resource permanently removes its data.
+
+</Admonition>
+```
+
+</details>
+
+Use `info` for context, `warning` for a risk, and `danger` for a destructive action. Warning and Danger share a background color, so state the consequence in the message.
+
+### Show feature availability
+
+Place a `FeatureNote` below the page title when a plan or region limits access. The `variant` sets the heading and icon. Use `titleHref` to link the heading to the full list of supported plans or regions.
+
+<Sample name="availability" />
+
+<details>
+<summary>View source for plan and region availability</summary>
+
+```mdx wrap
+<FeatureNote variant="plan">
+
+This option requires a paid plan.
+
+</FeatureNote>
+
+<FeatureNote
+  variant="region"
+  titleHref="/docs/supported-regions"
+>
+
+This option is available in selected regions.
+
+</FeatureNote>
+```
+
+</details>
+
+Replace the sample `titleHref` with the actual destination. Check the link in each manual that includes the guide.
+
+`FeatureNote` only displays a message. Use a [manual filter](../reuse-and-config/#show-different-content-in-saas-and-byoc) for SaaS or BYOC differences. Use a [feature release](../../workflows/feature-based-releases/) to control when content goes live.
+
+## Embed an interactive demo
+
+Copy the demo ID from its public share URL. Replace `DEMO_ID` and give the walkthrough a descriptive title.
+
+```mdx wrap
+<Supademo
+  id="DEMO_ID"
+  title="Rename a resource"
+/>
+```
+
+For a collection of demos, use the showcase ID and add `isShowcase`. Open the preview while signed out. Check that the demo loads, contains no private data, and leaves readers a way to follow the written steps if the embed fails.
+
+## Arrange and display content
+
+### Link to related pages
+
+**Use the sidebar.** On a section overview, `DocCardList` builds a list from the current sidebar. If a link is missing, check the [sidebar entries](../../workflows/sidebar-navigation/) and the release view. This example uses two pages from this handbook.
+
+<Sample name="links" />
+
+<details>
+<summary>View source for the page list</summary>
+
+```mdx wrap
+<DocCardList />
+```
+
+</details>
+
+**Choose the cards yourself.** Use `FeatureCardGrid` to highlight selected topics. Give each `FeatureCard` a title and a short description. Add a Markdown link in the body if readers need to open a page.
+
+<Sample name="cards" />
+
+<details>
+<summary>View source for the two cards</summary>
+
+```mdx wrap
+<FeatureCardGrid columns={2}>
+<FeatureCard icon="Sparkles" title="Start fresh">
+
+Create a resource with the default settings.
+
+</FeatureCard>
+<FeatureCard icon="Archive" title="Reuse settings">
+
+Start with a saved configuration.
+
+</FeatureCard>
+</FeatureCardGrid>
+```
+
+</details>
+
+### Organize content on a page
+
+Use `Grid` for a short side-by-side comparison. Match each column to one width and one `<div>`. Check the reading order on a narrow screen.
+
+<Sample name="columns" />
+
+<details>
+<summary>View source for two equal columns</summary>
+
+```mdx wrap
+<Grid columnSize="2" widthRatios="50,50">
+  <div><strong>Before</strong><p>Untitled resource</p></div>
+  <div><strong>After</strong><p>Project archive</p></div>
+</Grid>
+```
+
+</details>
+
+Use `<details>` for optional information. Describe what readers will find in the `<summary>`. Keep required steps and warnings visible.
+
+<Sample name="disclosure" />
+
+<details>
+<summary>View source for the expandable section</summary>
+
+```mdx wrap
+<details>
+<summary>What happens to the resource ID?</summary>
+
+Renaming the resource leaves its ID unchanged.
+
+</details>
+```
+
+</details>
+
+For a flow or decision, use a fenced `mermaid` block. See the [Mermaid flowchart syntax](https://mermaid.js.org/syntax/flowchart.html).
+
+### Display live Cloud data
+
+Use a standalone component to show centrally managed data. Choose the provider for the target site.
+
+| Readers need | Example |
+| --- | --- |
+| Regions for a provider | `<CloudRegions provider="aws" />` |
+| Feature availability | `<CloudFeatures matrix="features" />` |
+| Service IPs | `<RegionIps scope="service" />` |
+| IPs for a provider | `<RegionIps provider="aws" />` |
+
+<details data-extra-reading>
+<summary>Provider and matrix values</summary>
+
+| Setting | Values |
+| --- | --- |
+| Global site providers | `aws`, `gcp`, `azure` |
+| China site providers | `alibaba`, `tencent`, `amazon-cn` |
+| Availability matrices | `features`, `compute-types`, `deployment-options` |
+
+</details>
+
+If a row looks wrong, check the site and component settings. Report the affected row to the data owner so the correction reaches every page that uses it.

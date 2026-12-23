@@ -13,9 +13,10 @@ The documentation shell uses a **100% full-width 3-column edge-to-edge layout** 
 | **Left sidebar** (navigation) | `17.5rem` (`280px`) fixed flush left | `#f4f4f6` | `#121621` | Collapsible top-level groups; only active section expanded by default |
 | **Main reading column** | `calc(100% - 35rem)` track; inner prose `max-width: 49.375rem` (`790px`) centered | `#ffffff` | `#0f1219` | Symmetric white breathing room flanks the reading column on 1440px–2560px viewports |
 | **Right TOC** (`On this page`) | `17.5rem` (`280px`) fixed flush right | `#f9f9fa` | `#121621` | Sticky viewport height, hairline left border, zero dead whitespace to its right |
-| **Top header** | Full width, `3.5rem` (`56px`) height | `#ffffff` | `#0f1219` | Site title + 3 primary section links (`Get started`, `Workflows`, `Write`) + Search (`⌘K`) + GitHub + Theme toggle |
+| **Top header** | Full width, `3.5rem` (`56px`) height | `#ffffff` | `#0f1219` | Site title, five chapter links on wide screens, Search (`⌘K`), GitHub, and theme selector |
 
 ### Breakpoints
+- At `78rem` (1248px) and above, show the five chapter links in reading order. On narrower screens use the sidebar or mobile drawer. Keep search and the site title reachable.
 - `>= 72rem` (`1152px`): full 3-column layout (`left sidebar | centered main | right TOC`).
 - `50rem`–`72rem`: 2-column layout (`left sidebar | main`), mobile TOC dropdown at top.
 - `< 50rem`: single column with slide-out navigation drawer.
@@ -53,6 +54,15 @@ The documentation shell uses a **100% full-width 3-column edge-to-edge layout** 
 - **AI-friendly actions**: keep `/llms.txt`, `/llms-full.txt`, and per-page `/*.md` endpoints automatic behind the scenes; surface only one subtle `Copy page` button in the page header (never `View .md`).
 
 ---
+
+### Chapter navigation and examples
+
+Follow [the catalog](./src/handbook/catalog.mjs) in the header, landing page, and sidebar. Use the full article ID to select the chapter. Long titles and **Copy page** can wrap onto separate lines. A table or code block may scroll horizontally within the article. The page itself must fit the viewport.
+
+- Give each control a visible label, a keyboard path, and a clear focus ring. Use arrow keys and Home or End in a tab list. Direct links must reveal the requested panel or disclosure.
+- Keep source examples next to the result. Distinguish copying the displayed snippet from copying the whole page. Give interactive examples a static equivalent for print, text exports, and readers without scripts.
+- Use native radio buttons for choices and native disclosures for optional content. An example must never start a workflow, deploy, or submit an external form.
+- Support both color themes. A simulation of the Cloud docs UI can retain its own light surface in a dark handbook. Give screenshots alternative text. Respect reduced motion and return focus to the trigger after closing an enlarged image.
 
 ## 4. Editorial Writing Rules (Applies to Every Page)
 

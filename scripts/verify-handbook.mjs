@@ -44,6 +44,14 @@ function parsePage(html, file) {
     title: $('main h1').first().text().trim(),
     outline: $('main h1, main h2, main h3').map((_, el) => heading(el.tagName, $(el).text())).get(),
     topNav: internalLinks('.zwt-top-nav'),
+    chapters: $('.zwt-top-nav a').map((_, el) => $(el).text().trim()).get(),
+    active: $('.zwt-top-nav a[aria-current]').text().trim(),
+    breadcrumb: $('.zwt-breadcrumb a').last().text().trim(),
+    directory: internalLinks('.zwt-hub-links'),
+    labels: $('.zwt-hub-links a').map((_, el) => $(el).text().trim()).get(),
+    pagination: internalLinks('.pagination-links'),
+    current: $('#starlight__sidebar a[aria-current="page"]').attr('href'),
+    outOfSearch: $('meta[name="robots"][content="noindex"]').length > 0 && !$('[data-pagefind-body]').length,
     sidebar: internalLinks('#starlight__sidebar'),
     ids: new Set(ids),
     duplicates: ids.filter((id, i) => ids.indexOf(id) !== i),
@@ -60,9 +68,13 @@ function parseMarkdown(markdown) {
   const links = [];
   const headings = [];
   const empty = [];
+  const components = [];
   let pendingTitle;
   function visit(node) {
     // Code samples have no link or heading children, even when they contain Markdown.
+    if (node.type === 'html' && /^<[A-Z]/.test(node.value) && !node.value.startsWith('<SYSTEM>')) {
+      components.push(node.value.slice(0, 70));
+    }
     if (node.url !== undefined) links.push(node.url);
     node.children?.forEach(visit);
   }
@@ -80,7 +92,7 @@ function parseMarkdown(markdown) {
     }
   }
   if (pendingTitle) empty.push(pendingTitle);
-  return { links, headings, empty };
+  return { links, headings, empty, components };
 }
 
 function checkLink(source, href, files, pages) {
@@ -103,7 +115,8 @@ function checkLink(source, href, files, pages) {
   }
 }
 
-export function verifyHandbook(files, { articles, topNav, oldAnchors, topics } = baseline) {
+export function verifyHandbook(files, model = baseline) {
+  const { articles, topNav, oldAnchors, topics, retired = [], sectionLabels, requiredText = {} } = model;
   const errors = [];
   const pages = new Map();
   const current = ['', ...articles];
@@ -138,7 +151,7 @@ export function verifyHandbook(files, { articles, topNav, oldAnchors, topics } =
   const routes = names.filter((name) => /(^|\/)index\.html$/.test(name));
   const exports = names.filter((name) => name.endsWith('.md'));
   compare('HTML routes', routes.sort(), [...expectedPages].sort());
-  compare('Markdown exports', exports.sort(), markdown.toSorted());
+  compare('Markdown exports', exports.sort(), [...markdown, ...retired.map((slug) => slug + '.md')].sort());
   for (const file of expectedPages) {
     const page = parsePage(read(file), file);
     if (!page.title) errors.push(`${file} missing page title`);
@@ -153,6 +166,21 @@ export function verifyHandbook(files, { articles, topNav, oldAnchors, topics } =
     const source = pageFile(slug);
     const page = pages.get(source);
     compare(`${source} top navigation`, page.topNav, topNav.map(pageUrl));
+    if (sectionLabels) {
+      compare(`${source} chapter names`, page.chapters, sectionLabels);
+      if (slug) {
+        const index = articles.indexOf(slug);
+        const group = topNav.findLastIndex((first) => articles.indexOf(first) <= index);
+        const chapter = sectionLabels[group];
+        compare(`${source} active chapter and breadcrumb`, [page.active, page.breadcrumb], [chapter, chapter]);
+        compare(`${source} sidebar selection`, [page.current], [root.pathname + route(slug)]);
+        const neighbors = [articles[index - 1], articles[index + 1]].filter(Boolean);
+        compare(`${source} previous and next links`, page.pagination, neighbors.map(pageUrl));
+      } else {
+        compare('Landing page links', page.directory, articles.map(pageUrl));
+        compare('Landing page titles', page.labels, articles.map((s) => pages.get(pageFile(s)).title));
+      }
+    }
     if (!slug) continue;
     compare(`${source} sidebar`, page.sidebar, articles.map(pageUrl));
     compare(`${source} Copy page`, page.copies, [root.pathname + slug + '.md']);
@@ -163,9 +191,25 @@ export function verifyHandbook(files, { articles, topNav, oldAnchors, topics } =
     checkLinks(file, urls.map((match) => match[1]));
   }
 
+  for (const slug of retired) {
+    const file = slug + '.md';
+    if (!pages.get(pageFile(slug)).outOfSearch) errors.push(`${pageFile(slug)} exposed to search`);
+    const { links, headings } = parseMarkdown(read(file));
+    if (headings[0] !== 'h1 ' + pages.get(pageFile(slug)).title || !links.length) {
+      errors.push(`${file} missing the retired article's title or destinations`);
+    }
+    checkLinks(file, links);
+  }
   const articleExports = Object.fromEntries(articles.map((slug) => [slug + '.md', [slug]]));
   for (const [file, slugs] of Object.entries({ ...articleExports, ...bundles })) {
-    const { links, headings, empty } = parseMarkdown(read(file));
+    const text = read(file);
+    const { links, headings, empty, components } = parseMarkdown(text);
+    for (const component of components) errors.push(`${file} exposed component ${component}`);
+    for (const slug of slugs) {
+      for (const sample of requiredText[slug] ?? []) {
+        if (!text.includes(sample)) errors.push(`${file} missing ${slug} example: ${sample}`);
+      }
+    }
     checkLinks(file, links);
     for (const title of empty) errors.push(`${file} empty article "${title}"`);
     compare(file, headings, slugs.flatMap((slug) => pages.get(pageFile(slug)).outline));

@@ -3,11 +3,14 @@ import { join, relative } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { load } from 'cheerio';
 import { fromMarkdown } from 'mdast-util-from-markdown';
+import parseSrcset from 'parse-srcset';
 import * as baseline from '../tests/handbook/baseline.mjs';
 
 const root = new URL(baseline.site);
 const route = (slug) => slug ? slug + '/' : '';
 const pageFile = (slug) => route(slug) + 'index.html';
+const pageUrl = (slug) => root.href + route(slug);
+const heading = (tag, text) => tag + ' ' + text.trim().replace(/\s+/g, ' ').normalize();
 
 function readBuild(directory) {
   const files = new Map();
@@ -20,25 +23,37 @@ function readBuild(directory) {
   return files;
 }
 
-function parsePage(html) {
+function parsePage(html, file) {
   const $ = load(html);
+  const url = new URL(file, root);
+  function internalLinks(selector) {
+    return $(`${selector} a[href]`).toArray()
+      .map((el) => URL.parse(el.attribs.href, url))
+      .filter((link) => link?.origin === root.origin)
+      .map((link) => link.href);
+  }
   const ids = $('[id]').map((_, el) => el.attribs.id).get();
   const links = [];
   for (const attr of ['href', 'src', 'poster', 'data-md-href']) {
     links.push(...$(`[${attr}]`).map((_, el) => el.attribs[attr]).get());
   }
   for (const el of $('[srcset]')) {
-    for (const candidate of el.attribs.srcset.split(/,\s+/)) {
-      links.push(candidate.trim().split(/\s+/)[0]);
-    }
+    for (const candidate of parseSrcset(el.attribs.srcset)) links.push(candidate.url);
   }
   return {
     title: $('main h1').first().text().trim(),
+    outline: $('main h1, main h2, main h3').map((_, el) => heading(el.tagName, $(el).text())).get(),
+    topNav: internalLinks('.zwt-top-nav'),
+    sidebar: internalLinks('#starlight__sidebar'),
     ids: new Set(ids),
     duplicates: ids.filter((id, i) => ids.indexOf(id) !== i),
     links,
     copies: $('button[data-copy-md]').toArray().map((el) => el.attribs['data-md-href']),
   };
+}
+
+function markdownText(node) {
+  return node.value ?? node.children?.map(markdownText).join('') ?? '';
 }
 
 function parseMarkdown(markdown) {
@@ -54,10 +69,10 @@ function parseMarkdown(markdown) {
   const blocks = fromMarkdown(markdown).children;
   for (const [i, block] of blocks.entries()) {
     visit(block);
-    if (!isTitle(block)) continue;
-    const title = block.children.map((child) => child.value).join('');
-    headings.push(title);
-    if (!blocks[i + 1] || isTitle(blocks[i + 1])) empty.push(title);
+    if (block.type !== 'heading' || block.depth > 3) continue;
+    const title = markdownText(block);
+    headings.push(heading('h' + block.depth, title));
+    if (isTitle(block) && (!blocks[i + 1] || isTitle(blocks[i + 1]))) empty.push(title);
   }
   return { links, headings, empty };
 }
@@ -82,7 +97,7 @@ function checkLink(source, href, files, pages) {
   }
 }
 
-export function verifyHandbook(files, { articles, oldAnchors, topics } = baseline) {
+export function verifyHandbook(files, { articles, topNav, oldAnchors, topics } = baseline) {
   const errors = [];
   const pages = new Map();
   const current = ['', ...articles];
@@ -119,7 +134,7 @@ export function verifyHandbook(files, { articles, oldAnchors, topics } = baselin
   compare('HTML routes', routes.sort(), [...expectedPages].sort());
   compare('Markdown exports', exports.sort(), markdown.toSorted());
   for (const file of expectedPages) {
-    const page = parsePage(read(file));
+    const page = parsePage(read(file), file);
     if (!page.title) errors.push(`${file} missing page title`);
     for (const id of page.duplicates) errors.push(`${file} duplicate id="${id}"`);
     pages.set(file, page);
@@ -128,9 +143,13 @@ export function verifyHandbook(files, { articles, oldAnchors, topics } = baselin
   for (const [slug, ids] of Object.entries(oldAnchors)) {
     checkLinks(pageFile(slug), ids.map((id) => '#' + id));
   }
-  for (const slug of articles) {
+  for (const slug of current) {
     const source = pageFile(slug);
-    compare(`${source} Copy page`, pages.get(source).copies, [root.pathname + slug + '.md']);
+    const page = pages.get(source);
+    compare(`${source} top navigation`, page.topNav, topNav.map(pageUrl));
+    if (!slug) continue;
+    compare(`${source} sidebar`, page.sidebar, articles.map(pageUrl));
+    compare(`${source} Copy page`, page.copies, [root.pathname + slug + '.md']);
   }
   for (const [file, text] of files) {
     if (!file.endsWith('.css')) continue;
@@ -143,7 +162,7 @@ export function verifyHandbook(files, { articles, oldAnchors, topics } = baselin
     const { links, headings, empty } = parseMarkdown(read(file));
     checkLinks(file, links);
     for (const title of empty) errors.push(`${file} empty article "${title}"`);
-    compare(file, headings, slugs.map((slug) => pages.get(pageFile(slug)).title));
+    compare(file, headings, slugs.flatMap((slug) => pages.get(pageFile(slug)).outline));
   }
   const index = parseMarkdown(read('llms.txt'));
   const targets = [...markdown, ...Object.keys(bundles)];
@@ -157,7 +176,7 @@ export function verifyHandbook(files, { articles, oldAnchors, topics } = baselin
   const indexUrls = locations('sitemap-index.xml', 'sitemapindex > sitemap > loc');
   const pageUrls = locations('sitemap-0.xml', 'urlset > url > loc');
   compare('sitemap-index.xml', indexUrls, [root.href + 'sitemap-0.xml']);
-  compare('sitemap-0.xml', pageUrls, current.map((slug) => root.href + route(slug)).sort());
+  compare('sitemap-0.xml', pageUrls, current.map(pageUrl).sort());
   return errors;
 }
 

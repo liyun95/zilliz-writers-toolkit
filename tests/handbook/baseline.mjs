@@ -138,6 +138,7 @@ const write = [
   'write/images-and-screenshots',
 ];
 
+export const topNav = [getStarted[0], guides[0], write[0]];
 export const articles = [...getStarted, ...guides, ...references, ...publishing, ...write];
 export const topics = {
   'get-started': getStarted,

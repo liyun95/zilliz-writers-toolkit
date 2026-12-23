@@ -4,20 +4,25 @@ import { verifyHandbook } from '../../scripts/verify-handbook.mjs';
 import { site } from './baseline.mjs';
 
 const baseline = {
+  topNav: ['write/guide'],
   articles: ['write/guide'],
   oldAnchors: { 'write/guide': ['example'] },
   topics: { write: ['write/guide'] },
 };
 const base = new URL(site).pathname;
+const topNav = `<nav class="zwt-top-nav"><a href="${base}write/guide/">Write</a></nav>`;
+const sidebar = `<nav id="starlight__sidebar"><a href="${base}write/guide/">Guide</a>
+  <a href="https://github.com/zilliztech/zdoc">zdoc</a></nav>`;
 const sample = '[Create a resource](./create-a-resource)';
-const guide = `# Guide\n\n## Example\n\n\`\`\`md\n${sample}\n\`\`\`\n`;
+const guide = `# Guide\n\n## **Example**\n\n### Use \`code\`\n\n\`\`\`md\n${sample}\n\`\`\`\n`;
 const full = `# Toolkit\n\nRead the guide.\n\n${guide}`;
 
 // Build the smallest complete handbook in memory. No test writes to the real dist.
 function fixture() {
   return new Map([
-    ['index.html', '<main><h1>Toolkit</h1><a href="write/guide/#example">Guide</a></main>'],
-    ['write/guide/index.html', `<main><h1>Guide</h1><h2 id="example">Example</h2>
+    ['index.html', `${topNav}<main><h1>Toolkit</h1><a href="write/guide/#example">Guide</a></main>`],
+    ['write/guide/index.html', `${topNav}${sidebar}<main><h1>Guide</h1><h2 id="example">Example</h2>
+      <h3>Use   <code>code</code></h3>
       <button data-copy-md data-md-href="${base}write/guide.md">Copy page</button>
       <img src="${base}example.png"></main>`],
     ['example.png', ''],
@@ -53,6 +58,15 @@ test('a bad cross-page fragment names the referring page and the target', () => 
   expectError(files, 'index.html', 'write/guide/#missing');
 });
 
+for (const [label, nav] of [['top navigation', topNav], ['sidebar', sidebar]]) {
+  test(`a missing ${label} is reported even if all pages still exist`, () => {
+    const files = fixture();
+    const file = 'write/guide/index.html';
+    files.set(file, files.get(file).replace(nav, ''));
+    expectError(files, file + ' ' + label, site + 'write/guide/');
+  });
+}
+
 test('a missing export identifies the page with a broken Copy page button', () => {
   const files = fixture();
   files.delete('write/guide.md');
@@ -66,6 +80,12 @@ test('an existing image outside the Pages base is still unreachable', () => {
   expectError(files, file, '/example.png');
 });
 
+test('a broken second srcset candidate is caught without a space after the comma', () => {
+  const files = fixture();
+  files.set('index.html', files.get('index.html') + '<img srcset="example.png 1x,/missing.png 2x">');
+  expectError(files, 'index.html', '/missing.png');
+});
+
 test('Markdown links outside examples must resolve', () => {
   const files = fixture();
   files.set('write/guide.md', guide + '\n' + sample);
@@ -74,7 +94,7 @@ test('Markdown links outside examples must resolve', () => {
 
 test('an unlinked old section still has to work', () => {
   const files = fixture();
-  files.set('index.html', '<main><h1>Toolkit</h1></main>');
+  files.set('index.html', topNav + '<main><h1>Toolkit</h1></main>');
   const file = 'write/guide/index.html';
   files.set(file, files.get(file).replace('id="example"', 'id="renamed"'));
   expectError(files, file, '#example');
@@ -97,6 +117,20 @@ test('a correct title alone cannot replace an article body', () => {
   const files = fixture();
   files.set('write/guide.md', '# Guide\n');
   expectError(files, 'write/guide.md', 'empty article');
+});
+
+for (const file of ['write/guide.md', 'llms-full.txt', 'llms-small.txt', '_llms-txt/write.txt']) {
+  test(`${file} cannot lose sections after the introduction`, () => {
+    const files = fixture();
+    files.set(file, files.get(file).replace(guide, '# Guide\n\nAn introduction.\n'));
+    expectError(files, file, 'h2 Example');
+  });
+}
+
+test('third-level sections are required even when the parent heading survives', () => {
+  const files = fixture();
+  files.set('write/guide.md', guide.replace('### Use `code`', 'Use code'));
+  expectError(files, 'write/guide.md', 'h3 Use code');
 });
 
 test('an omitted index entry identifies the missing Markdown URL', () => {

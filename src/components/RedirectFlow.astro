@@ -1,0 +1,38 @@
+---
+const steps = [
+  'Deploy the removal',
+  'Open the new page in current',
+  'Submit a redirect PR',
+  'Verify the 301 and destination',
+];
+---
+
+<figure aria-label="Redirect sequence" class="rc-flow not-content">
+  <ol role="list">
+    {steps.map((step, index) => (
+      <li>
+        <span aria-hidden="true" data-reader-only data-pagefind-ignore>{index + 1}</span>
+        <div>{step}</div>
+        {index < steps.length - 1 && (
+          <svg
+            width="24"
+            height="20"
+            viewBox="0 0 24 20"
+            aria-hidden="true"
+            data-reader-only
+            data-pagefind-ignore
+          >
+            <path
+              d="M2 10h19m-7-7 7 7-7 7"
+              stroke="currentColor"
+              stroke-width="1.6"
+              fill="none"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        )}
+      </li>
+    ))}
+  </ol>
+</figure>

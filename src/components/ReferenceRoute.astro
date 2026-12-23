@@ -1,0 +1,48 @@
+---
+const steps = [
+  [
+    'Milvus SDKs',
+    'fetch-docs.yml',
+    'For shared text, merge the web-content PR first. Review the SDK update in zdoc.',
+    'Fetch generates the selected manual on dev. Translation can follow later.',
+  ],
+  [
+    'REST, CLI, Terraform, and Cloud SDK',
+    'sync-master-tooling-to-dev.yml',
+    'Review the edited fragments or the bot’s refresh PR in zdoc.',
+    'The sync to dev regenerates the manual and the configured languages.',
+  ],
+];
+---
+
+<figure class="not-content ref-route">
+  <figcaption>How a reference update reaches UAT</figcaption>
+  <div class="ref-lanes">
+    {
+      steps.map(([manual, yml, review, build]) => (
+        <div class="ref-lane">
+          <strong>{manual}</strong>
+          <div>
+            <b>
+              PR to <code>master</code>
+            </b>{' '}
+            {review}
+          </div>
+          <div>
+            <b>
+              <a href={'https://github.com/zilliztech/zdoc/actions/workflows/' + yml}>
+                Generate for <code>dev</code>
+              </a>
+            </b>{' '}
+            {build}
+          </div>
+        </div>
+      ))
+    }
+  </div>
+  <div aria-hidden="true" class="ref-join"><i></i><i></i></div>
+  <div class="ref-shared">
+    <strong>Verify the expected views on UAT</strong><span aria-hidden="true"> → </span><strong
+      >Check the public URL only after release</strong>
+  </div>
+</figure>

@@ -1,0 +1,355 @@
+.sl-markdown-content:has(.ref-control, #zilliz-cli) :is(p, li, summary, code) {
+  overflow-wrap: anywhere;
+}
+.sl-markdown-content:has(.ref-control, #zilliz-cli) :is(p, li, td) code {
+  white-space: normal;
+}
+.sl-markdown-content:has(.ref-control, #zilliz-cli) details > summary {
+  line-height: 1.55;
+}
+.sl-markdown-content:has(.ref-control, #zilliz-cli) details {
+  margin-block: 1.15rem;
+}
+.ref-control,
+.ref-route {
+  --ref-rule: 1px solid var(--sl-color-hairline);
+  font-size: 0.94rem;
+  line-height: 1.6;
+  margin: 1.25rem 0;
+  border: var(--ref-rule);
+  border-radius: 0.55rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ref-control :is(div, strong, fieldset, label, input, legend, p, dl, dt, dd, a),
+.ref-route :is(div, strong, i, b, figcaption) {
+  margin: 0;
+}
+.ref-control [hidden] {
+  display: none !important;
+}
+.ref-control fieldset {
+  padding: 0.95rem 1.1rem 1rem;
+  border: 0;
+  min-width: 0;
+  border-radius: 0.55rem 0.55rem 0 0;
+  background: var(--zwt-surface-subtle);
+}
+.ref-control legend,
+.ref-route figcaption,
+.ref-lane strong {
+  color: var(--sl-color-white);
+  font-weight: 600;
+}
+.ref-control legend {
+  display: block;
+  padding: 0;
+  float: left;
+  margin-bottom: 0.6rem;
+  font-size: 0.88rem;
+}
+.ref-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.42rem;
+  clear: both;
+}
+.ref-choices label {
+  position: relative;
+  display: flex;
+  cursor: pointer;
+}
+.ref-choices input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.ref-choices span {
+  display: flex;
+  align-items: center;
+  border-radius: 0.38rem;
+  font-weight: 500;
+  font-size: 0.845rem;
+  min-height: 2.2rem;
+  padding: 0.28rem 0.68rem;
+  border: var(--ref-rule);
+  background: var(--sl-color-bg);
+  color: var(--sl-color-gray-2);
+}
+.ref-choices label:hover span {
+  border-color: var(--sl-color-accent);
+}
+.ref-choices input:checked + span {
+  color: var(--sl-color-text-accent);
+  background: var(--zwt-accent-tint);
+  box-shadow: inset 0 0 0 0.5px var(--sl-color-accent);
+  border-color: var(--sl-color-accent);
+}
+.ref-choices input:focus-visible + span {
+  outline: 2px solid var(--sl-color-accent);
+  outline-offset: 3px;
+}
+.ref-panel {
+  border-top: var(--ref-rule);
+  padding: 1rem 1.1rem;
+}
+.ref-panel > strong {
+  color: var(--sl-color-white);
+}
+.ref-panel > p {
+  margin-top: 0.4rem;
+}
+.ref-panel .ref-prefix {
+  font-size: 0.88rem;
+  margin-top: 0.55rem;
+}
+.ref-panel > .ref-locations {
+  display: flex;
+  align-items: start;
+  flex-wrap: wrap;
+  gap: 0.42rem;
+  margin: 0.75rem 0;
+}
+.ref-control .ref-panel a {
+  color: var(--sl-color-text-accent);
+  font-weight: 500;
+  text-underline-offset: 0.15em;
+}
+.ref-control .ref-panel a:hover {
+  text-decoration: underline;
+}
+.ref-panel code {
+  font-family: var(--sl-font-mono);
+  font-size: 0.85em;
+  overflow-wrap: anywhere;
+}
+.ref-locations code {
+  background: var(--zwt-surface-subtle);
+  border: var(--ref-rule);
+  border-radius: 0.3rem;
+  padding: 0.15rem 0.4rem;
+}
+.ref-dirs > div {
+  display: grid;
+  grid-template-columns: 9.3rem minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: baseline;
+}
+.ref-dirs > div + div {
+  border-top: var(--ref-rule);
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+}
+.ref-dirs dt,
+.ref-demo dt {
+  font-size: 0.87rem;
+  font-weight: 500;
+  color: var(--sl-color-gray-2);
+}
+.ref-dirs dd,
+.ref-dirs a {
+  min-width: 0;
+}
+.ref-dirs dd code {
+  background: none;
+  padding: 0;
+  color: inherit;
+  font-size: 0.815rem;
+  overflow-wrap: anywhere;
+}
+.ref-route {
+  padding: 1rem 1.15rem 1.15rem;
+}
+.ref-route figcaption {
+  font-size: 0.925rem;
+  margin-bottom: 0.9rem;
+  text-align: left;
+}
+.ref-lanes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+.ref-lane {
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-row: span 3;
+  border: var(--ref-rule);
+  border-radius: 0.45rem;
+  gap: 0;
+  background: var(--sl-color-bg);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.ref-lane strong {
+  background: var(--zwt-surface-subtle);
+  border-radius: 0.45rem 0.45rem 0 0;
+  display: block;
+  padding: 0.7rem 0.9rem;
+}
+.ref-lane > div {
+  padding: 0.7rem 0.9rem;
+  border-top: var(--ref-rule);
+}
+.ref-lane b {
+  display: block;
+  color: var(--sl-color-white);
+  font-weight: 600;
+  margin-bottom: 0.1rem;
+  font-size: 0.84rem;
+}
+.ref-join {
+  display: flex;
+  justify-content: space-around;
+}
+.ref-join i {
+  height: 1.5rem;
+  width: 1px;
+  background: var(--sl-color-accent);
+  position: relative;
+}
+.ref-join i:after {
+  content: '';
+  position: absolute;
+  bottom: 2px;
+  left: -3px;
+  width: 7px;
+  height: 7px;
+  border-right: 1px solid var(--sl-color-accent);
+  border-bottom: 1px solid var(--sl-color-accent);
+  transform: rotate(45deg);
+}
+.ref-shared {
+  background: var(--zwt-accent-tint);
+  color: var(--sl-color-text-accent);
+  border: 1px solid var(--zwt-accent-border);
+  border-radius: 0.45rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.7rem 0.9rem;
+  font-size: 0.88rem;
+}
+.ref-demo {
+  display: grid;
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
+  gap: 1rem;
+}
+.ref-demo b {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.55rem;
+  font-size: 0.87rem;
+  color: var(--sl-color-white);
+}
+.ref-panel .ref-demo pre {
+  font: inherit;
+  font-size: 0.905rem;
+  line-height: 1.5;
+  background: var(--zwt-surface-subtle);
+  margin: 0;
+  padding: 0.7rem;
+  border-radius: 0.4rem;
+}
+.ref-panel .ref-demo pre code {
+  padding: 0;
+  color: var(--sl-color-white);
+  background: none;
+  white-space: pre-wrap;
+}
+.ref-demo dl > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.52rem 0.1rem;
+  border-bottom: var(--ref-rule);
+}
+.ref-demo dd {
+  font-size: 0.82rem;
+  font-weight: 500;
+  border-radius: 0.25rem;
+  background: var(--zwt-surface-subtle);
+  padding: 0.14rem 0.47rem;
+  color: var(--sl-color-gray-2);
+}
+.ref-demo dd.visible {
+  background: var(--zwt-accent-tint);
+  color: var(--sl-color-text-accent);
+}
+.ref-demo + p {
+  padding-top: 0.5rem;
+  font-size: 0.9rem;
+}
+.sl-markdown-content:has(.ref-control, #zilliz-cli) {
+  container-type: inline-size;
+  container-name: refs;
+}
+@container refs (max-width:34rem) {
+  .ref-dirs > div,
+  .ref-demo {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.23rem;
+  }
+  .ref-demo {
+    gap: 0.9rem;
+  }
+  .ref-lanes {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.65rem;
+  }
+  .ref-lane {
+    display: block;
+  }
+  .ref-join i + i {
+    display: none;
+  }
+  .ref-shared {
+    flex-direction: column;
+    gap: 0.05rem;
+    text-align: center;
+  }
+  .ref-shared span {
+    transform: rotate(90deg);
+  }
+  .ref-route,
+  .ref-panel,
+  .ref-control fieldset {
+    padding: 0.85rem;
+  }
+  .ref-choices span {
+    min-height: 2.4rem;
+  }
+  .sl-markdown-content:has(.ref-control, #zilliz-cli) :is(td, th) {
+    font-size: 0.875rem;
+    padding: 0.55rem 0.48rem;
+  }
+}
+@media print {
+  .ref-control .ref-panel[hidden] {
+    display: block !important;
+  }
+}
+
+.sl-markdown-content:has(#zilliz-cli) details table tr td:first-child {
+  min-width: 5rem;
+}
+.sl-markdown-content:has(#zilliz-cli) details table td:last-child code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.ref-route a {
+  color: var(--sl-color-text-accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+.ref-route a:hover {
+  text-decoration: underline;
+}
+@media (max-width: 23rem) {
+  .ref-choices span {
+    padding: 0.36rem 0.5rem;
+  }
+}

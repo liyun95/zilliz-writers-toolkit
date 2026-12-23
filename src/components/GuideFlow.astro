@@ -1,0 +1,293 @@
+<figure
+  class="not-content guideflow"
+  aria-label="One source, two manuals. Both manuals are checked before production approval."
+>
+  <div class="source">
+    <div class="box"><strong>Edit the guide</strong>{' '}<span>Writer and AI agent</span></div>
+    <div class="box"><strong>Review and merge</strong>{' '}<span>Writer and reviewer</span></div>
+    <div class="box"><strong>Generate pages</strong>{' '}<span>GitHub Actions</span></div>
+  </div>
+  <div class="turn" aria-hidden="true"></div>
+  <div class="handoff"><b>Deploy to UAT</b>{' '}<span>Release owner via Jenkins</span></div>
+  <div class="fork" aria-hidden="true"></div>
+  <div class="manuals">
+    <div class="box">
+      <strong>SaaS manual</strong>{' '}<span>Writer confirms the new steps appear</span>
+    </div>
+    <div class="box">
+      <strong>BYOC manual</strong>{' '}<span>Writer confirms the steps are unchanged</span>
+    </div>
+  </div>
+  <div class="join" aria-hidden="true"></div>
+  <div class="handoff"><b>Does the change need a release PR?</b></div>
+  <div class="fork" aria-hidden="true"></div>
+  <div class="manuals decisions">
+    <div class="box">
+      <strong>Yes</strong>{' '}<span>Review and merge the release PR. Verify the new build on UAT.</span>
+    </div>
+    <div class="box"><strong>No</strong>{' '}<span>Use the build you just verified.</span></div>
+  </div>
+  <div class="join" aria-hidden="true"></div>
+  <div class="handoff final">
+    <b>After production approval</b>{' '}<span>Release owner deploys the verified build</span>
+  </div>
+  <div class="down" aria-hidden="true"></div>
+  <div class="result"><b>Writer verifies both live pages</b></div>
+</figure>
+<style>
+  .guideflow {
+    container-type: inline-size;
+    margin-block: 1.25rem;
+    padding: 1rem 1.15rem;
+    border: 1px solid var(--sl-color-hairline);
+    border-radius: 6px;
+    background: var(--zwt-surface-subtle);
+    color: var(--sl-color-gray-2);
+    font: 400 0.88rem/1.42 var(--sl-font);
+    text-align: center;
+    --connector: var(--sl-color-gray-3);
+    --gap: 1.9rem;
+  }
+  .source,
+  .manuals {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--gap);
+  }
+  .box {
+    background: var(--sl-color-bg);
+    border: 1px solid var(--sl-color-hairline);
+    border-radius: 6px;
+    position: relative;
+    padding: 0.56rem 0.28rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  strong,
+  b {
+    color: var(--sl-color-white);
+    font: 600 0.9rem/1.45 var(--zwt-font-heading);
+  }
+  span {
+    display: block;
+    font-size: 0.82rem;
+  }
+  .source .box + .box::before,
+  .source .box + .box::after,
+  .turn:after,
+  .down:after,
+  .join:after,
+  .fork:after,
+  .manuals .box:before {
+    content: '';
+    position: absolute;
+  }
+  .source .box + .box::before {
+    width: var(--gap);
+    height: 1.5px;
+    top: 50%;
+    right: 100%;
+    background: var(--connector);
+  }
+  .source .box + .box:after,
+  .down:after,
+  .join:after,
+  .turn:after,
+  .manuals .box:before {
+    height: 7px;
+    width: 7px;
+    border-right: 1.5px solid var(--connector);
+    border-bottom: 1.5px solid var(--connector);
+    transform: rotate(45deg);
+    bottom: 0;
+    left: calc(50% - 3.5px);
+  }
+  .source .box + .box:after {
+    transform: rotate(-45deg);
+    top: calc(50% - 2.8px);
+    left: -9px;
+  }
+  .turn,
+  .fork,
+  .join,
+  .down {
+    height: 1.7rem;
+    position: relative;
+  }
+  .turn {
+    width: calc(33.333% + var(--gap) / 3);
+    margin-inline-start: 50%;
+  }
+  .turn:before,
+  .turn:after {
+    content: '';
+    position: absolute;
+    width: 100%;
+    height: 50%;
+    left: 0;
+    top: 0;
+    border-right: 1.5px solid var(--connector);
+    border-bottom: 1.5px solid var(--connector);
+    border-bottom-right-radius: 6px;
+    transform: none;
+  }
+  .turn:after {
+    top: 50%;
+    width: 0;
+    left: 0;
+    border: 0;
+    border-left: 1.5px solid var(--connector);
+  }
+  .handoff {
+    position: relative;
+    display: flex;
+    gap: 0.42rem 1rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    line-height: 1.35;
+  }
+  .handoff:before {
+    content: '';
+    position: absolute;
+    width: 7px;
+    height: 7px;
+    left: calc(50% - 2.8px);
+    top: -9px;
+    border-right: 1.5px solid var(--connector);
+    border-bottom: 1.5px solid var(--connector);
+    transform: rotate(45deg);
+  }
+  .manuals {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4%;
+    margin-inline: 4%;
+  }
+  .manuals .box {
+    background: var(--zwt-accent-tint);
+    border-color: var(--zwt-accent-border);
+  }
+  .manuals strong,
+  .result b {
+    color: var(--sl-color-accent-high);
+  }
+  .manuals .box:before {
+    top: -10px;
+  }
+  .fork,
+  .join {
+    width: 47.84%;
+    margin: auto;
+  }
+  .fork:before,
+  .join:before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 55%;
+    bottom: 0;
+    border: 1.5px solid var(--connector);
+    border-bottom: 0;
+    border-radius: 6px 6px 0 0;
+  }
+  .fork:after,
+  .join:after {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 0;
+    transform: none;
+    height: 45%;
+    border: 0;
+    border-left: 1.5px solid var(--connector);
+  }
+  .join {
+    transform: rotate(180deg);
+  }
+  .down {
+    width: 0;
+    border-left: 1.5px solid var(--connector);
+    margin: 0.2rem auto;
+    height: 1rem;
+  }
+  .down:after {
+    left: -4px;
+    bottom: 2px;
+  }
+  @container (max-width:38rem) {
+    .source {
+      --gap: 1.2rem;
+    }
+    .box strong,
+    .handoff b,
+    .result b {
+      font-size: 0.83rem;
+    }
+    span {
+      font-size: 0.78rem;
+    }
+    .handoff {
+      display: block;
+    }
+    .source .box {
+      padding: 0.42rem 0.14rem;
+    }
+    .source strong {
+      line-height: 1.24;
+      margin-bottom: 0.2rem;
+    }
+  }
+  @container (max-width:27rem) {
+    .source {
+      grid-template-columns: 1fr;
+      gap: 1.1rem;
+    }
+    .source .box + .box:before {
+      top: -1.1rem;
+      right: 50%;
+      height: 1.1rem;
+      width: 1.5px;
+    }
+    .source .box + .box:after {
+      top: -10px;
+      left: calc(50% - 4px);
+      transform: rotate(45deg);
+    }
+    .turn {
+      width: 0;
+      border-left: 1.5px solid var(--connector);
+      height: 1.2rem;
+    }
+    .turn:after,
+    .turn:before {
+      display: none;
+    }
+    .manuals {
+      margin-inline: 0;
+    }
+    .fork,
+    .join {
+      width: 52%;
+    }
+    .manuals .box {
+      padding: 0.44rem 0.25rem;
+    }
+  }
+  .manuals.decisions .box {
+    background: var(--sl-color-bg);
+    border-color: var(--sl-color-hairline);
+    padding: 0.52rem 0.75rem;
+  }
+  .manuals.decisions .box span {
+    max-width: 17rem;
+    margin-inline: auto;
+    text-wrap: pretty;
+  }
+  @container (max-width:27rem) {
+    .manuals.decisions .box {
+      padding: 0.5rem 0.36rem;
+    }
+  }
+</style>

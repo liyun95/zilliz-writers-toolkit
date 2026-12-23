@@ -1,0 +1,26 @@
+{
+  "languages": [
+    [
+      "Python",
+      "names = [\"alpha\", \"beta\"]\nprint(len(names))\n",
+      "2"
+    ],
+    [
+      "NodeJS",
+      "const names = [\"alpha\", \"beta\"]\nconsole.log(names.length)\n",
+      "2"
+    ]
+  ],
+  "manuals": [
+    [
+      "SaaS",
+      "fields = [\"Name\"]\nfields.append(\"Region\")\nprint(\", \".join(fields))\n",
+      "Name, Region"
+    ],
+    [
+      "BYOC",
+      "fields = [\"Name\"]\nprint(\", \".join(fields))\n",
+      "Name"
+    ]
+  ]
+}

@@ -1,0 +1,65 @@
+---
+import Screenshot from './examples/Screenshot.astro';
+---
+
+<figure class="not-content capture" aria-label="Overview and detail on equal-width canvases"
+  data-reader-only data-pagefind-ignore>
+  <div>
+    <strong>Full view</strong>
+    <div class="canvas">
+      <Screenshot file="full" alt="The Resources navigation item and settings dialog in an example console" />
+    </div>
+    <span>Keep the navigation path visible.</span>
+  </div>
+  <div>
+    <strong>Detail</strong>
+    <div class="canvas detail">
+      <Screenshot file="region" alt="The same settings dialog at the top left of a shorter white canvas" />
+    </div>
+    <span>Keep the width. Trim the height.</span>
+  </div>
+</figure>
+<p class="export-only" data-pagefind-ignore>
+  For a full view, keep the navigation path visible. For a detail, keep the full canvas width.
+</p>
+
+<style>
+  /* Both screenshots and their captions also work without scripts. */
+  .export-only {
+    display: none;
+  }
+
+  .capture {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.1rem;
+    margin: 1.1rem 0 1rem;
+    font: 400 0.87rem/1.48 var(--sl-font);
+    color: var(--sl-color-gray-2);
+    container-type: inline-size;
+  }
+
+  .capture strong {
+    display: block;
+    color: var(--sl-color-white);
+    font-size: 0.98rem;
+    font-weight: 600;
+  }
+
+  .canvas {
+    margin: 0.55rem 0;
+    background: white;
+    border: 1px solid var(--sl-color-hairline);
+    border-radius: 6px;
+  }
+
+  .detail {
+    border: 1px dashed var(--sl-color-gray-4);
+  }
+
+  @container (max-width: 530px) {
+    .capture > div {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

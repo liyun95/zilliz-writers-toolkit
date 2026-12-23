@@ -8,25 +8,49 @@ importers:
 
   .:
     dependencies:
+      '@astrojs/mdx':
+        specifier: 8.1.6
+        version: 8.1.6(@astrojs/markdown-satteri@0.4.10)(astro@7.4.14(@types/node@26.6.11)(yaml@2.9.1))
+      '@astrojs/sitemap':
+        specifier: 3.7.7
+        version: 3.7.7
       '@astrojs/starlight':
         specifier: ^0.43.2
         version: 0.43.2(astro@7.4.14(@types/node@26.6.11)(yaml@2.9.1))
       astro:
         specifier: ^7.4.14
         version: 7.4.14(@types/node@26.6.11)(yaml@2.9.1)
+      hast-util-from-html:
+        specifier: 2.1.0
+        version: 2.1.0
+      hast-util-select:
+        specifier: 6.0.5
+        version: 6.0.5
+      hast-util-to-mdast:
+        specifier: 10.1.4
+        version: 10.1.4
+      mdast-util-from-markdown:
+        specifier: 2.1.0
+        version: 2.1.0
+      mdast-util-gfm-table:
+        specifier: 2.0.1
+        version: 2.0.1
+      mdast-util-to-markdown:
+        specifier: 2.2.6
+        version: 2.2.6
       sharp:
         specifier: ^0.34.5
         version: 0.34.5
       starlight-llms-txt:
         specifier: ^0.12.0
         version: 0.12.0(@astrojs/markdown-satteri@0.4.10)(@astrojs/starlight@0.43.2(astro@7.4.14(@types/node@26.6.11)(yaml@2.9.1)))(astro@7.4.14(@types/node@26.6.11)(yaml@2.9.1))
+      unist-util-remove:
+        specifier: 4.0.0
+        version: 4.0.0
     devDependencies:
       cheerio:
         specifier: 1.2.0
         version: 1.2.0
-      mdast-util-from-markdown:
-        specifier: 2.1.0
-        version: 2.1.0
       parse-srcset:
         specifier: 1.0.2
         version: 1.0.2

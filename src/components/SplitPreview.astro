@@ -1,0 +1,79 @@
+---
+import ReleaseTable from './ReleaseTable.astro';
+import {
+  original,
+  redirectNotice,
+  replacements,
+  splitStages,
+  splitTable,
+  views,
+} from './release-previews.mjs';
+---
+
+<figure class="ft-demo rc-split not-content" data-reader-only data-pagefind-ignore hidden>
+  <figcaption>
+    <strong>Split a page</strong>
+    <span>Sidebar preview</span>
+  </figcaption>
+  <fieldset>
+    <legend>Stage</legend>
+    <div class="ft-switch">
+      {splitStages.map(({ label }, index) => (
+        <label>
+          <input type="radio" name="split-stage" value={index} checked={label === 'Preview'} />
+          <span>{label}</span>
+        </label>
+      ))}
+    </div>
+  </fieldset>
+  <div class="ft-grid">
+    {views.map((view) => (
+      <div class="ft-col" data-view={view}>
+        <div class="ft-title">{view === 'current' ? 'Current view' : 'Next view'}</div>
+        <details open>
+          <summary>Settings</summary>
+          <div class="rc-tree">
+            {original.pages.map((page) => <div class="rc-old">{page}</div>)}
+            {replacements.pages.map((page) => <div class="rc-new">{page}</div>)}
+          </div>
+        </details>
+        <div class="rc-url">Old URL <strong></strong></div>
+      </div>
+    ))}
+  </div>
+  <div class="rc-notice" role="status" aria-atomic="true"></div>
+</figure>
+
+<div class="export-only">
+  <ReleaseTable label="Sidebar and old URL at each stage of the split" {...splitTable()} />
+  <p>{redirectNotice}</p>
+</div>
+
+<script>
+  import { original, splitStages, views } from './release-previews.mjs';
+
+  for (const preview of document.querySelectorAll<HTMLElement>('.rc-split')) {
+    function render() {
+      const selected = preview.querySelector<HTMLInputElement>('input:checked')!;
+      const stage = splitStages[Number(selected.value)];
+      for (const view of views) {
+        const column = preview.querySelector(`[data-view="${view}"]`)!;
+        const sidebar = stage[view];
+        column.querySelector('details')!.open = true;
+        for (const page of column.querySelectorAll<HTMLElement>('.rc-old')) {
+          page.hidden = sidebar !== original;
+        }
+        for (const page of column.querySelectorAll<HTMLElement>('.rc-new')) {
+          page.hidden = sidebar === original;
+        }
+        column.querySelector('.rc-url strong')!.textContent = sidebar.oldUrl;
+      }
+      preview.querySelector('.rc-notice')!.textContent = stage.notice;
+    }
+
+    preview.addEventListener('change', render);
+    window.addEventListener('pageshow', render);
+    render();
+    preview.hidden = false;
+  }
+</script>

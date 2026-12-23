@@ -1,0 +1,41 @@
+---
+const { kind } = Astro.props;
+const labels =
+  kind === 'text'
+    ? ['Add text', 'Replace text', 'Remove text']
+    : ['Add a page', 'Retire a page', 'Replace a page'];
+---
+
+<div class="ft-tabs not-content">
+  <div
+    data-handbook-tabs
+    data-reader-only
+    data-pagefind-ignore
+    role="tablist"
+    aria-label={kind === 'text' ? 'Text change' : 'Page change'}
+  >
+    {
+      labels.map((label, i) => (
+        <button
+          type="button"
+          role="tab"
+          id={kind + '-option-' + i}
+          aria-controls={kind + '-sample-' + i}
+          aria-selected={i === 0 ? 'true' : 'false'}
+          tabindex={i === 0 ? 0 : -1}
+        >
+          {label}
+        </button>
+      ))
+    }
+  </div>
+  <section id={kind + '-sample-0'} tabindex="0" role="tabpanel" aria-labelledby={kind + '-option-0'}>
+    <p class="export-only"><strong>{labels[0]}</strong></p><slot name="first" />
+  </section>
+  <section id={kind + '-sample-1'} tabindex="0" role="tabpanel" aria-labelledby={kind + '-option-1'}>
+    <p class="export-only"><strong>{labels[1]}</strong></p><slot name="second" />
+  </section>
+  <section id={kind + '-sample-2'} tabindex="0" role="tabpanel" aria-labelledby={kind + '-option-2'}>
+    <p class="export-only"><strong>{labels[2]}</strong></p><slot name="third" />
+  </section>
+</div>

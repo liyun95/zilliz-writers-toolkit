@@ -1,0 +1,166 @@
+---
+const steps = [
+  {
+    actor: 'Writer',
+    action: 'Open a PR',
+    lines: ['source.md', 'assets/region.png'],
+    files: true,
+    icon: 'M6 7v10 M6 7a2 2 0 1 0 0-4 2 2 0 1 0 0 4 M6 21a2 2 0 1 0 0-4 2 2 0 1 0 0 4 M18 21a2 2 0 1 0 0-4 2 2 0 1 0 0 4 M18 17v-6a6 6 0 0 0-6-6h-1m3-3-3 3 3 3',
+  },
+  {
+    actor: 'Image bot',
+    action: 'Upload images',
+    lines: ['Replace local paths.', 'Remove local files.'],
+    icon: 'M12 16V3m-5 5 5-5 5 5M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4',
+  },
+  {
+    actor: 'Image bot',
+    action: 'Update the PR',
+    lines: ['Write one commit.', 'Post a summary.'],
+    icon: 'M2 12h5m10 0h5M12 17a5 5 0 1 1 0-10 5 5 0 1 1 0 10Z',
+  },
+  {
+    actor: 'Writer',
+    action: 'Review changes',
+    lines: ['Check the full diff.', 'Preview the guide.'],
+    icon: 'M21 12a9 9 0 1 1-9-9 9 9 0 0 1 9 9M8 12l3 3 5-6',
+  },
+];
+---
+
+<figure class="not-content flow" aria-label="Image upload and PR review" data-reader-only data-pagefind-ignore>
+  <ol role="list">
+    {steps.map(({ actor, action, lines, files, icon }) => (
+      <li class:list={{ bot: actor === 'Image bot' }}>
+        <div class="who">
+          <svg viewBox="0 0 24 24" fill="none" width="18" height="18" stroke="currentColor"
+            stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" aria-hidden="true">
+            <path d={icon} />
+          </svg>
+          {actor}
+        </div>
+        <strong>{action}</strong>
+        <div class:list={['lines', { files }]}>
+          {lines.map((line) => <div>{line}</div>)}
+        </div>
+      </li>
+    ))}
+  </ol>
+</figure>
+<p class="export-only" data-pagefind-ignore>
+  The writer opens a PR. The bot uploads images, rewrites paths, removes local files, and updates the
+  PR with a single commit and a summary. The writer reviews the full diff and previews the guide.
+</p>
+
+<style>
+  /* The ordered list is already readable without scripts. */
+  .export-only {
+    display: none;
+  }
+
+  .flow {
+    container-type: inline-size;
+    margin: 1.25rem 0;
+  }
+
+  ol {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    list-style: none;
+    gap: 1.52rem;
+    margin: 0;
+    padding: 0;
+  }
+
+  li {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 0.5rem;
+    border: 1px solid var(--sl-color-hairline);
+    border-radius: 9px;
+    background: var(--sl-color-bg);
+    padding: 0.95rem 0.75rem;
+    margin: 0;
+    font: 400 0.85rem/1.55 var(--sl-font);
+    color: var(--sl-color-gray-2);
+  }
+
+  li.bot {
+    background: var(--zwt-accent-tint);
+    border-color: var(--zwt-accent-border);
+  }
+
+  .who {
+    display: flex;
+    gap: 0.4rem;
+    align-items: center;
+    font-weight: 600;
+    font-size: 0.83rem;
+  }
+
+  .bot .who {
+    color: var(--sl-color-text-accent);
+  }
+
+  strong {
+    color: var(--sl-color-white);
+    font-size: 0.91rem;
+    font-weight: 600;
+  }
+
+  .files {
+    font: 400 0.77rem/1.7 var(--sl-font-mono);
+    overflow-wrap: anywhere;
+  }
+
+  li:not(:last-child)::after {
+    content: '→';
+    position: absolute;
+    top: 50%;
+    left: 100%;
+    width: 1.52rem;
+    transform: translateY(-50%);
+    text-align: center;
+    font-size: 1.2rem;
+    line-height: 1;
+    color: var(--sl-color-gray-3);
+  }
+
+  @container (max-width: 740px) {
+    ol {
+      grid-template-columns: 1fr;
+    }
+
+    li {
+      grid-template-columns: minmax(7.6rem, 0.95fr) 1.1fr;
+      align-items: center;
+      gap: 0.2rem 0.6rem;
+      padding: 0.7rem;
+    }
+
+    .lines {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+    }
+
+    li:not(:last-child)::after {
+      content: '↓';
+      top: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      line-height: 1.52rem;
+    }
+  }
+
+  @container (max-width: 270px) {
+    li {
+      grid-template-columns: 1fr;
+    }
+
+    .lines {
+      grid-column: auto;
+      grid-row: auto;
+    }
+  }
+</style>

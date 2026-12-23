@@ -1,0 +1,72 @@
+---
+import ReferenceControl from './ReferenceControl.astro';
+const breakPath = (v: string) => v.replaceAll('/', '/<wbr>');
+const langs = [
+  ['Python', 'python', 'pymilvus/v3.0.x', 'python'],
+  ['Java', 'java', 'milvus-sdk-java/v3.0.x/v2', 'java'],
+  ['Node.js', 'node', 'milvus-sdk-node/v3.0.x', 'nodejs'],
+  ['Go', 'go', 'milvus-sdk-go/v3.0.x', 'go'],
+  ['C++', 'cpp', 'milvus-sdk-cpp/v3.0.x', 'cpp'],
+  ['Rust', 'rust', 'milvus-sdk-rust/v3.0.x', 'rust'],
+];
+const repo = 'https://github.com/zilliztech/zdoc/';
+const upstream = 'https://github.com/milvus-io/web-content/tree/master/API_Reference/';
+---
+
+<ReferenceControl name="sdk" legend="SDK language" choices={langs.map((r) => r[0])}>
+  {
+    langs.map(([label, group, folder, overview], i) => {
+      const intro = 'content/en/reference/api/' + overview + '/' + overview + '/' + overview + '.md';
+      const local = 'shared-docs/' + group + '/';
+      return (
+        <div class="ref-panel" id={'sdk-' + i}>
+          <p class="export-only">
+            <strong>{label}</strong>
+          </p>
+          <dl class="ref-dirs">
+            <div>
+              <>
+                <dt>Shared methods</dt>
+                <dd>
+                  <a href={upstream + folder}>
+                    <code set:html={breakPath('API_Reference/' + folder + '/')} />
+                  </a>
+                </dd>
+              </>
+            </div>
+            <div>
+              <>
+                <dt>Cloud configuration</dt>
+                <dd>
+                  <a href={repo + 'blob/master/' + local + 'manual.yaml'}>
+                    <code set:html={breakPath(local + 'manual.yaml')} />
+                  </a>
+                </dd>
+              </>
+            </div>
+            <div>
+              <>
+                <dt>Cloud-only pages</dt>
+                <dd>
+                  <a href={repo + 'tree/master/' + local + 'content/'}>
+                    <code set:html={breakPath(local + 'content/')} />
+                  </a>
+                </dd>
+              </>
+            </div>
+            <div>
+              <>
+                <dt>English overview</dt>
+                <dd>
+                  <a href={repo + 'blob/master/' + intro}>
+                    <code set:html={breakPath(intro)} />
+                  </a>
+                </dd>
+              </>
+            </div>
+          </dl>
+        </div>
+      );
+    })
+  }
+</ReferenceControl>

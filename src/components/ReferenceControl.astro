@@ -1,0 +1,41 @@
+---
+const { name, legend, choices } = Astro.props;
+---
+
+<div class="not-content ref-control" data-ref-control={name}>
+  <fieldset data-reader-only data-pagefind-ignore>
+    <legend>{legend}</legend>
+    <div class="ref-choices">
+      {
+        choices.map((choice: string, i: number) => (
+          <label>
+            <>
+              <input
+                type="radio"
+                name={name}
+                value={i}
+                checked={i === 0}
+                aria-controls={name + '-' + i}
+              />
+              <span>{choice}</span>
+            </>
+          </label>
+        ))
+      }
+    </div>
+  </fieldset>
+  <div class="ref-state" aria-live="polite" aria-atomic="true"><slot /></div>
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-ref-control]').forEach((root) => {
+    const update = () => {
+      const control = root.querySelector<HTMLInputElement>('input:checked');
+      root.querySelectorAll<HTMLElement>('.ref-panel').forEach((panel, idx) => {
+        panel.hidden = control?.value !== String(idx);
+      });
+    };
+    root.addEventListener('change', update);
+    window.addEventListener('pageshow', update);
+    update();
+  });
+</script>

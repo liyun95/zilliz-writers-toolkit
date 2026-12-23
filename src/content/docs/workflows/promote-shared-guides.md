@@ -32,8 +32,8 @@ A dry run shows proposed changes without opening a PR. If you lack workflow acce
 <div class="run-report">
 <strong>Shared Guides Promotion <span style="white-space:nowrap">(preview-only)</span></strong>
 <dl><div><dt>Dry run</dt><dd><code>true</code></dd></div><div><dt>Requested pages</dt><dd><code>setup-guide,configure-resource</code></dd></div></dl>
-<table aria-label="Example promotion summary">
-<caption>Promoted Pages</caption>
+<p id="promotion-summary">Promoted Pages</p>
+<table aria-labelledby="promotion-summary">
 <thead><tr><th scope="col">Page</th><th scope="col"><code>current</code> before</th><th scope="col"><code>current</code> after (<code>next</code>)</th><th scope="col">Edited files</th></tr></thead>
 <tbody>
 <tr><th scope="row"><code>setup-guide</code></th><td data-label="current before"><code>a13bc624981d</code></td><td data-label="current after (next)"><code>b28de910e26f</code></td><td data-label="Edited files"><code>lock.yaml</code></td></tr>

@@ -1,6 +1,6 @@
 import { fromHtml } from 'hast-util-from-html';
 import { matches, select, selectAll } from 'hast-util-select';
-import { toMdast } from 'hast-util-to-mdast';
+import { defaultHandlers, toMdast } from 'hast-util-to-mdast';
 import { gfmTableToMarkdown } from 'mdast-util-gfm-table';
 import { toMarkdown } from 'mdast-util-to-markdown';
 import { remove } from 'unist-util-remove';
@@ -25,6 +25,8 @@ export function renderMarkdown(html, page) {
     const pre = select('pre', frame);
     const code = select('pre > code', frame);
     if (!pre || !code) throw new Error(`Invalid code sample on ${page}`);
+    const caption = select('figcaption .title', frame);
+    if (caption) pre.properties.dataCaption = text(caption);
     const language = pre.properties.dataLanguage;
     if (language) code.properties.className = ['language-' + language];
     const lines = selectAll('.ec-line .code', code);
@@ -40,7 +42,17 @@ export function renderMarkdown(html, page) {
     properties[key] = new URL(properties[key], page).href;
   }
 
-  return toMarkdown(toMdast(tree), {
+  const article = toMdast(tree, {
+    handlers: {
+      pre(state, node) {
+        const block = defaultHandlers.pre(state, node);
+        const title = node.properties.dataCaption;
+        if (title) block.meta = 'title=' + JSON.stringify(title);
+        return block;
+      },
+    },
+  });
+  return toMarkdown(article, {
     extensions: [gfmTableToMarkdown({ tablePipeAlign: false })],
     bullet: '-',
     fences: true,

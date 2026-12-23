@@ -55,7 +55,8 @@
   font-size: 0.91rem;
   margin: 0;
 }
-.promotion-sample caption {
+.promotion-sample #promotion-summary {
+  margin: 0;
   color: var(--sl-color-white);
   text-align: left;
   font-weight: 600;
@@ -89,7 +90,7 @@
     padding: 0.85rem;
   }
   .promotion-sample .run-report table,
-  .promotion-sample :is(caption, tbody, tr) {
+  .promotion-sample :is(tbody, tr) {
     display: block;
   }
   .promotion-sample thead {

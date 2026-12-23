@@ -154,7 +154,7 @@ export const sectionLabels = [
   'Get started', 'Maintain user guides', 'Format and reuse content', 'Review and publish', 'Maintain API references',
 ];
 export const requiredText = {
-  'get-started/ai-agents': ['zdoc-guides-writer'],
+  'get-started/ai-agents': ['zdoc-guides-writer', 'Check your setup'],
   'workflows/chinese-guides': ['status: hidden'],
   'write/markdown-and-links': ['[Create a resource](./create-a-resource)'],
   'write/code-examples': ['fields.append("Region")'],
@@ -164,10 +164,14 @@ export const requiredText = {
     'manual: guides-byoc', 'operation: replace', 'operation: add',
   ],
   'write/images-and-screenshots': ['<ImageCarousel>'],
-  'workflows/promote-shared-guides': ['dry_run', 'setup-guide,configure-resource', 'noop'],
+  'workflows/promote-shared-guides': ['Promoted Pages', 'dry_run', 'setup-guide,configure-resource', 'noop'],
   'workflows/feature-based-releases': ['SaaS current', 'BYOC next', 'feature: saved-views', 'A and B'],
   'workflows/release-channels': ['<NextChannel', 'Split a page', '404'],
-  'workflows/troubleshooting': ['TOC_TARGET_EXCEEDS_PAGE','REMOTE_STATE_UNKNOWN'],
+  'workflows/troubleshooting': [
+    'TOC_TARGET_EXCEEDS_PAGE', 'REMOTE_STATE_UNKNOWN', 'Is the expected build running on this site?',
+    'The page returns 404', 'The content is out of date', 'The sidebar entry is missing',
+    'The wrong manual shows the content', 'Preview content is live too early', 'An old URL doesn’t redirect',
+  ],
   'workflows/reference-overview': ['`terraform/meta/resources/`','`terraform/meta/data-sources/`','Verified in preview'],
   'workflows/rest-reference': ['list-example-items-v2','x-i18n','displayMode'],
 };

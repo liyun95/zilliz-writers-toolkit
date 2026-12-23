@@ -27,6 +27,7 @@ const { name, legend, choices } = Astro.props;
   <div class="ref-state" aria-live="polite" aria-atomic="true"><slot /></div>
 </div>
 <script>
+  import { revealControl } from '../scripts/tabs';
   document.querySelectorAll<HTMLElement>('[data-ref-control]').forEach((root) => {
     const update = () => {
       const control = root.querySelector<HTMLInputElement>('input:checked');
@@ -34,6 +35,13 @@ const { name, legend, choices } = Astro.props;
         panel.hidden = control?.value !== String(idx);
       });
     };
+    for (const input of root.querySelectorAll<HTMLInputElement>('input[aria-controls]')) {
+      const panel = document.getElementById(input.getAttribute('aria-controls')!)!;
+      revealControl.set(panel, () => {
+        input.checked = true;
+        update();
+      });
+    }
     root.addEventListener('change', update);
     window.addEventListener('pageshow', update);
     update();

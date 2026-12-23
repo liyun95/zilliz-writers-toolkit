@@ -20,8 +20,8 @@ const items = [
         <button
           type="button"
           role="tab"
-          id={key + '-guide-template'}
-          aria-controls={'template-' + key}
+          id={key + '-guide-tab'}
+          aria-controls={key + '-guide-template'}
           aria-selected={i === 0 ? 'true' : 'false'}
           tabindex={i === 0 ? 0 : -1}
         >
@@ -30,18 +30,18 @@ const items = [
       ))
     }
   </div>
-  <section id="template-shared" role="tabpanel" tabindex="0" aria-labelledby="shared-guide-template">
+  <section id="shared-guide-template" role="tabpanel" tabindex="0" aria-labelledby="shared-guide-tab">
     <p class="export-only"><strong>Shared guide template</strong></p><slot name="shared" />
   </section>
   <section
-    id="template-cloud-only"
+    id="cloud-only-guide-template"
     role="tabpanel"
     tabindex="0"
-    aria-labelledby="cloud-only-guide-template"
+    aria-labelledby="cloud-only-guide-tab"
   >
     <p class="export-only"><strong>Cloud-only guide template</strong></p><slot name="cloud" />
   </section>
-  <section id="template-chinese" role="tabpanel" tabindex="0" aria-labelledby="chinese-guide-template">
+  <section id="chinese-guide-template" role="tabpanel" tabindex="0" aria-labelledby="chinese-guide-tab">
     <p class="export-only"><strong>Chinese guide template</strong></p><slot name="chinese" />
   </section>
 </div>
@@ -82,6 +82,7 @@ const items = [
     color: var(--sl-color-text-accent);
   }
   [role='tabpanel'] {
+    scroll-margin-top: calc(var(--sl-nav-height) + 3.75rem);
     padding: 1rem;
     margin: 0;
     font-size: 0.94rem;
@@ -115,6 +116,7 @@ const items = [
       text-wrap: balance;
     }
     [role='tabpanel'] {
+    scroll-margin-top: calc(var(--sl-nav-height) + 3.75rem);
       padding: 0.78rem;
     }
   }

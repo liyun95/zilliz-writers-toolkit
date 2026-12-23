@@ -3,18 +3,22 @@ import { fromMarkdown } from 'mdast-util-from-markdown';
 import { pages, topicSets } from './catalog.mjs';
 
 export function examples(markdown) {
-  return fromMarkdown(markdown)
-    .children.filter((node) => node.type === 'code')
-    .map(({ lang, value, position }) => {
-      const { start, end } = position;
-      return {
-        lang,
-        value,
+  const samples = [];
+  function visit(node) {
+    if (node.type === 'code') {
+      const { start, end } = node.position;
+      samples.push({
+        lang: node.lang,
+        value: node.value,
         start: start.offset,
         end: end.offset,
         source: markdown.slice(start.offset, end.offset),
-      };
-    });
+      });
+    }
+    node.children?.forEach(visit);
+  }
+  visit(fromMarkdown(markdown));
+  return samples;
 }
 
 // Expressive Code renders a blank line as both a block boundary and a newline.

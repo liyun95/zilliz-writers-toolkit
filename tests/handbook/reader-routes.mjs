@@ -42,15 +42,15 @@ export async function readerRoutes(page) {
   assert.match(await body.innerText(), /description: Create a resource/);
   await page.goBack();
   await follow(templates + '#cloud-only-guide-template');
-  const cloudPanel = body.locator('#template-cloud-only');
+  const cloudPanel = body.locator('#cloud-only-guide-template');
   assert.match(await cloudPanel.innerText(), /manual: guides\b[\s\S]*guides-byoc/);
   await page.reload();
   await cloudPanel.waitFor();
-  await body.locator('#cloud-only-guide-template').press('End');
-  await body.locator('#template-chinese').waitFor();
-  await body.locator('#chinese-guide-template').press('Home');
-  await body.locator('#template-shared').waitFor();
-  await body.locator('#shared-guide-template').press('ArrowRight');
+  await body.locator('#cloud-only-guide-tab').press('End');
+  await body.locator('#chinese-guide-template').waitFor();
+  await body.locator('#chinese-guide-tab').press('Home');
+  await body.locator('#shared-guide-template').waitFor();
+  await body.locator('#shared-guide-tab').press('ArrowRight');
   await follow(cloud + '#add-a-cloud-only-guide');
   await follow(toc + '#add-pages-and-groups');
   await follow(toc + '#how-sidebar-defaults-work');
@@ -62,7 +62,7 @@ export async function readerRoutes(page) {
   await follow(chinese + '#translate-an-english-guide');
   await follow(chinese + '#add-a-chinese-guide');
   await follow(templates + '#chinese-guide-template');
-  await body.locator('#template-chinese').waitFor();
+  await body.locator('#chinese-guide-template').waitFor();
   await follow(chinese + '#add-a-chinese-guide');
   await follow(chinese + '#review-a-translation-pr');
   await body.locator('#approve-the-translation').scrollIntoViewIfNeeded();
@@ -78,6 +78,7 @@ export async function readerRoutes(page) {
       .first()
       .check();
   }
+  assert.match(await check.locator('[data-result]:visible').innerText(), /Check page access/);
   await follow(chinese + '#set-translation-visibility', check);
   await page.waitForFunction(() => {
     const top = document.getElementById('set-translation-visibility')?.getBoundingClientRect().top;

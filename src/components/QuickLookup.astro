@@ -40,7 +40,7 @@ const entries = [
   <div class="ts-links">
     {
       entries.map(([name, id]) => (
-        <a href={id.startsWith('workflows/') ? handbookPath(id) : '#' + id}>
+        <a href={handbookPath(id.startsWith('workflows/') ? id : 'workflows/troubleshooting/#' + id)}>
           {name}
           <span data-reader-only aria-hidden="true">
             →

@@ -647,7 +647,7 @@ starlight-toc a[aria-current='true'] {
 }
 
 /* Reserve space for the site header and mobile table of contents. */
-.sl-markdown-content :is(details[id], #published-check, #set-translation-visibility, #quick-lookup) {
+.sl-markdown-content :is(details[id], [data-preview-tabs], [data-ref-control], #published-check, #set-translation-visibility, #quick-lookup) {
   scroll-margin-top: calc(var(--sl-nav-height) + 3.75rem);
 }
 

@@ -70,6 +70,24 @@ async function checkReader(page) {
   await page.waitForURL('**/write/images-and-screenshots/#review-the-image-bots-changes');
   await page.goto(base + 'write/reuse-and-config/#block-level-channel-gating-nextchannel');
   await page.locator('#stage-edits-inside-a-live-page-nextchannel[open]').waitFor();
+  for (const [path, target] of [
+    ['write/components-and-embeds/', 'example-procedure-panel-existing'],
+    ['write/images-and-screenshots/', 'example-carousel-panel-cards'],
+    ['workflows/sdk-references/', 'sdk-5'],
+  ]) {
+    await page.goto(base + path + '#' + target);
+    await page.waitForFunction((id) => {
+      const panel = document.getElementById(id);
+      const rect = panel.getBoundingClientRect();
+      return !panel.inert && rect.width > 0 && rect.left >= 0 && rect.right <= window.innerWidth + 1;
+    }, target);
+    await page.emulateMedia({media:'print'});
+    const panels = page.locator('[data-preview-tabs] .panel, .ref-panel');
+    for (const panel of await panels.all()) {
+      assert.ok(await panel.isVisible(), 'Print should show every alternative in ' + path);
+    }
+    await page.emulateMedia({media:'screen'});
+  }
   await readerRoutes(page);
 }
 
@@ -110,11 +128,34 @@ async function run(browser, origin, width) {
   }
 }
 
+async function checkWithoutScripts(browser, origin) {
+  const page = await browser.newPage({
+    baseURL: origin, javaScriptEnabled: false, viewport: {width: 320, height: 800},
+  });
+  try {
+    await page.route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+    const templates = base + 'write/reuse-and-config/';
+    await page.goto(templates + '#cloud-only-english-guide');
+    await page.locator('#cloud-only-english-guide a').click();
+    await page.waitForURL(templates + '#cloud-only-guide-template');
+    for (const kind of ['cloud-only', 'shared', 'chinese']) {
+      await page.goto(templates + '#' + kind + '-guide-template');
+      const panel = page.locator('#' + kind + '-guide-template');
+      const box = await panel.boundingBox();
+      assert.ok(box && box.y >= 0 && box.y < 800, 'Template link should reveal ' + kind);
+    }
+  } finally {
+    await page.close();
+  }
+}
+
 const server = await preview({ server: { host: '127.0.0.1', port: 0 }, logLevel: 'error' });
 let browser;
 try {
   browser = await chromium.launch({ chromiumSandbox: process.platform === 'darwin' });
-  for (const width of [1440, 375]) await run(browser, `http://127.0.0.1:${server.port}`, width);
+  const origin = `http://127.0.0.1:${server.port}`;
+  await checkWithoutScripts(browser, origin);
+  for (const width of [1440, 375]) await run(browser, origin, width);
 } finally {
   await browser?.close();
   await server.stop();

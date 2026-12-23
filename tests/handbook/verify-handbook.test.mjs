@@ -175,3 +175,9 @@ test('missing an instructional example or exposing an interactive control must f
   files.set('write/guide.md',guide + '\n<LegacyLinks slug="guide" />');
   assert.match(verifyHandbook(files,model).join('\n'),/write\/guide\.md.*component/);
 });
+
+test('a quick link in a compilation must point to the actual article', () => {
+  const files = fixture();
+  files.set('llms-small.txt',full + '\n[Find my issue](#example)\n');
+  expectError(files,'llms-small.txt','fragment needs an article URL');
+});

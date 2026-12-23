@@ -37,3 +37,8 @@ test('unknown article components are reported with the source path', () => {
   assert.doesNotThrow(() => checkComponent({ name: 'details' }, file));
   assert.throws(() => checkComponent({ name: 'NewDemo' }, file), /code-examples\.mdx.*NewDemo/);
 });
+
+test('Copy page preserves a titled prompt', () => {
+  const html = '<div class="expressive-code"><figcaption><span class="title">Check your setup</span></figcaption><pre data-language="text"><code>Check</code></pre></div>';
+  assert.match(renderMarkdown(html, page), /```text title="Check your setup"\nCheck\n```/);
+});

@@ -96,6 +96,7 @@ function parseMarkdown(markdown) {
 }
 
 function checkLink(source, href, files, pages) {
+  if (/\.(txt|md)$/.test(source) && href.startsWith('#')) return 'fragment needs an article URL';
   const url = URL.parse(href, new URL(source, root));
   if (!url) return 'invalid URL';
   if (url.hostname !== root.hostname) return;

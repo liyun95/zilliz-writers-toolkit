@@ -16,3 +16,9 @@ test('missing examples, different languages and edited snippets fail the build',
     assert.throws(() => preserveExamples(mutated, examples(page), 'bundle.txt'), /bundle\.txt/);
   }
 });
+
+test('samples nested in a procedure are checked too', () => {
+  const instruction = '1. Run the example.\n\n   ```python\n   print(123)\n   ```\n';
+  assert.equal(examples(instruction).length,1);
+  assert.throws(() => preserveExamples(instruction.replace('123','456'),examples(instruction),'topic.txt'),/topic\.txt/);
+});

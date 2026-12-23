@@ -1,66 +1,28 @@
 ---
 title: Zilliz Writers' Toolkit
-description: Practical handbook for technical writers and AI agents maintaining Zilliz Cloud user guides and API and SDK references in zdoc.
+description: Maintain Zilliz Cloud user guides and API references with your AI agent.
 template: splash
 hero:
-  tagline: Find the source for a Zilliz Cloud guide or reference, review the change in Git, and verify what readers see.
+  tagline: Find the source, review your changes, and check what readers see.
   actions:
-    - text: From edit to live page
-      link: /zilliz-writers-toolkit/get-started/writer-walkthrough/
+    - text: Update a guide
+      link: ./get-started/routing-map/
       icon: right-arrow
-    - text: Where is my change?
-      link: /zilliz-writers-toolkit/workflows/release-status/
+    - text: Update a reference
+      link: ./workflows/reference-overview/
       variant: minimal
 ---
+import HandbookIndex from '../../components/HandbookIndex.astro';
+import LegacyLinks from '../../components/LegacyLinks.astro';
 
-export const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+<LegacyLinks slug="" />
+
+**Already merged a PR?** [Track a guide](./workflows/release-status/#check-publication-status) or [follow a reference update](./workflows/reference-overview/#follow-a-reference-update).
 
 ## Explore the toolkit
 
-<div class="zwt-hub-grid">
-  <section class="zwt-hub-col">
-    <h3>Get started</h3>
-    <p class="zwt-hub-desc">Follow a guide update in ten minutes, or jump to the right source.</p>
-    <ul class="zwt-hub-links">
-      <li><a href={`${base}/get-started/writer-walkthrough/`}>From edit to live page</a></li>
-      <li><a href={`${base}/get-started/routing-map/`}>Docs architecture and routing map</a></li>
-      <li><a href={`${base}/get-started/branches-and-prs/`}>Branches, PRs, and automation</a></li>
-      <li><a href={`${base}/get-started/ai-agents/`}>Work with AI agents</a></li>
-    </ul>
-  </section>
+<HandbookIndex />
 
-  <section class="zwt-hub-col">
-    <h3>Workflows</h3>
-    <p class="zwt-hub-desc">Day-to-day workflows for user guides and API and SDK references.</p>
-    <ul class="zwt-hub-links">
-      <li><a href={`${base}/workflows/shared-guides/`}>Shared user guides</a></li>
-      <li><a href={`${base}/workflows/cloud-only-guides/`}>Cloud-only user guides</a></li>
-      <li><a href={`${base}/workflows/chinese-guides/`}>Chinese user guides (zh-CN)</a></li>
-      <li><a href={`${base}/workflows/sidebar-navigation/`}>Sidebar navigation</a></li>
-      <li><a href={`${base}/workflows/reference-overview/`}>Reference overview</a></li>
-      <li><a href={`${base}/workflows/sdk-references/`}>Milvus SDK references</a></li>
-      <li><a href={`${base}/workflows/rest-reference/`}>REST API reference</a></li>
-      <li><a href={`${base}/workflows/cloud-tool-references/`}>CLI, Terraform, and Cloud SDK references</a></li>
-      <li><a href={`${base}/workflows/release-status/`}>Where is my change?</a></li>
-      <li><a href={`${base}/workflows/feature-based-releases/`}>Feature-based releases</a></li>
-      <li><a href={`${base}/workflows/release-channels/`}>Release channels and retirement</a></li>
-      <li><a href={`${base}/workflows/troubleshooting/`}>Troubleshooting</a></li>
-    </ul>
-  </section>
+## Work with your AI agent
 
-  <section class="zwt-hub-col">
-    <h3>Write</h3>
-    <p class="zwt-hub-desc">Markdown rules, components, <code>page.yaml</code>, and screenshots.</p>
-    <ul class="zwt-hub-links">
-      <li><a href={`${base}/write/markdown-and-links/`}>Markdown, front matter, and links</a></li>
-      <li><a href={`${base}/write/components-and-embeds/`}>Components and embeds</a></li>
-      <li><a href={`${base}/write/reuse-and-config/`}>Reuse, variables, and page.yaml</a></li>
-      <li><a href={`${base}/write/images-and-screenshots/`}>Images and screenshots</a></li>
-    </ul>
-  </section>
-</div>
-
-## Use with your AI agent
-
-- **Pair with an agent for user guides** using the [`zdoc-guides-writer`](https://github.com/zilliztech/zdoc/blob/master/.agents/skills/zdoc-guides-writer/SKILL.md) skill. See [Work with AI agents](./get-started/ai-agents/) for setup and review boundaries.
-- **Use any page as AI context (including reference workflows)**: Click **Copy page** at the top right of any guide for clean Markdown, or point your tool at [`/llms.txt`](./llms.txt).
+For user guides, [check your setup](./get-started/ai-agents/) and enable the `zdoc-guides-writer` skill. For any task, select **Copy page** on the relevant article to share the instructions in Markdown. Tell your agent what should change and what should stay the same.

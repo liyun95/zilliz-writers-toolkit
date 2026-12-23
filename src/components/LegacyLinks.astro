@@ -1,0 +1,93 @@
+---
+import { legacyLinksFor } from '../handbook/legacy-links.mjs';
+
+interface Props {
+  slug: string;
+}
+
+const links = legacyLinksFor(Astro.props.slug, import.meta.env.BASE_URL);
+---
+
+{
+  links.length > 0 && (
+    <div class="not-content" data-legacy-links data-reader-only data-pagefind-ignore>
+      {links.map((entry) => 'href' in entry ? (
+        <aside id={entry.id} data-legacy-redirect tabindex="-1">
+          This section moved. <a href={entry.href}>{entry.label}</a>
+        </aside>
+      ) : (
+        <aside id={entry.id} data-legacy-choice tabindex="-1">
+          <p>{entry.message}</p>
+          <ul>
+            {entry.links.map(({ label, href }) => <li><a href={href}>{label}</a></li>)}
+          </ul>
+        </aside>
+      ))}
+    </div>
+  )
+}
+
+<script>
+  function followLegacyLink() {
+    if (!location.hash) return;
+
+    let id;
+    try {
+      id = decodeURIComponent(location.hash.slice(1));
+    } catch {
+      return;
+    }
+
+    // Only a pre-rendered alias can supply the destination. Normal article
+    // IDs, unknown fragments and topics with several choices stay in place.
+    const target = document.getElementById(id);
+    if (!target?.matches('[data-legacy-links] [data-legacy-redirect]')) return;
+    const link = target.querySelector<HTMLAnchorElement>('a[href]');
+    if (!link || link.origin !== location.origin) return;
+    const destination = new URL(link.href);
+    destination.search = location.search;
+    if (destination.href !== location.href) location.replace(destination.href);
+  }
+
+  window.addEventListener('hashchange', followLegacyLink);
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) followLegacyLink();
+  });
+  followLegacyLink();
+</script>
+
+<style>
+  [data-legacy-links] {
+    display: contents;
+  }
+
+  aside {
+    display: none;
+  }
+
+  aside:target {
+    display: block;
+    margin-block-start: 1rem;
+    padding: 0.875rem 1rem;
+    border-inline-start: 3px solid var(--sl-color-accent);
+    background: var(--zwt-hover-bg);
+    color: var(--sl-color-text);
+    overflow-wrap: anywhere;
+  }
+
+  ul {
+    margin-block-start: 0.5rem;
+    padding-inline-start: 1.25rem;
+    list-style: disc;
+  }
+
+  li + li {
+    margin-block-start: 0.25rem;
+  }
+
+  a {
+    color: var(--sl-color-accent);
+    text-underline-offset: 0.2em;
+    text-decoration: underline;
+  }
+</style>

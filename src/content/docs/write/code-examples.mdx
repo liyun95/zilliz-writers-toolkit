@@ -1,0 +1,98 @@
+---
+title: Add code examples
+description: Add a code block, show the same task in several languages, or vary a few lines between SaaS and BYOC.
+---
+import CodePreview from '../../../components/CodePreview.astro';
+
+Use a single code block for one example. If readers can choose a language, group the examples in tabs. If a line applies to only one manual, filter it in the source.
+
+## Format a code block
+
+Label the block with its language. Inside a numbered step, indent the block four spaces. Keep shell prompts and expected output outside the block so readers can copy and run the code.
+
+````markdown wrap
+1. Count the resource names.
+
+    ```python
+    names = ["alpha", "beta"]
+    print(len(names))
+    ```
+
+2. Check that the result is `2`.
+````
+
+For longer output, add a separate `text` or `json` block below the example.
+
+Run the copied code with sample data. Use a test environment if the example changes resources.
+
+## Show examples in multiple languages
+
+Check [where the guide comes from](../../get-started/routing-map/#find-the-editable-source) before adding tabs. For different ways to complete a task, see [Show alternative steps in tabs](../components-and-embeds/#show-alternative-steps-in-tabs).
+
+### Add language tabs in a Cloud-only guide
+
+In `source.md`, put each language in its own `<TabItem>`. Give it a unique `value` and a visible `label`. Set `defaultValue` to the language to show first.
+
+````mdx wrap
+<Tabs groupId="code" defaultValue="python">
+<TabItem value="python" label="Python">
+
+```python
+names = ["alpha", "beta"]
+print(len(names))
+```
+
+</TabItem>
+<TabItem value="javascript" label="NodeJS">
+
+```javascript
+const names = ["alpha", "beta"]
+console.log(names.length)
+```
+
+</TabItem>
+</Tabs>
+````
+
+`groupId="code"` keeps the reader’s selection in sync across code examples that use the same language values. Switch tabs and run each example. Both should print `2`.
+
+<CodePreview mode="languages" />
+
+### Update examples shared with Milvus
+
+Look for `<div class="multipleCode">` followed by consecutive code blocks in the Milvus source. Zilliz Cloud turns this group into language tabs automatically. A single language appears as a standalone block.
+
+Generated groups with multiple languages must include Python. Use each language only once. For example, `bash` and `curl` both produce the same tab.
+
+| Code fence | Generated tab |
+| --- | --- |
+| `javascript` | NodeJS |
+| `bash` or `curl` | cURL |
+| `shell` | Zilliz CLI |
+| `csharp` | CSharp |
+| `cpp` or `c++` | C++ |
+
+See the [full language list and tab order](https://github.com/zilliztech/zdoc/blob/master/shared-docs/guides/presentation/cloud-sdk-tabs.yaml).
+
+[Edit the Milvus article](../../workflows/shared-guides/#update-content-shared-with-milvus) for changes to both products. To add a language only in Cloud, [customize the shared code example](../reuse-and-config/#customize-a-code-example).
+
+## Show different code for SaaS and BYOC
+
+In a Cloud-only or Chinese guide, use a comment to show a line in just one manual. Here, only SaaS readers see the region field.
+
+```python wrap
+fields = ["Name"]
+# include-next-line saas
+fields.append("Region")
+print(", ".join(fields))
+```
+
+Switch between SaaS and BYOC below to compare the results. Each published manual shows only its own code.
+
+<CodePreview mode="manuals" />
+
+Copy the code from each manual. Check that the filter comments are gone and that only SaaS prints `Name, Region`.
+
+- For BYOC, use `paas` instead of `saas`. In JavaScript, use `//` instead of `#`.
+- For several lines, pair `# include-start saas` with `# include-end` at the same indentation.
+- To hide a line in SaaS, use `# exclude-next-line saas`. To hide a whole example, [filter the entire block](../reuse-and-config/#show-different-content-in-saas-and-byoc).

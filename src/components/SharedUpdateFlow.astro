@@ -1,0 +1,245 @@
+---
+const steps = [
+  ['Milvus merges revision B', 'The bot proposes an update in zdoc.', 'A', 'A'],
+  ['The update PR merges', 'B appears only in preview.', 'A', 'B'],
+  ['The writer verifies B on English UAT', 'After deployment, check each affected manual.', 'A', 'B'],
+  ['The promotion PR merges', 'Both views now use B.', 'B', 'B'],
+];
+---
+
+<figure
+  class="not-content revision-flow"
+  aria-label="Which revision each view selects as an update moves from Milvus to Zilliz Cloud"
+>
+  <div class="timeline" data-reader-only>
+    <div class="head grid"><b>Revision selected in zdoc</b><span>current</span><span>next</span></div>
+    {
+      steps.map(([action, text, live, preview], i) => (
+        <div class:list={['step', 'grid', { verify: i === 2 }]}>
+          <div class="action">
+            <span class="number" aria-hidden="true">
+              {i + 1}
+            </span>
+            <strong>{action}</strong>
+            <span class="detail">{text}</span>
+          </div>
+          <div class="rail">
+            <span class:list={['rev', { changed: live === 'B' }]}>
+              <span class="sr-only">current revision </span>
+              {live}
+            </span>
+          </div>
+          <div class="rail">
+            <span class:list={['rev', { changed: preview === 'B' }]}>
+              <span class="sr-only">next revision </span>
+              {preview}
+            </span>
+          </div>
+        </div>
+      ))
+    }
+  </div>
+  <table class="export-only" data-pagefind-ignore>
+    <thead>
+      <tr><th>Event</th><th><code>current</code></th><th><code>next</code></th></tr>
+    </thead>
+    <tbody>
+      {
+        steps.map(([action, text, live, preview]) => (
+          <tr>
+            <>
+              <td>
+                {action}. {text}
+              </td>
+              <td>{live}</td>
+              <td>{preview}</td>
+            </>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+  <figcaption>
+    <strong>When can readers see B?</strong> After the release owner deploys the approved build with B to production.
+    Check the live page to confirm.
+  </figcaption>
+</figure>
+<style>
+  .revision-flow {
+    --line: var(--sl-color-hairline);
+    --blue: var(--sl-color-text-accent);
+    --bg: var(--zwt-surface-subtle);
+    --muted: var(--sl-color-gray-2);
+    container-type: inline-size;
+    margin: 1.35rem 0;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+    font: 400 0.89rem/1.5 var(--sl-font);
+    color: var(--muted);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) repeat(2, 16%);
+    align-items: stretch;
+    padding-inline: 1rem 0.5rem;
+  }
+  .head {
+    padding-block: 0.7rem;
+    background: var(--bg);
+    color: var(--sl-color-white);
+    font: 600 0.9rem/1.45 var(--zwt-font-heading);
+  }
+  .head span {
+    font: 500 0.84rem/1.55 var(--sl-font-mono);
+    text-align: center;
+  }
+  .step {
+    border-top: 1px solid var(--line);
+    position: relative;
+  }
+  .action {
+    position: relative;
+    padding: 1rem 0.4rem 1rem 2.55rem;
+  }
+  .action strong {
+    font: 600 0.94rem/1.5 var(--zwt-font-heading);
+    color: var(--sl-color-white);
+  }
+  .detail {
+    display: block;
+    font-size: 0.85rem;
+    margin-top: 0.15rem;
+  }
+  .number,
+  .rev {
+    display: grid;
+    place-items: center;
+    color: var(--sl-color-white);
+    background: var(--sl-color-bg);
+    box-shadow: 0 0 0 1px var(--sl-color-gray-5);
+    font-weight: 600;
+  }
+  .number {
+    position: absolute;
+    top: 1rem;
+    left: 1px;
+    width: 1.48rem;
+    height: 1.48rem;
+    font-size: 0.78rem;
+    border-radius: 50%;
+  }
+  .step:not(:last-child) .action::after {
+    content: '';
+    position: absolute;
+    top: calc(1rem + 1.48rem + 4px);
+    bottom: calc(-1rem + 7px);
+    left: calc(0.74rem + 0.5px);
+    width: 1.5px;
+    background: var(--sl-color-gray-4);
+    z-index: 1;
+  }
+  .step:not(:last-child) .action::before {
+    content: '';
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    border: solid var(--sl-color-gray-4);
+    border-width: 0 1.5px 1.5px 0;
+    bottom: calc(-1rem + 7px);
+    left: calc(0.74rem - 2px);
+    transform: rotate(45deg);
+    z-index: 2;
+  }
+  .rail {
+    display: grid;
+    place-items: center;
+    position: relative;
+  }
+  .rail::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border-left: 1px dashed var(--sl-color-gray-4);
+  }
+  .step:nth-child(2) .rail::before {
+    top: 50%;
+  }
+  .step:last-child .rail::before {
+    bottom: 50%;
+  }
+  .rev {
+    position: relative;
+    border-radius: 6px;
+    width: 2.65rem;
+    height: 1.85rem;
+    font-size: 0.94rem;
+    line-height: 1;
+  }
+  .changed {
+    background: var(--blue);
+    color: var(--sl-color-bg);
+    box-shadow: none;
+  }
+  .verify {
+    background: color-mix(in srgb, var(--blue) 5%, var(--sl-color-bg));
+  }
+  .verify strong {
+    color: var(--blue);
+  }
+  .verify .number {
+    color: var(--blue);
+    box-shadow: 0 0 0 1px var(--blue);
+  }
+  figcaption {
+    border-top: 1px solid var(--line);
+    padding: 0.85rem 1rem;
+    background: var(--bg);
+    font-size: 0.86rem;
+    text-align: left;
+  }
+  figcaption strong {
+    color: var(--sl-color-white);
+  }
+  .sr-only {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  @container (max-width:540px) {
+    .grid {
+      grid-template-columns: minmax(0, 1fr) 4rem 3.1rem;
+      padding-inline: 0.6rem 0.15rem;
+    }
+    .head {
+      font-size: 0.8rem;
+      align-items: center;
+    }
+    .head span {
+      font-size: 0.73rem;
+    }
+    .action {
+      padding-left: 2.1rem;
+      padding-right: 0.1rem;
+    }
+    .action strong {
+      font-size: 0.83rem;
+    }
+    .detail {
+      font-size: 0.78rem;
+    }
+    .rev {
+      width: 2rem;
+      height: 1.65rem;
+      font-size: 0.84rem;
+    }
+    figcaption {
+      font-size: 0.8rem;
+      padding: 0.75rem;
+    }
+  }
+</style>

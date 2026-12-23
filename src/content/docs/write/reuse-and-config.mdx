@@ -1,0 +1,264 @@
+---
+title: Reuse content across pages and manuals
+description: Choose a page template, show a passage in one manual, reuse a value, or customize a guide shared with Milvus.
+---
+import ManualExample from '../../../components/ManualExample.astro';
+import Templates from '../../../components/Templates.astro';
+import TransformExample from '../../../components/TransformExample.astro';
+
+| I want to… | Use |
+| --- | --- |
+| Choose which manuals include a guide | [A page.yaml template](#configure-a-guide-with-pageyaml) |
+| Show a step in only one manual | [Content filters](#show-different-content-in-saas-and-byoc) |
+| Reuse a term across pages | [Variables](#reuse-text-with-variables) |
+| Change only the Cloud version of a Milvus guide | [A passage](#customize-a-passage) or [a code example](#customize-a-code-example) |
+| Schedule content for a product launch | [Feature releases](../../workflows/feature-based-releases/) |
+
+## Configure a guide with page.yaml
+
+Choose a template for a new guide. Replace the sample IDs and paths. For English guides, `publish` is required. Add one entry per manual, with a path relative to that manual and no file extension.
+
+<Templates>
+
+<div slot="shared">
+
+For a [shared guide](../../workflows/shared-guides/#add-a-shared-guide), set `source.file` to the path in the Milvus repository. This example publishes to SaaS only. [Automatic promotion of a new Milvus revision](../../workflows/promote-shared-guides/#when-to-promote-a-shared-guide) requires both English manuals.
+
+```yaml wrap
+schema_version: 1
+source:
+  file: site/en/userGuide/setup/example.md
+publish:
+  - manual: guides
+    path: tutorials/setup/example
+```
+
+</div>
+
+<div slot="cloud">
+
+This [Cloud-only guide](../../workflows/cloud-only-guides/#add-a-cloud-only-guide) appears in both manuals. For one manual, keep only its entry.
+
+```yaml wrap
+schema_version: 1
+publish:
+  - manual: guides
+    path: tutorials/setup/create-a-resource
+  - manual: guides-byoc
+    path: tutorials/setup/create-a-resource
+```
+
+</div>
+
+<div slot="chinese">
+
+**Translation.** Select one English page ID. Use `cloud_page` for a Cloud-only guide or `shared_page` for a guide shared with Milvus.
+
+```yaml wrap
+schema_version: 1
+mode: incremental
+en_source:
+  cloud_page: create-a-resource
+```
+
+**Original Chinese guide.** Omit `en_source`.
+
+```yaml wrap
+schema_version: 1
+mode: zh_only
+```
+
+These new guides default to SaaS. For both manuals or a BYOC-only English source, see [Add a Chinese guide](../../workflows/chinese-guides/#add-a-chinese-guide).
+
+</div>
+
+</Templates>
+
+Choose the manual in `page.yaml`. Use the corresponding filter target in the guide text.
+
+| Manual | `publish[].manual` | Filter target |
+| --- | --- | --- |
+| SaaS | `guides` | `saas` |
+| BYOC | `guides-byoc` | `paas` |
+
+<details id="optional-page-settings">
+<summary>Optional page settings</summary>
+
+For an English shared guide, override the title or description inherited from Milvus only when Cloud needs different wording. Add the fields you need to the existing `metadata` section, or create one.
+
+```yaml wrap
+metadata:
+  title: Configure a resource
+  description: Learn how to configure a resource.
+  beta: PUBLIC
+```
+
+`beta: PUBLIC` adds a **Public Preview** badge. It leaves the release date and target manuals unchanged. For a Chinese guide, keep the title and description in the page source.
+
+</details>
+
+## Show different content in SaaS and BYOC
+
+When a page belongs in both manuals, keep both outputs. In `source.md`, wrap just the text that differs. Here, only SaaS readers choose a region.
+
+<ManualExample />
+
+<details>
+<summary>View source with include and exclude</summary>
+
+Keep each tag on its own line. Use `<include>` to show the step in SaaS.
+
+```markdown wrap
+Enter a resource name.
+
+<include target="saas">
+
+Choose a region.
+
+</include>
+
+Save the resource.
+```
+
+Alternatively, omit the same step from BYOC with `<exclude>`. Use one of these forms.
+
+```markdown wrap
+<exclude target="paas">
+
+Choose a region.
+
+</exclude>
+```
+
+</details>
+
+Keep links to a manual-specific section inside the same filter. Wrap a whole code block in these tags, or use [code comments](../code-examples/#show-different-code-for-saas-and-byoc) for individual lines.
+
+## Reuse text with variables
+
+Look up a key in the [English](https://github.com/zilliztech/zdoc/blob/master/config/guides/en/Variables.json) or [Chinese](https://github.com/zilliztech/zdoc/blob/master/config/guides/zh-CN/Variables.json) `Variables.json` file. Write the surrounding sentence in the guide’s language.
+
+| Source | Published text |
+| --- | --- |
+| `Connect to {{var.connection_target}}.` | Connect to your cluster. |
+| `连接到{{var.connection_target}}。` | 连接到您的集群。 |
+
+Before changing a variable, check every page that uses it in that language. If only one page needs different wording, edit the sentence there.
+
+## Customize content shared with Milvus
+
+Check `page.yaml` in the [shared guide](../../workflows/shared-guides/#customize-content-for-zilliz-cloud) first. If the change already has a rule, edit the override file named in `content.file`. For a rule that replaces individual lines of code, edit `content.lines` in the rule itself.
+
+For a new override, mark the passage in Milvus as a **named block**. A **transform** in `page.yaml` uses the block ID to change the Cloud version. By default, the rule applies to both `current` and `next`. Check both revisions for the block before adding the rule.
+
+To apply a rule to only one view, set `channel: current` or `channel: next` on the transform. See how the bot updates these rules when you [promote a shared guide](../../workflows/promote-shared-guides/#review-the-promotion-pr).
+
+<details id="override-file-support">
+<summary>What can I use in an override file?</summary>
+
+These rules apply to the Markdown file referenced by `content.file`. Start with the content itself. Omit front matter and `import` statements.
+
+| Content | What to use |
+| --- | --- |
+| Text and code | Markdown and fenced code blocks |
+| Steps, tabs, and notices | `Procedures`, `Tabs` with `TabItem`, and `Admonition` |
+| Demos and layouts | `Supademo`, `DocCardList`, and `Grid` |
+| Images | Markdown images with hosted HTTPS URLs |
+
+Local images, `ImageCarousel`, `FeatureNote`, and `FeatureCardGrid` are unsupported. For a feature restriction, use an `Admonition` with the relevant details.
+
+</details>
+
+### Customize a passage
+
+Replace a local setup step with a console instruction in Zilliz Cloud.
+
+<TransformExample kind="passage" />
+
+<details>
+<summary>View source for the Milvus block, page.yaml, and Cloud text</summary>
+
+**Milvus source.** Keep the block ID identical in both comments.
+
+```markdown wrap
+<!-- doc:block:start id="setup-step" -->
+Open the local configuration file.
+<!-- doc:block:end id="setup-step" -->
+```
+
+**page.yaml.** If `transforms` already exists, append only the list item.
+
+```yaml wrap
+transforms:
+  - operation: replace
+    target:
+      block: setup-step
+    content:
+      file: cloud-setup.md
+```
+
+**cloud-setup.md.** Save this file beside `page.yaml`. Check the [override file restrictions](#override-file-support) before adding components.
+
+```markdown wrap
+Open **Settings** in the console.
+```
+
+</details>
+
+### Customize a code example
+
+Keep the original Python block in Milvus. In Cloud, use `add` to attach a NodeJS example to that block. The build creates the [language tabs](../code-examples/#update-examples-shared-with-milvus).
+
+<TransformExample kind="code" />
+
+<details>
+<summary>View source for the Python block, NodeJS file, and page.yaml</summary>
+
+**Milvus source.** Mark just the code block or the complete language group. Leave introductory text outside.
+
+````markdown wrap
+<!-- doc:block:start id="count-names" -->
+```python
+names = ["alpha", "beta"]
+print(len(names))
+```
+<!-- doc:block:end id="count-names" -->
+````
+
+**cloud-node.md.** Save one fenced block beside `page.yaml`. Its language must match `target.language`. Omit the tab tags.
+
+````markdown wrap
+```javascript
+const names = ["alpha", "beta"]
+console.log(names.length)
+```
+````
+
+**page.yaml.** Append the rule to any existing `transforms` list. Omit `position` when adding a language. The build orders the tabs automatically.
+
+```yaml wrap
+transforms:
+  - operation: add
+    target:
+      block: count-names
+      language: javascript
+    content:
+      file: cloud-node.md
+```
+
+</details>
+
+<details>
+<summary>Other transform operations</summary>
+
+| Change | How to configure the rule |
+| --- | --- |
+| Add a passage | Use `add`, `content.file`, and `position: before` or `after`. |
+| Remove a passage | Use `remove` with `target.block`. Omit `content`. |
+| Replace a language | Use `replace` with `target.block`, `target.language`, and a matching fenced block in `content.file`. |
+| Remove a language | Use `remove` with the block and language. Omit `content`. To remove the last language, remove the whole block. |
+| Edit specific lines | Within the block and language, match one to five consecutive nonblank lines exactly once with `target.lines`. Use `replace` with `content.lines`, or `remove` without `content`. |
+
+When a language was added in Cloud, edit its local file directly. Additional rules can only target the original Milvus code.
+
+</details>

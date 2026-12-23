@@ -1,0 +1,83 @@
+---
+interface Props {
+  label: string;
+  example?: string;
+  mode?: 'placement' | 'carousel';
+}
+
+const { label, example, mode } = Astro.props;
+---
+
+<figure
+  class:list={['not-content', 'showcase', mode, { 'image-example': mode }]}
+  data-example={example}
+  data-reader-only
+  data-pagefind-ignore
+  aria-label={label}
+>
+  <slot />
+</figure>
+
+<style>
+  /* Keep the examples on the light Cloud docs surface in both handbook themes. */
+  .showcase {
+    color-scheme: light;
+    color: #1d2939;
+    background: white;
+    border: 1px solid var(--sl-color-hairline);
+    border-radius: 9px 9px 0 0;
+    margin: 1.1rem 0 0;
+    padding: 1.2rem;
+    min-width: 0;
+    font: 400 15px/1.6 Geist, Inter, system-ui, sans-serif;
+    overflow-wrap: anywhere;
+  }
+
+  .showcase.image-example {
+    padding: 1.15rem;
+    line-height: 1.5;
+  }
+
+  .showcase :global(:focus-visible) {
+    outline: 2px solid #175fff;
+    outline-offset: 2px;
+  }
+
+  /* The adjacent disclosure belongs to the article so its code remains copyable. */
+  .showcase + :global(details) {
+    margin: 0 0 1.3rem;
+    padding: 0 0.95rem;
+    min-width: 0;
+    border: 1px solid var(--sl-color-hairline);
+    border-top: none;
+    border-radius: 0 0 9px 9px;
+    background: var(--zwt-surface-subtle);
+  }
+
+  .showcase + :global(details[open]) {
+    padding-bottom: 0.9rem;
+  }
+
+  .showcase + :global(details > summary) {
+    padding: 0.64rem 0;
+    margin: 0;
+    font: 500 0.86rem/1.5 var(--sl-font);
+    color: var(--sl-color-text-accent);
+    cursor: pointer;
+  }
+
+  .showcase + :global(details .expressive-code) {
+    margin: 0;
+  }
+
+  @media (max-width: 540px) {
+    .showcase,
+    .showcase.image-example {
+      padding: 0.8rem;
+    }
+
+    .showcase + :global(details) {
+      padding-inline: 0.75rem;
+    }
+  }
+</style>

@@ -1,0 +1,247 @@
+---
+interface Props {
+  name: 'procedure' | 'carousel';
+  label: string;
+  tabs: { id: string; label: string }[];
+}
+
+const { name, label, tabs } = Astro.props;
+const prefix = `example-${name}`;
+const carousel = name === 'carousel';
+---
+
+<div data-preview-tabs={name}>
+  <div class="toolbar" hidden>
+    <div role="tablist" aria-label={label}>
+      {tabs.map(({ id, label }) => (
+        <button
+          type="button"
+          role="tab"
+          id={`${prefix}-tab-${id}`}
+          aria-controls={`${prefix}-panel-${id}`}
+        >{label}</button>
+      ))}
+    </div>
+  </div>
+  <div class="viewport">
+    <div class="track">
+      {tabs.map(({ id, label }) => (
+        <div class="panel" id={`${prefix}-panel-${id}`}>
+          <strong class="fallback-label">{label}</strong>
+          <slot name={id} />
+        </div>
+      ))}
+    </div>
+  </div>
+  {/* Tab from Play leaves the carousel, so keyboard users can resume the slideshow. */}
+  {carousel && (
+    <button type="button" class="playback" aria-label="Play slideshow" hidden>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+        <path class="play" d="M6 3 21 12 6 21Z" />
+        <path class="pause" d="M5 3h4v18H5zM15 3h4v18h-4z" />
+      </svg>
+    </button>
+  )}
+</div>
+
+<script>
+  import { connectTabs } from '../../scripts/tabs';
+
+  function enhanceTabs(root: HTMLElement) {
+    const track = root.querySelector<HTMLElement>('.track')!;
+    const playback = root.querySelector<HTMLButtonElement>('.playback');
+
+    function play(enabled: boolean) {
+      root.dataset.playing = String(enabled);
+      playback?.setAttribute('aria-label', enabled ? 'Pause slideshow' : 'Play slideshow');
+    }
+
+    const list = root.querySelector<HTMLElement>('[role=tablist]')!;
+    const tabs = connectTabs(list, playback ? {
+      slide: (index) => { track.style.transform = `translateX(-${index * 100}%)`; },
+      stopPlayback: () => play(false),
+    } : {});
+    root.dataset.ready = '';
+    root.querySelector<HTMLElement>('.toolbar')!.hidden = false;
+    if (!playback) return;
+
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    playback.hidden = false;
+    play(!reducedMotion.matches);
+    reducedMotion.addEventListener('change', () => {
+      if (reducedMotion.matches) play(false);
+    });
+    playback.addEventListener('click', () => play(root.dataset.playing !== 'true'));
+
+    // The tab sweep is the timer. Pausing it preserves the time left on this view.
+    list.addEventListener('animationend', () => {
+      if (root.dataset.playing === 'true') tabs.advance();
+    });
+    let visible = true;
+    function updateVisibility() {
+      root.toggleAttribute('data-paused', document.hidden || !visible);
+    }
+    updateVisibility();
+    document.addEventListener('visibilitychange', updateVisibility);
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        updateVisibility();
+      });
+      observer.observe(root);
+    }
+
+    let start: Touch | undefined;
+    track.addEventListener('touchstart', (event) => {
+      start = event.touches.length === 1 ? event.touches[0] : undefined;
+    }, { passive: true });
+    track.addEventListener('touchcancel', () => { start = undefined; });
+    track.addEventListener('touchend', (event) => {
+      const end = event.changedTouches[0];
+      if (!start || !end) return;
+      const dx = end.clientX - start.clientX;
+      const dy = end.clientY - start.clientY;
+      start = undefined;
+      if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy)) {
+        tabs.swipe(dx < 0 ? 1 : -1);
+      }
+    });
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-preview-tabs]').forEach(enhanceTabs);
+</script>
+
+<style>
+  [role='tablist'] {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .toolbar {
+    margin-bottom: 1.25rem;
+  }
+
+  button {
+    position: relative;
+    overflow: hidden;
+    padding: 5px 14px;
+    border: none;
+    border-radius: 999px;
+    background: #f3f2ef;
+    color: inherit;
+    font: inherit;
+    font-size: 14px;
+    line-height: 1.5;
+    cursor: pointer;
+  }
+
+  button:hover {
+    background: #ebe9e4;
+  }
+
+  button[aria-selected='true'] {
+    background: #1d2939;
+    color: white;
+    cursor: default;
+  }
+
+  .fallback-label {
+    display: block;
+    margin-bottom: 0.5rem;
+  }
+
+  :not([data-ready]) > .viewport .panel + .panel {
+    margin-top: 1rem;
+  }
+
+  [data-ready] .fallback-label,
+  [data-playing='true'] .play,
+  [data-playing='false'] .pause {
+    display: none;
+  }
+
+  [data-preview-tabs='carousel'][data-ready] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 12px 8px;
+  }
+
+  [data-preview-tabs='carousel'] .toolbar {
+    margin-bottom: 0;
+  }
+
+  .playback:not([hidden]) {
+    grid-area: 1 / 2;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+  }
+
+  [data-playing='true'] [aria-selected='true']::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgb(255 255 255 / 18%);
+    transform-origin: left;
+    animation: sweep 5s linear forwards;
+  }
+
+  [data-playing='true']:is([data-paused], :has(:focus-visible), :has(dialog[open]))
+    [aria-selected='true']::before {
+    animation-play-state: paused;
+  }
+
+  @media (hover: hover) {
+    [data-playing='true']:hover [aria-selected='true']::before {
+      animation-play-state: paused;
+    }
+  }
+
+  @keyframes sweep {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+
+  [data-preview-tabs='carousel'][data-ready] .viewport {
+    grid-column: 1 / -1;
+    min-width: 0;
+    overflow: hidden;
+    border-radius: 10px;
+    box-shadow: 0 0 0 1px #e6e6ea;
+    touch-action: pan-y pinch-zoom;
+  }
+
+  [data-preview-tabs='carousel'][data-ready] .track {
+    display: flex;
+    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .panel {
+    flex: 0 0 100%;
+    min-width: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-preview-tabs='carousel'][data-ready] .track {
+      transition: none;
+    }
+  }
+  @media print {
+    [data-preview-tabs] .toolbar, [data-preview-tabs] .playback:not([hidden]) { display: none; }
+    [data-preview-tabs='carousel'][data-ready] { display: block; }
+    [data-preview-tabs='carousel'][data-ready] .viewport { overflow: visible; }
+    [data-preview-tabs='carousel'][data-ready] .track {
+      display: block;
+      transition: none;
+      transform: none !important;
+    }
+    [data-preview-tabs] .panel, [data-preview-tabs] .fallback-label { display: block !important; }
+    [data-preview-tabs] .panel { break-inside: avoid; }
+  }
+</style>

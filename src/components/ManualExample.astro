@@ -1,0 +1,57 @@
+<figure class="not-content outputs" aria-label="Comparison of guide content in SaaS and BYOC">
+  {
+    ['SaaS', 'BYOC'].map((name, i) => (
+      <div class="output">
+        <strong>{name}</strong>
+        <div>Enter a resource name.</div>
+        {i === 0 ? <div class="mark">Choose a region.</div> : null}
+        <div>Save the resource.</div>
+      </div>
+    ))
+  }
+  <figcaption>
+    Only SaaS shows the region step. Both manuals keep the surrounding instructions.
+  </figcaption>
+</figure>
+<style>
+  .outputs {
+    container-type: inline-size;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    margin: 1rem 0;
+    font: 400 0.92rem/1.5 var(--sl-font);
+  }
+  .output {
+    border: 1px solid var(--sl-color-hairline);
+    border-radius: 7px;
+    padding: 0.8rem;
+  }
+  strong {
+    color: var(--sl-color-white);
+    font-family: var(--zwt-font-heading);
+    display: block;
+    padding: 0 0.4rem 0.5rem;
+    border-bottom: 1px solid var(--sl-color-hairline);
+    margin-bottom: 0.3rem;
+  }
+  .output div {
+    padding: 0.4rem;
+  }
+  .mark {
+    background: var(--zwt-accent-tint);
+    color: var(--sl-color-text-accent);
+    border-radius: 4px;
+    font-weight: 500;
+  }
+  figcaption {
+    grid-column: 1/-1;
+    font-size: 0.85rem;
+    color: var(--sl-color-gray-2);
+  }
+  @container (max-width:510px) {
+    .output {
+      grid-column: 1/-1;
+    }
+  }
+</style>

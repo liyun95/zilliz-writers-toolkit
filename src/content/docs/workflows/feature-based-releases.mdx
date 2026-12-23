@@ -1,0 +1,174 @@
+---
+title: Release docs by feature
+description: Preview related changes together, check the affected pages, and release or withdraw one feature at a time.
+---
+
+import FeatureTabs from '../../../components/FeatureTabs.astro';
+import FeaturePreview from '../../../components/FeaturePreview.astro';
+import FeatureReport from '../../../components/FeatureReport.astro';
+
+Use one feature ID for all the changes that should go live together. For example, a new **Save view** instruction and a **Saved views** guide can share an ID. Give features that can launch separately different IDs.
+
+For a routine correction, edit the source directly. For a standalone page or group with its own schedule, use [release channels](../release-channels/). To update a pinned Milvus revision, [promote the shared guide](../promote-shared-guides/).
+
+## Create a feature
+
+Check `releases/features/` in zdoc for an existing ID. If you need a new one, create a file such as `releases/features/saved-views.yaml`. Include the file and the content in the same PR to `master`.
+
+```yaml wrap
+id: saved-views
+summary: Let readers save a view and reopen it later
+stage: next
+sites: [en]
+```
+
+Match the ID to the filename without `.yaml`. Use lowercase letters, digits, and single hyphens between words.
+
+- **Stage** controls when the changes appear. Start with `next` for preview. At `current`, both views include the changes.
+- **Sites** limits where you can use the ID. Omit `sites` to allow both English and Simplified Chinese. Each site needs its own content. The setting doesn’t create a translation.
+- **Dependencies** are optional. If another feature must ship first, list its ID in `depends_on`. Avoid circular dependencies.
+
+Both views can ship in the same build. Keep confidential details out of both.
+
+## Connect content to a feature
+
+The examples show what readers see while `stage` is `next`.
+
+### Add, replace, or remove text
+
+In an English Cloud-only guide’s `source.md`, wrap the affected text in `<Feature>`. Keep these tags out of Chinese and Milvus source files.
+
+<FeatureTabs kind="text">
+
+<div slot="first">
+
+```mdx wrap
+Choose your settings.
+
+<Feature id="saved-views">
+
+Select **Save view** to reuse these settings.
+
+</Feature>
+```
+
+<div class="ft-grid"><div class="ft-col"><div class="ft-title">Current view</div><div class="ft-body"><div>Choose your settings.</div></div></div><div class="ft-col"><div class="ft-title">Next view</div><div class="ft-body"><div>Choose your settings.</div><div>Select <strong>Save view</strong> to reuse these settings.</div></div></div></div>
+
+</div>
+
+<div slot="second">
+
+```mdx wrap
+<Feature id="saved-views">
+<Current>Choose your settings each time.</Current>
+<Next>Choose your settings or open a saved view.</Next>
+</Feature>
+```
+
+<div class="ft-grid"><div class="ft-col"><div class="ft-title">Current view</div><div class="ft-body"><div>Choose your settings each time.</div></div></div><div class="ft-col"><div class="ft-title">Next view</div><div class="ft-body"><div>Choose your settings or open a saved view.</div></div></div></div>
+
+</div>
+
+<div slot="third">
+
+```mdx wrap
+Choose your settings.
+
+<Feature id="saved-views" action="remove">
+
+You must reapply these settings each time.
+
+</Feature>
+```
+
+<div class="ft-grid"><div class="ft-col"><div class="ft-title">Current view</div><div class="ft-body"><div>Choose your settings.</div><div>You must reapply these settings each time.</div></div></div><div class="ft-col"><div class="ft-title">Next view</div><div class="ft-body"><div>Choose your settings.</div></div></div></div>
+
+</div>
+
+</FeatureTabs>
+
+Keep [manual filters](../../write/reuse-and-config/#show-different-content-in-saas-and-byoc) inside the feature. Wrap complete table rows and keep tags outside code fences. Avoid nesting features or combining them with `<NextChannel>` or channel directives on the same page.
+
+When you fix a live instruction, check its pending replacement too. Otherwise the next release can bring the error back.
+
+### Add or retire a page
+
+In the site’s TOC, add `feature` or `retired_by` to the individual [sidebar entry](../sidebar-navigation/#add-pages-and-groups) under `pages`. To replace a page, give the new page a different URL.
+
+<FeatureTabs kind="page">
+
+<div slot="first">
+
+```yaml wrap
+- page: saved-views-guide
+  feature: saved-views
+```
+
+<div class="ft-grid"><div class="ft-col"><div class="ft-title">Current sidebar</div><div class="ft-body"><div class="ft-muted">No entry</div></div></div><div class="ft-col"><div class="ft-title">Next sidebar</div><div class="ft-body"><div>Saved views</div></div></div></div>
+
+</div>
+
+<div slot="second">
+
+```yaml wrap
+- page: previous-view-guide
+  retired_by: saved-views
+```
+
+<div class="ft-grid"><div class="ft-col"><div class="ft-title">Current sidebar</div><div class="ft-body"><div>Previous view</div></div></div><div class="ft-col"><div class="ft-title">Next sidebar</div><div class="ft-body"><div class="ft-muted">No entry</div></div></div></div>
+
+</div>
+
+<div slot="third">
+
+```yaml wrap
+- page: previous-view-guide
+  retired_by: saved-views
+- page: saved-views-guide
+  feature: saved-views
+```
+
+<div class="ft-grid"><div class="ft-col"><div class="ft-title">Current sidebar</div><div class="ft-body"><div>Previous view</div></div></div><div class="ft-col"><div class="ft-title">Next sidebar</div><div class="ft-body"><div>Saved views</div></div></div></div>
+
+</div>
+
+</FeatureTabs>
+
+Use the same binding wherever the page appears across manuals on that site. Leave out `channel` and `nav_only`. Groups and shortcut links cannot carry a feature ID.
+
+- For a [Chinese guide](../chinese-guides/#translate-an-english-guide), allow `zh-CN`. Changing `stage` affects every page bound to that ID across both sites. Use separate IDs if the pages should go live at different times.
+- For a shared page that also needs a new Milvus revision, [check promotion eligibility](../promote-shared-guides/#when-to-promote-a-shared-guide) first.
+- Before retiring a page, resolve any feature blocks and channel markers. When the feature reaches `current`, the old entry becomes hidden. Keep its source and TOC entry so you can withdraw the feature. Wait until retirement is final before removing them and [redirecting old URLs](../release-channels/#redirect-old-urls).
+
+## Review the impact before release
+
+Simulate the release while the feature is still on `next`. The report compares the result with your working copy and leaves your files unchanged.
+
+<details>
+<summary>Generate a feature impact report</summary>
+
+Run both commands from the zdoc root. Replace `saved-views` with your pending feature ID.
+
+```bash wrap
+pnpm docs-tooling features report
+pnpm docs-tooling features report --promote saved-views
+```
+
+</details>
+
+<FeatureReport />
+
+Check `changedCurrentBodies` for unexpected text changes. Even if that list is empty, check `navigation` for pages tied to the feature. The report omits generated translations and rendered pages. [Preview both views](../release-status/#preview-your-changes) and check page access, sidebar entries, links, and translations separately.
+
+## Release or withdraw a feature
+
+Try releasing **A** while **B** stays in preview. Then withdraw **A**. Watch the current view and check that the next view still includes both features in SaaS.
+
+<FeaturePreview />
+
+1. Confirm the launch decision. Release prerequisites first. Before withdrawing, check whether another released feature still depends on this one.
+2. Open a separate PR changing only the selected feature’s `stage`. Set it to `current` to release or `next` to withdraw. Get documentation lead approval on the latest revision for releases, withdrawals, and deletions.
+3. After merge, [verify the new build](../release-status/#check-publication-status) on UAT. A declaration change rebuilds both sites. Check `current` and `next` in both manuals, including features that should stay in preview.
+4. Confirm the approved build with the release owner and verify the live pages after deployment.
+
+Withdrawal keeps the feature in preview. For an urgent production rollback, contact the release owner.

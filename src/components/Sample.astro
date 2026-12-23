@@ -1,0 +1,439 @@
+---
+import Frame from './examples/Frame.astro';
+import Tabs from './examples/Tabs.astro';
+import { handbookPath } from '../handbook/catalog.mjs';
+
+const labels = {
+  steps: 'Console procedure',
+  paths: 'Alternative steps',
+  notices: 'Note, Warning, and Danger',
+  availability: 'Plan and region availability',
+  links: 'Related handbook pages',
+  cards: 'Feature cards',
+  columns: 'Two equal columns',
+  disclosure: 'Expandable section',
+};
+
+interface Props {
+  name: keyof typeof labels;
+}
+
+const { name } = Astro.props;
+const paths = [
+  { id: 'new', label: 'Create a resource' },
+  { id: 'existing', label: 'Use an existing resource' },
+];
+const notices = [
+  { title: 'Note', text: 'Changes may take a few minutes to appear.' },
+  { title: 'Warning', text: 'Saving replaces your previous settings.' },
+  { title: 'Danger', text: 'Deleting this resource permanently removes its data.' },
+];
+---
+
+<Frame label={labels[name]} example={name}>
+  <zdoc-preview>
+    {name === 'steps' && (
+      <ol class="procedure" role="list">
+        <li class="step">
+          <strong>Open the settings.</strong>
+          <p>Select <strong class="zd-ui-label">Settings</strong> in the sidebar.</p>
+        </li>
+        <li class="step">
+          <strong>Rename the resource.</strong>
+          <p>Enter a new name and click <strong class="zd-ui-label">Save</strong>.</p>
+        </li>
+      </ol>
+    )}
+
+    {name === 'paths' && (
+      <Tabs name="procedure" label="Choose a procedure" tabs={paths}>
+        <ol slot="new">
+          <li>Enter a resource name.</li>
+          <li>Select <strong class="zd-ui-label">Create</strong>.</li>
+        </ol>
+        <ol slot="existing">
+          <li>Select a resource from the list.</li>
+          <li>Select <strong class="zd-ui-label">Continue</strong>.</li>
+        </ol>
+      </Tabs>
+    )}
+
+    {name === 'notices' && notices.map(({ title, text }) => (
+      <div class:list={['alert', { info: title === 'Note' }]}>
+        <strong>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            {title === 'Note' ? (
+              <path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 16v-4M12 8h.01" />
+            ) : (
+              <path d="M10.3 4a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3ZM12 9v4M12 17h.01" />
+            )}
+          </svg>
+          {title}
+        </strong>
+        <p>{text}</p>
+      </div>
+    ))}
+
+    {name === 'availability' && (
+      <div class="availability">
+        <div class="plan">
+          <strong class="zd-feature-note__head">
+            <svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor"
+              stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 2.5v11M4 3.75h7.75V8H4" />
+            </svg>
+            Plan availability
+          </strong>
+          <p>This option requires a paid plan.</p>
+        </div>
+        <div class="region">
+          <strong class="zd-feature-note__head">
+            <svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor"
+              stroke-width="1.45" stroke-linecap="round" aria-hidden="true">
+              <circle cx="8" cy="8" r="5.75" />
+              <path d="M2.5 8h11M8 2.25q4.8 5.75 0 11.5Q3.2 8 8 2.25Z" />
+            </svg>
+            <a href="#show-feature-availability">Region availability</a>
+          </strong>
+          <p>This option is available in selected regions.</p>
+        </div>
+      </div>
+    )}
+
+    {name === 'links' && (
+      <div class="related">
+        <article>
+          <a href={handbookPath('write/code-examples/')}>Add code examples</a>
+          <p>Show the same task in multiple languages.</p>
+        </article>
+        <article>
+          <a href={handbookPath('write/images-and-screenshots/')}>Add images and screenshots</a>
+          <p>Capture a console view and add it to a guide.</p>
+        </article>
+      </div>
+    )}
+
+    {name === 'cards' && (
+      <div class="features">
+        <article>
+          <strong>
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2 14 10 22 12 14 14 12 22 10 14 2 12 10 10ZM20 2v4M22 4h-4" />
+              <circle cx="4" cy="20" r="2" />
+            </svg>
+            Start fresh
+          </strong>
+          <p>Create a resource with the default settings.</p>
+        </article>
+        <article>
+          <strong>
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect width="20" height="5" x="2" y="3" rx="1" />
+              <path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4" />
+            </svg>
+            Reuse settings
+          </strong>
+          <p>Start with a saved configuration.</p>
+        </article>
+      </div>
+    )}
+
+    {name === 'columns' && (
+      <div class="columns">
+        <div class="column"><strong>Before</strong><p>Untitled resource</p></div>
+        <div class="column"><strong>After</strong><p>Project archive</p></div>
+      </div>
+    )}
+
+    {name === 'disclosure' && (
+      <details>
+        <summary>
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor"
+            stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 4.25 9.75 8 6 11.75" />
+          </svg>
+          What happens to the resource ID?
+        </summary>
+        <p>Renaming the resource leaves its ID unchanged.</p>
+      </details>
+    )}
+  </zdoc-preview>
+</Frame>
+
+<style>
+  zdoc-preview {
+    display: block;
+    container-type: inline-size;
+  }
+
+  zdoc-preview p {
+    margin: 0;
+  }
+
+  strong {
+    font-weight: 600;
+  }
+
+  svg {
+    flex: none;
+  }
+
+  ol {
+    padding-left: 24px;
+    margin: 0;
+  }
+
+  ol:not(.procedure) li + li {
+    margin-top: 6px;
+  }
+
+  .procedure {
+    list-style: none;
+    padding: 0;
+  }
+
+  .step {
+    position: relative;
+    padding: 2px 0 28px 48px;
+    margin: 0;
+  }
+
+  .step:last-child {
+    padding-bottom: 8px;
+  }
+
+  .step::before {
+    content: counter(list-item);
+    position: absolute;
+    inset: 0 auto auto 0;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border: 1px solid #d6d6cf;
+    border-radius: 50%;
+    color: #626262;
+    font-size: 14px;
+  }
+
+  .step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    inset: 28px auto 0 14px;
+    width: 1px;
+    background: #d6d6cf;
+  }
+
+  .step > strong {
+    font-weight: 500;
+  }
+
+  .step p {
+    margin-top: 15px;
+  }
+
+  .step .zd-ui-label::before {
+    content: '“';
+    margin-right: 2px;
+  }
+
+  .step .zd-ui-label::after {
+    content: '”';
+    margin-left: 2px;
+  }
+
+  .alert,
+  .availability > div {
+    padding: 14px 12px;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .alert {
+    background: #faf5e8;
+    color: #6b5526;
+    border-radius: 16px;
+  }
+
+  .alert.info,
+  details {
+    background: #f4f5fd;
+    color: #4443bf;
+  }
+
+  .alert + .alert,
+  .region {
+    margin-top: 12px;
+  }
+
+  .alert strong,
+  .zd-feature-note__head,
+  .features strong,
+  summary {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .alert strong {
+    gap: 13px;
+  }
+
+  .alert p,
+  .availability p {
+    margin: 4px 0 0 27px;
+  }
+
+  .availability {
+    padding: 1.1rem 0 1.6rem;
+  }
+
+  .availability > div {
+    border: 1px solid;
+    border-radius: 10px;
+    padding-bottom: 15px;
+  }
+
+  .availability .plan {
+    color: #3f5529;
+    background: #f4f8ef;
+    border-color: #d8e6c7;
+  }
+
+  .plan svg {
+    color: #668b2f;
+  }
+
+  .availability .region {
+    color: #0d4650;
+    background: #e9f7fa;
+    border-color: #c7e9ef;
+  }
+
+  .region svg {
+    color: #0b7f8e;
+  }
+
+  .region a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .region a:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  .related article {
+    padding: 0.75rem 0;
+  }
+
+  .related article + article {
+    border-top: 1px solid #e3e3dd;
+  }
+
+  .related a {
+    display: inline-block;
+    color: inherit;
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+
+  .related a:hover {
+    color: #175fff;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .related p {
+    margin-top: 0.25rem;
+    color: #4b5563;
+    font-size: 0.9rem;
+  }
+
+  .features,
+  .columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .features article {
+    padding: 16px;
+    border: 1px solid #e3e3dd;
+    border-radius: 8px;
+    background: #fcfcfb;
+  }
+
+  .features strong {
+    font-size: 0.98rem;
+    line-height: 1.3;
+  }
+
+  .features svg {
+    padding: 5.5px;
+    border-radius: 8px;
+    color: #175fff;
+    background: rgb(23 95 255 / 8%);
+  }
+
+  .features p {
+    margin-top: 10px;
+    color: #4b5563;
+    font-size: 0.93rem;
+    line-height: 1.55;
+  }
+
+  .column p {
+    margin-top: 4px;
+  }
+
+  details {
+    border-radius: 16px;
+    font-size: 14px;
+    overflow: hidden;
+  }
+
+  summary {
+    padding: 14px 12px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary:hover {
+    background: #ebedf9;
+  }
+
+  summary:focus-visible {
+    outline-offset: -3px;
+  }
+
+  details[open] svg {
+    transform: rotate(90deg);
+  }
+
+  details p {
+    padding: 12px 12px 14px;
+    border-top: 1px solid #dcdcf3;
+  }
+
+  @container (max-width: 480px) {
+    .features {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @container (max-width: 245px) {
+    .columns {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

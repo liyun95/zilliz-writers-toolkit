@@ -1,0 +1,94 @@
+---
+import ReleaseTable from './ReleaseTable.astro';
+import { features, featureStages, featureTable, manuals, views } from './release-previews.mjs';
+---
+
+<figure class="not-content ft-demo" data-feature-preview data-reader-only data-pagefind-ignore hidden>
+  <figcaption>
+    <strong>Feature preview</strong>
+    <button type="button" class="ft-reset">Reset</button>
+  </figcaption>
+  <form class="ft-controls" aria-label="Feature preview">
+    {features.map(({ key, title, id }) => (
+      <fieldset>
+        <legend><b>{key.toUpperCase()}</b> {title}</legend>
+        <div class="ft-switch">
+          {featureStages.map((stage) => (
+            <label>
+              <input type="radio" name={id} value={stage} checked={stage === 'next'} />
+              <span>{stage}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+    ))}
+    <fieldset>
+      <legend>Manual</legend>
+      <div class="ft-switch">
+        {manuals.map((manual) => (
+          <label>
+            <input type="radio" name="ft-manual" value={manual} checked={manual === 'SaaS'} />
+            <span>{manual}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  </form>
+  <div class="ft-grid">
+    {views.map((view) => (
+      <div class="ft-col" data-view={view}>
+        <div class="ft-title">{view === 'current' ? 'Current view' : 'Next view'}</div>
+        <div class="ft-sidebar">
+          <div class="ft-active">Manage settings</div>
+          {features.map(({ key, title }) => <div data-item={key}>{title}</div>)}
+        </div>
+        <div class="ft-instructions">
+          Choose your settings.
+          <div data-item="a">Select <strong>Save view</strong> to reuse these settings.</div>
+        </div>
+      </div>
+    ))}
+  </div>
+  <div class="ft-note" role="status" aria-atomic="true"></div>
+  <div class="ft-foot">Simulation only. A applies to both manuals. B adds a SaaS-only page.</div>
+</figure>
+
+<div class="export-only">
+  <p>A adds {features[0].title} to both manuals. B adds {features[1].title} to SaaS only.</p>
+  <ReleaseTable label="Feature visibility by manual and stage" {...featureTable()} />
+</div>
+
+<script>
+  import { featureLabel, features, views, visibleFeatures } from './release-previews.mjs';
+
+  for (const preview of document.querySelectorAll<HTMLElement>('[data-feature-preview]')) {
+    const form = preview.querySelector('form')!;
+    const status = preview.querySelector<HTMLElement>('.ft-note')!;
+
+    function render() {
+      const fields = new FormData(form);
+      const stages = Object.fromEntries(features.map(({ key, id }) => [key, fields.get(id)]));
+      const manual = fields.get('ft-manual');
+      const [current, next] = views.map((view) => {
+        const visible = visibleFeatures(stages, manual, view);
+        const column = preview.querySelector(`[data-view="${view}"]`)!;
+        for (const item of column.querySelectorAll<HTMLElement>('[data-item]')) {
+          item.hidden = !visible.includes(item.dataset.item!);
+        }
+        return visible;
+      });
+      const live = current.length ? featureLabel(current) : 'neither feature';
+      const upcoming = next.length === 1 ? `${featureLabel(next)} only` : featureLabel(next);
+      status.textContent = `${manual} · Current: ${live}. Next: ${upcoming}.`;
+    }
+
+    form.addEventListener('change', render);
+    preview.querySelector('.ft-reset')!.addEventListener('click', () => {
+      form.reset();
+      render();
+    });
+    window.addEventListener('pageshow', render);
+    render();
+    preview.hidden = false;
+  }
+</script>

@@ -1,103 +1,63 @@
 ---
-title: Markdown, front matter, and links
-description: Reference for source.md front matter, headings and stable anchors, MDX escaping, forbidden open-source terms, and internal links across zdoc User Guides.
+title: Markdown in Zilliz Cloud guides
+description: Set page metadata, link across the SaaS and BYOC manuals, and find the right Zilliz Cloud formatting tools.
 ---
 
-All Git-managed User Guides in [zilliztech/zdoc](https://github.com/zilliztech/zdoc) compile to Docusaurus MDX. Use this reference for the baseline Markdown, front matter, anchor, and linking rules enforced by CI across the Global and China documentation sites.
+Zilliz Cloud guides use Markdown with components for code examples and console procedures. For basic syntax, see the [Markdown reference](https://commonmark.org/help/).
 
-## Front matter
+In `source.md`, use component tags directly. Leave out `import` statements.
 
-Cloud-Only (`cloud-docs/guides/pages/<page-id>/source.md`) and Chinese (`localized-docs/zh-CN/guides/pages/<page-id>/source.md`) pages start with minimal YAML front matter followed by the page's `# H1` heading:
+## Set page metadata
 
-```markdown
+When you create a Cloud-only guide or an original Chinese guide, start `source.md` with a title and description. Match the first heading to the title. You can also add `keywords` as a list.
+
+```markdown wrap
 ---
-title: "AWS KMS"                        # Matches the # H1 heading below
-description: "Configure AWS KMS keys for customer-managed encryption."
-# keywords: ["CMEK", "AWS KMS"]         # Optional SEO keywords list
+title: Create a resource
+description: Create a resource and check its settings.
 ---
 
-# AWS KMS
+# Create a resource
 ```
 
-- **Allowed keys (content metadata only)**: Only `title`, `description`, and optional `keywords`.
-- **Publishing settings and status badges belong in `page.yaml` or `toc/`**: Never add `slug`, `id`, `sidebar_position`, `sidebar_label`, `displayed_sidebar`, `custom_edit_url`, `beta`, or `channel` to `source.md` (`SOURCE_SHELL_FORBIDDEN`). Separating content metadata (`source.md`) from publishing and status metadata (`page.yaml`) keeps Shared, Cloud-Only, and Chinese guides consistent and avoids triggering translation diffs when a feature status changes. To add badges such as Public Preview or Private Preview, set `metadata.beta` in `page.yaml` (see [Page status badges](../reuse-and-config/#page-status-badges-metadatabeta)).
-- **Shared Guide overrides (`cloud-*.md`)**: Do not add front matter to `cloud-*.md` files under `shared-docs/guides/pages/`; zdoc derives front matter from [milvus-docs](https://github.com/milvus-io/milvus-docs) and `page.yaml`.
+For a new Chinese translation, [register the guide](../../workflows/chinese-guides/#translate-an-english-guide) first. The translation bot creates `source.md` for you.
 
-For a live example, inspect [`cloud-docs/guides/pages/aws-kms/source.md`](https://github.com/zilliztech/zdoc/blob/master/cloud-docs/guides/pages/aws-kms/source.md).
+Keep [publication settings](../reuse-and-config/#configure-a-guide-with-pageyaml) in `page.yaml` and [sidebar labels](../../workflows/sidebar-navigation/#rename-a-sidebar-item) in the TOC.
 
-## Headings and stable anchors
+Shared guides inherit the title and description from Milvus. To change either one for Cloud, [set the metadata in page.yaml](../reuse-and-config/#optional-page-settings). Leave front matter out of override files.
 
-Use one `# H1` at the top of each page, followed by sequential `##` and `###` headings without skipping levels or adding manual numbering (`1.`, `2.`).
+## Link to other documentation
 
-When you rename an English heading that other pages link to, preserve the old anchor so existing cross-references do not break:
+Use a relative link to keep readers in their current manual. If `create-a-resource` sits beside the current page in both manuals, one link works in both.
 
-```markdown
-## Configure key permissions {#set-iam-permissions}
+```markdown wrap
+[Create a resource](./create-a-resource)
 ```
 
-Or place an explicit HTML anchor alias directly above the renamed heading:
+| Manual | Destination |
+| --- | --- |
+| SaaS | `/docs/create-a-resource` |
+| BYOC | `/docs/byoc/create-a-resource` |
 
-```markdown
-<a id="legacy-section-anchor"></a>
+- **Specific manual.** Use `/docs/byoc/create-a-resource` to send all readers to BYOC.
+- **API reference.** Copy the published path starting with `/reference/`.
+- **Shared guide.** If an upstream link fails to resolve, check its Cloud mapping in [links.yaml](https://github.com/zilliztech/zdoc/blob/master/shared-docs/guides/links.yaml).
 
-## Configure key permissions
-```
+When you rename or remove sections, ask your AI agent to find and update links to the affected headings. Check the destinations in each manual.
 
-In Chinese guides (`localized-docs/zh-CN/guides/`), keep the English anchor ID attached to translated headings so cross-page `#anchor` links stay aligned across locales (as in [`trie-index-type/source.md`](https://github.com/zilliztech/zdoc/blob/master/localized-docs/zh-CN/guides/pages/trie-index-type/source.md)):
+## Avoid common formatting issues
 
-```markdown
-## 概述\{#overview}
+| Issue | What to do |
+| --- | --- |
+| MDX treats a placeholder as markup | Wrap literal values such as `<cluster-id>` and `{name}` in backticks. |
+| A Cloud example still uses `localhost` | Look up the cluster endpoint in the guide’s [shared variables](../reuse-and-config/#reuse-text-with-variables). |
+| A link requires internal access | Replace Feishu and preview links with public URLs. |
 
-### 过滤加速\{#filter-acceleration}
-```
+## Explore additional formatting options
 
-## Code blocks and MDX escaping
-
-- Always include a language tag on fenced code blocks (`python`, `bash`, `json`, `yaml`, `go`, `java`, `javascript`).
-- Because Docusaurus parses pages as **MDX**, unescaped angle brackets in regular text (such as `<cluster-id>` or `x < 10`) are parsed as JSX tags and fail the build. Wrap placeholders in backticks or escape bare `<`.
-- Leave a blank line immediately after opening JSX wrapper tags and immediately before closing tags (`<Procedures>`, `<FeatureNote>`, `<include>`, `<NextChannel>`, `<Admonition>`) so inner Markdown lists and headings parse cleanly:
-
-```markdown
-<!-- Wrong: bare angle brackets break MDX; missing blank lines break lists -->
-Set <cluster-id> when x < 10.
-<FeatureNote variant="plan">
-- Available on Dedicated clusters only.
-</FeatureNote>
-
-<!-- Right: placeholders in backticks; blank lines inside JSX wrapper -->
-Set `<cluster-id>` when `x < 10`.
-
-<FeatureNote variant="plan">
-
-- Available on Dedicated clusters only.
-
-</FeatureNote>
-```
-
-## Product names and forbidden terms
-
-English Shared Guides and Cloud-Only Guides automatically run a product-name check governed by [`config/guides/en/product-names.yaml`](https://github.com/zilliztech/zdoc/blob/master/config/guides/en/product-names.yaml).
-
-CI flags five open-source leftovers when they appear in Zilliz Cloud text:
-
-- `Milvus`
-- `localhost`
-- `127.0.0.1`
-- `root:Milvus`
-- `milvus.yaml`
-
-When a sentence genuinely needs to mention open-source Milvus (for example, compatibility statements or migration notes), add the exact phrase to the `allow:` list in [`product-names.yaml`](https://github.com/zilliztech/zdoc/blob/master/config/guides/en/product-names.yaml). To insert standard product names, endpoints, or tokens that adapt automatically across sites, use the shared variables in [Reuse, variables, and page.yaml](../reuse-and-config/#shared-variables-configguides).
-
-## Internal links and cross-references
-
-| Destination | How to write the link | Example |
-| --- | --- | --- |
-| **Another User Guide in the same manual** | Use a relative `./<page-id>` path (with optional `#anchor`). On dual-target English pages, `./` resolves automatically to `/docs/...` on SaaS and `/docs/byoc/...` on BYOC. | `[CMEK limitations](./cmek#limitations)` |
-| **API Reference or another manual** | Use a site-root `/reference/...` path. | `[Create CMEK](/reference/restful/create-customer-managed-encryption-key-configuration-v2)` |
-| **Upstream link inside a Shared Guide** | Keep standard Milvus links in milvus-docs; map Milvus slugs to Cloud slugs in [`shared-docs/guides/links.yaml`](https://github.com/zilliztech/zdoc/blob/master/shared-docs/guides/links.yaml). | Handled automatically at compile time |
-
-### Link guardrails
-
-- **Never leave `feishu.cn` links** in any Git-authored page. CI rejects Feishu URLs before merge.
-- **Map new Shared links in `links.yaml`**: If `shared-docs-validate` reports an unmapped upstream link, add the Milvus-to-Cloud mapping in [`shared-docs/guides/links.yaml`](https://github.com/zilliztech/zdoc/blob/master/shared-docs/guides/links.yaml) instead of editing the upstream link in milvus-docs.
-- **Check dual-target English pages**: When an English guide publishes to both `guides` (SaaS) and `guides-byoc` (BYOC), ensure every `./<page-id>` link target exists in both manuals, or wrap edition-specific links inside `<include target="saas">` or `<include target="paas">`.
+| To do this | See |
+| --- | --- |
+| Show code blocks or examples in multiple languages | [Add code examples](../code-examples/) |
+| Add console steps, notices, or interactive demos | [Add components and embeds](../components-and-embeds/) |
+| Reuse text or show a step only in SaaS | [Reuse content across pages and manuals](../reuse-and-config/) |
+| Capture the console or update an image | [Add images and screenshots](../images-and-screenshots/) |

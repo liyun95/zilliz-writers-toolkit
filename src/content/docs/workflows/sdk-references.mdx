@@ -1,176 +1,106 @@
 ---
 title: Milvus SDK references
-description: Maintain shared-docs Milvus SDK reference manuals (Python, Java, Node.js, Go, C++, and Rust) in zdoc, including manual.yaml configuration, Cloud-only pages, upstream updates, and automated proposals.
+description: Find a shared method, register Cloud-only SDK pages, and review a manual update before promoting it.
 ---
 
-Zilliz Cloud's Milvus SDK reference manuals (`python` for PyMilvus, `java`, `node`, `go`, `cpp`, and `rust`) use the **whole-manual shared-docs workflow**. They work much like [Shared user guides](../shared-guides/), except that one folder in [zilliztech/zdoc](https://github.com/zilliztech/zdoc) (`shared-docs/<sdk>/`) manages an entire SDK manual pulled from [milvus-io/web-content](https://github.com/milvus-io/web-content) (`v3.0.x`), rather than one folder per page.
+import SdkLookup from '../../../components/SdkLookup.astro';
 
-:::note[PyMilvus vs Zilliz Cloud SDK]
-This guide covers the open-source Milvus client SDKs, including **`python` (`pymilvus`)**. For the separate Zilliz Cloud Python control-plane SDK (**`cloud-sdk` / `zilliz-sdk`**), see [CLI, Terraform, and Cloud SDK references](../cloud-tool-references/).
-:::
+Each Milvus SDK has its own manual. To check a bot PR or promote a revision, go to [Review SDK updates](#review-sdk-updates). For Python code that imports `zilliz_sdk`, see [Zilliz Cloud SDK](../cloud-tool-references/#zilliz-cloud-sdk).
 
-## How a shared SDK manual is structured
+## Find the source for an SDK method
 
-Each SDK manual lives in its own folder on `master` (shown here using [`shared-docs/rust/`](https://github.com/zilliztech/zdoc/tree/master/shared-docs/rust)):
+Choose a language to look up the shared source in web-content and the corresponding files in zdoc.
 
-```text
-shared-docs/rust/
-├── manual.yaml            # Main config: sidebar order, exclusions, Cloud pages, transforms
-├── content/               # Zilliz Cloud-only SDK pages and override snippets
-│   ├── MilvusClientV2Session.md
-│   └── rust-connectconfig-parameters.md
-├── source.yaml            # Upstream web-content repository and sidebar display settings
-├── Variables.json         # Cloud placeholder values (for example, YOUR_CLUSTER_ENDPOINT)
-├── product-names.yaml     # Guards against open-source addresses (such as localhost:19530)
-├── cloud-source.yaml      # Watches the SDK source repo for Cloud-only API changes
-├── lock.yaml              # Bot-managed UAT (next) & Production (current) upstream pins
-├── cloud-source.lock.yaml # Bot-managed SDK source watcher pins
-└── decisions.jsonl        # Bot-managed decision history
+<SdkLookup />
+
+### Edit a shared method
+
+Find the class and method in the shared folder. Open a PR against `master` in [milvus-io/web-content](https://github.com/milvus-io/web-content) for changes that apply to both products. After merge, [follow the SDK update in zdoc](#verify-an-upstream-update).
+
+For a Cloud-specific passage, [customize the shared block](#customize-examples-and-shared-blocks) in zdoc.
+
+If the folder changes, check `source.yaml` for the branch and `source.dir` in `manual.yaml` for the path. `v3.0.x` is a directory name.
+
+### Add or update a Cloud-only method
+
+For an existing method, look it up in `manual.yaml` under `cloud_pages`. Follow its `file` entry to the Markdown in `content/`.
+
+For a new method, submit the Markdown and its registration in one zdoc PR to `master`. To preview the fictional Python method `example_method`, create `shared-docs/python/content/Client-example_method.md` with the method name as its H1. Register it under `cloud_pages` in `shared-docs/python/manual.yaml`.
+
+```yaml wrap
+cloud_pages:
+  MilvusClient/Client/example_method.md:
+    file: Client-example_method.md
+    channel: next
 ```
 
-- **Files writers edit**: `manual.yaml`, Markdown files under `content/`, supporting config files (`Variables.json`, `product-names.yaml`, `source.yaml`, `cloud-source.yaml`), and the manual's hand-authored English landing page (`content/en/reference/api/<sdk>/<sdk>/<sdk>.md`).
-- **Files automation manages (never hand-edit)**: `lock.yaml`, `cloud-source.lock.yaml`, `decisions.jsonl`, and any read-only legacy `ledger.json` or `cloud-pages-adjudication.json` files.
+The key places the method in the sidebar. `channel: next` limits this page to the preview. To release the page after approval, remove that line in a follow-up PR and [verify `current` on the new build](../reference-overview/#check-the-generated-result).
 
-Sidebars for SDK references are derived automatically from the upstream directory hierarchy plus the `metadata` section in `manual.yaml`, not from `toc/`.
+`shared-docs-validate` checks that `cloud_pages` or `transforms` references every file in `content/`.
 
-## Where to make daily edits
+## Configure manual.yaml
 
-Use this table to decide which repository and file to open for a given change:
+Use paths relative to `source.dir`. The shared folder structure and `metadata` determine sidebar order.
 
-| What you want to change | Where to edit | What happens after merge |
-| --- | --- | --- |
-| Generic Milvus SDK methods, parameters, or shared examples | [milvus-io/web-content](https://github.com/milvus-io/web-content) (`API_Reference/<sdk>/v3.0.x`) | The daily `shared-docs-manual-update.yml` workflow opens a Draft PR in zdoc advancing `next` (UAT). |
-| Hide an unsupported Milvus API, reorder sidebar categories, or add Cloud overrides | `shared-docs/<sdk>/manual.yaml` in zdoc (`master`) | `shared-docs-validate` checks your config; the next publish run updates `dev`. |
-| Add or update a Zilliz Cloud-only SDK method (such as `session` or `VolumeManager`) | `shared-docs/<sdk>/content/<file>.md` + `cloud_pages` in `manual.yaml` | Validated on the `master` PR and published on the next fetch. |
-| Update the SDK overview landing page | `content/en/reference/api/<sdk>/<sdk>/<sdk>.md` in zdoc (`master`) | Preserved automatically across fetches. |
+### Organize or exclude entries
 
-## Configure `manual.yaml`
+Use a trailing slash for a category and `.md` for a page. To hide an unsupported entry, add its path to `exclude`.
 
-`manual.yaml` is the single configuration file writers edit most often in an SDK folder. The commented excerpt below is taken from [`shared-docs/rust/manual.yaml`](https://github.com/zilliztech/zdoc/blob/master/shared-docs/rust/manual.yaml):
+<details>
+<summary>Example of category order, page metadata, and exclusions</summary>
 
-```yaml
-schema_version: 1                               # Always 1
+Merge entries like these into the existing configuration. The paths are illustrative.
 
-source:
-  dir: API_Reference/milvus-sdk-rust/v3.0.x     # Upstream folder in milvus-io/web-content
-
-publish:
-  manual: rust                                  # Target manual ID in zdoc
-
-metadata:                                       # Optional sidebar order and page metadata
-  Client/:                                      # Module key (trailing /): orders a category
-    sidebar_position: 1
-  DataImport/:
-    title: Data Import                          # Overrides the category label in the sidebar
+```yaml wrap
+metadata:
+  Examples/:
+    title: Examples
     sidebar_position: 3
-  Client/CacheConfig.md:                        # Page key (.md): overrides one page's metadata
-    description: >-
-      Static entry points to tune the process-wide schema and last-DML-timestamp
-      caches.
-    keywords:
-      - CacheConfig
-      - cache
-    sidebar_position: 10
-
-exclude:                                        # Upstream modules or pages omitted on Cloud
-  - ResourceGroup/                              # Trailing / excludes an entire folder
-  - CDC/
-  - About.md                                    # Exact relative path excludes one page
-
-milvus_values:                                  # Replaces open-source defaults using Variables.json
-  endpoint: http://localhost:19530              # Replaced with Variables.json "endpoint"
-  token: root:Milvus                            # Replaced with Variables.json "token"
-
-cloud_pages:                                    # Registers Zilliz Cloud-only pages under content/
-  Client/MilvusClientV2Session.md:              # Published path relative to source.dir
-    file: MilvusClientV2Session.md              # Source Markdown file inside content/
-
-transforms:                                     # Optional Cloud overrides on upstream pages
-  Client/ConnectConfig.md:
-    - operation: replace                        # add | replace | remove
-      target:
-        block: rust-connectconfig-parameters    # Named block ID in upstream Markdown
-      content:
-        file: rust-connectconfig-parameters.md  # Replacement snippet inside content/
+  Examples/read_example.md:
+    sidebar_position: 1
+    description: Read an example by ID.
+exclude:
+  - Examples/local_setup.md
 ```
 
-| Field | Required | Purpose |
+Use `title` to rename a category. A page takes its title from the H1. Check every page affected before excluding a whole category.
+
+</details>
+
+### Customize examples and shared blocks
+
+- For a repeated value, put the original text in `milvus_values` and the Cloud replacement under the same key in `Variables.json`. For example, `endpoint` can replace a local address with `YOUR_CLUSTER_ENDPOINT`.
+- For a passage, reuse the [named block syntax](../../write/reuse-and-config/#customize-content-shared-with-milvus). Put the rule under `transforms` in the SDK’s `manual.yaml` using the shared page path. Store snippets in `content/`. For a Cloud-only page, edit its Markdown directly.
+
+## Review SDK updates
+
+When **write review approval** is required, ask a teammate with write access to approve the latest commit. Authors can’t approve their own work. A new push requires another review.
+
+### Verify an upstream update
+
+The daily [shared docs manual update](https://github.com/zilliztech/zdoc/actions/workflows/shared-docs-manual-update.yml) workflow stages changes for **one whole SDK manual** per PR. Choose the SDK group when promoting an upstream revision. The page IDs used for shared user guides don’t apply.
+
+**No update PR?** Check the [open PRs](https://github.com/zilliztech/zdoc/pulls) for your SDK group, including drafts. Then read the latest workflow summary for that group. It can show that no tracked pages changed or that a removed page blocked the update.
+
+The bot maintains `lock.yaml`. In this example, A is the current revision and B is the update.
+
+| Stage | `current` | `next` |
 | --- | --- | --- |
-| `schema_version` | Yes | Config schema version; always `1`. |
-| `source.dir` | Yes | Repository-relative folder in [milvus-io/web-content](https://github.com/milvus-io/web-content) that holds the upstream SDK Markdown files. |
-| `publish.manual` | Yes | Registered zdoc manual ID (`python`, `java`, `node`, `go`, `cpp`, or `rust`). |
-| `metadata` | Optional | Controls sidebar placement and metadata. Use a **module key** ending in `/` (`DataImport/`) to set `sidebar_position`, `title`, or `beta` for a whole category; use a **page key** ending in `.md` (`Client/CacheConfig.md`) to set `sidebar_position`, `description`, `keywords`, `beta`, `added_since`, `last_modified`, or `deprecate_since`. |
-| `exclude` | Optional | Lists upstream modules (trailing `/`) or individual `.md` files that do not apply to Zilliz Cloud and should not publish. |
-| `milvus_values` | Optional | Maps hardcoded open-source example strings (such as `http://localhost:19530` and `root:Milvus`) to keys in the sibling `Variables.json` file (such as `YOUR_CLUSTER_ENDPOINT` and `YOUR_CLUSTER_TOKEN`) for automatic replacement at build time. |
-| `cloud_pages` | Optional | Mounts Zilliz Cloud-only Markdown files from `content/` at a logical path relative to `source.dir`. Each entry requires `file:` and supports an optional `channel:` (`current`, `next`, or `retire-in-next`). |
-| `transforms` | Optional | Applies Cloud-only `add`, `replace`, or `remove` rules against Named blocks inside upstream pages. Uses the same syntax as [Named blocks and transforms](../../write/reuse-and-config/#named-blocks-and-transforms-shared-guides). Cannot target a page already declared in `cloud_pages` (edit its `content/` file directly instead). |
+| Before the update | A | A |
+| Update PR merged | A | B |
+| Promotion PR merged | B | B |
 
-## Daily workflows
+1. Check the update PR. New upstream pages start in `exclude`. Confirm Cloud support before removing an entry. If upstream removes a method that Cloud still publishes, resolve the blocking issue first.
+2. After merge, [check the Fetch result](../reference-overview/#follow-a-reference-update) for this SDK. On English UAT, confirm that `current` still uses A and `next` uses B. Check examples, new pages, and navigation.
+3. Run **shared docs manual update** on `master` with `mode` set to `promote`. Set `group` to the SDK folder name, such as `node` for Node.js. Confirm the bot’s PR sets `current` to the revision you tested.
+4. After the promotion PR merges, [verify the new build](../reference-overview/#check-the-generated-result). Confirm revision B in `current` on UAT before production approval. Check the live page after deployment.
 
-### Add or stage a Cloud-only SDK page
+### Review a Cloud-only proposal
 
-Some SDK methods exist only for Zilliz Cloud (for example, `MilvusClient.session`, `VolumeManager`, and Cloud bulk import helpers) and must never be contributed to open-source `milvus-io/web-content`.
+A discovery PR adds files to watch in `cloud-source.yaml`. A content PR proposes documentation. Check the signature, parameters, return value, and example against the SDK source.
 
-1. **Create the Markdown file under `content/`**: Add `shared-docs/<sdk>/content/<file>.md` on a same-repo branch in zdoc (for example, `shared-docs/rust/content/MilvusClientV2Session.md`).
-2. **Register it under `cloud_pages` in `manual.yaml`**: Map the desired published path to your file under `content/`. Add `channel: next` if the method is not yet launched on Production:
+For a PR with **How to adjudicate**, authorized reviewers can follow the [decision instructions](https://github.com/zilliztech/zdoc/blob/master/runbook/shared-docs-cloud-discovery.md#adjudicating-a-candidate-pr-pr-5-surfaces) to accept, defer, or reject items in a PR comment. Editing the PR body has no effect. Check the resulting files and registration before approving.
 
-   ```yaml
-   cloud_pages:
-     Client/MilvusClientV2Session.md:            # Published path in the SDK sidebar
-       file: MilvusClientV2Session.md            # File inside shared-docs/<sdk>/content/
-       channel: next                             # Optional: preview on UAT only before launch
-   ```
+## Verify translated SDK pages
 
-   Every file placed inside `shared-docs/<sdk>/content/` must be referenced by either `cloud_pages` or `transforms` in `manual.yaml`. Unregistered files fail CI (`--require-registered-content`) so drafted pages cannot become silent orphans.
-3. **Open a PR against `master` and merge**: Confirm `shared-docs-validate` passes, get review, and squash-merge. When an unreleased `channel: next` page is ready for Production, remove the `channel: next` line in a follow-up PR.
-
-### Sync upstream updates and promote to production
-
-Upstream edits in `milvus-io/web-content` move into Zilliz Cloud through the same two-stage UAT and Production gate as shared user guides, driven by [`shared-docs-manual-update.yml`](https://github.com/zilliztech/zdoc/actions/workflows/shared-docs-manual-update.yml):
-
-```text
-Starting state (UAT and production match)
-  current: A   <- live production
-  next:    A   <- English UAT
-
-        |  Stage 1: Review and merge daily update PR (moves next only)
-        v
-  current: A   <- production stays unchanged
-  next:    B   <- UAT previews the new web-content commit
-
-        |  Stage 2: Dispatch manual promote & merge Promotion PR (moves current)
-        v
-  current: B   <- production updates to B (triggers async zh-CN & ja-JP translation)
-  next:    B
-```
-
-1. **Review the daily `update` Draft PR (advances UAT `next`)**: Each day, automation checks each shared SDK manual against `web-content` and opens one Draft PR per changed manual on `master`:
-   - **Check newly added upstream pages**: Unreviewed additions are placed in `exclude` automatically so unsupported open-source APIs do not leak into Zilliz Cloud. To publish a new API on Zilliz Cloud, remove its path from `exclude` on the PR branch.
-   - **Check removed upstream pages**: If an upstream commit removes a page that Zilliz Cloud currently publishes, the workflow stops before staging and opens an adjudication issue so the removal is reviewed explicitly.
-   - **Preview new pages on UAT**: Any non-excluded page present at `next` but not yet at `current` automatically publishes as a whole-page UAT preview without hand-written `<NextChannel>` tags.
-2. **Promote verified UAT changes to Production (`current`)**: Once the updated SDK pages look right on English UAT, dispatch [`shared-docs-manual-update.yml`](https://github.com/zilliztech/zdoc/actions/workflows/shared-docs-manual-update.yml) manually with `mode: promote` and the target `group` (for example, `rust`). Review and squash-merge the resulting Promotion PR.
-
-### Review automated Cloud-only proposals
-
-To catch Cloud-only methods added by SDK engineers without manual tracking, zdoc watches upstream SDK source repositories using `cloud-source.yaml`:
-
-- **Watcher setup proposals**: When an SDK repository adds explicit Cloud markers (`Zilliz Cloud only`, `Zilliz Cloud-only`, or Java's `@zillizCloudOnly`) in files that are not yet watched, [`shared-docs-cloud-discovery.yml`](https://github.com/zilliztech/zdoc/actions/workflows/shared-docs-cloud-discovery.yml) opens a Draft PR adding watchers to `cloud-source.yaml` (without writing page content yet).
-- **Content draft proposals**: When watched SDK files change, [`shared-docs-cloud-pages-refresh.yml`](https://github.com/zilliztech/zdoc/actions/workflows/shared-docs-cloud-pages-refresh.yml) drafts or updates Markdown under `shared-docs/<sdk>/content/` and opens a Draft PR against `master`.
-
-When reviewing a Cloud proposal Draft PR:
-
-1. **Verify accuracy against the SDK source**: Check method names, parameter types, return values, and code examples in the staged `content/` diff.
-2. **Apply your decision**: Either edit the Markdown directly on the PR branch, or (if your GitHub handle is in the adjudication allowlist) post a **PR comment** using the structured reply block (`accept`, `reject`, or `defer`) shown in the PR description. The [`shared-docs-proposals-adjudicate.yml`](https://github.com/zilliztech/zdoc/actions/workflows/shared-docs-proposals-adjudicate.yml) workflow applies your choices on the branch and registers accepted new pages in `manual.yaml` automatically.
-3. **Verify CI and merge**: Confirm `shared-docs-validate` is green and every file in `content/` is registered in `manual.yaml`, then squash-merge to `master`.
-
-:::note[Deeper discovery runbook]
-For local `cloud-discover` commands, lexicon updates, and exited-group configuration, see [`runbook/shared-docs-cloud-discovery.md`](https://github.com/zilliztech/zdoc/blob/master/runbook/shared-docs-cloud-discovery.md) in zdoc.
-:::
-
-## How Chinese and Japanese translations update
-
-Writers do not maintain Chinese (`zh-CN`) or Japanese (`ja-JP`) source files for Milvus SDK references on `master`:
-
-- After English SDK updates publish to `dev`, the hourly translation pipeline detects changed pages and dispatches `zh-CN` and `ja-JP` machine translation runs automatically.
-- For Chinese SDK pages (`content/zh-CN/reference/api/<sdk>/`), the pipeline automatically adapts Global endpoints and regions into China formats while preserving placeholders such as `YOUR_CLUSTER_ENDPOINT`.
-- Never hand-edit or delete files under `content/zh-CN/reference/api/` or `i18n/ja-JP/` on `master`; always fix source wording in `web-content` or `shared-docs/<sdk>/content/` so translations regenerate cleanly.
+After English generation, check Chinese and Japanese separately. Translation can finish later. Compare method names, code, placeholders, and regional endpoints. Fix shared source errors upstream. For a translation error, report both URLs and the expected text.

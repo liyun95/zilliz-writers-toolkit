@@ -1,0 +1,184 @@
+---
+title: Troubleshooting
+description: Find a preview, pull request, or publication problem by symptom or error code and check what to do next.
+---
+
+import QuickLookup from '../../../components/QuickLookup.astro';
+import PageCheck from '../../../components/PageCheck.astro';
+
+Choose a symptom, track a merged PR, or look up an error code.
+
+<QuickLookup />
+
+## I can’t preview or push my changes
+
+<details class="ts-item" id="the-local-preview-is-wrong">
+<summary>My preview still shows the old content.</summary>
+
+Check the language, manual, and view first. Local previews default to `current`. Switch to `next` for staged changes.
+
+Look for your edit in the generated page. If it’s missing, regenerate from the [source you edited](../../get-started/routing-map/#find-the-editable-source). If it’s there, check the running site, port, and URL.
+
+</details>
+
+<details class="ts-item" id="start-preview">
+<summary>The local site won’t start.</summary>
+
+Read the first terminal error. If it says publication state is missing, a clean `master` checkout may lack required inputs. Use the [local build instructions](https://github.com/zilliztech/zdoc/blob/master/README.md#local-development-and-builds) to prepare the site before changing the guide.
+
+</details>
+
+<details class="ts-item" id="push-and-image-upload-errors">
+<summary>Git rejected my push.</summary>
+
+For `non-fast-forward`, save your work and compare the remote branch with your local copy. The [image bot](../../write/images-and-screenshots/#review-the-image-bots-changes) may have rewritten the branch. Sync only after you understand the changes. If the history is unexpected, ask a maintainer before pushing again.
+
+</details>
+
+## A pull request check failed
+
+Open **Checks** on the latest commit. Find the first error that names your page or file.
+
+<details class="ts-item" id="markup-errors">
+<summary>Markdown, links, and components</summary>
+
+| Error | What to check |
+| --- | --- |
+| MDX parser error | Check the preceding code fence, unclosed tags, and literal angle brackets. In an override, check [component support](../../write/reuse-and-config/#override-file-support). |
+| Broken link or anchor | Open the [target page](../../write/markdown-and-links/#link-to-other-documentation) in the same manual and view. Check the path and heading ID. |
+
+</details>
+
+<details class="ts-item" id="image-errors">
+<summary>Images and screenshots</summary>
+
+| Error | What to check |
+| --- | --- |
+| `CLOUD_LOCAL_IMAGE_FORBIDDEN` | Read the path in the error. Check that the file is in the PR and the path resolves. Then check the [bot update](#missing-image-update). |
+| `CLOUD_FORK_IMAGE_OFFLOAD_UNSUPPORTED` | The bot cannot write back to a fork. Ask a maintainer to help move the change to a branch inside zdoc. |
+| `CLOUD_UNTRUSTED_IMAGE_URL` | Replace the external URL using the [supported image workflow](../../write/images-and-screenshots/#add-or-replace-an-image). |
+
+</details>
+
+<details class="ts-item" id="sidebar-errors">
+<summary>Sidebar and page configuration</summary>
+
+| Error | What to check |
+| --- | --- |
+| `TOC_PAGE_NOT_FOUND` | The TOC points to a missing page. Check the ID and source folder for that language. |
+| `TOC_ORPHAN_PAGE` | The source has no TOC entry. [Add the page](../sidebar-navigation/#add-pages-and-groups) to the correct section if it belongs in the sidebar. |
+| `TOC_TARGET_EXCEEDS_PAGE` | Compare the entry’s targets with its parents and the page’s [supported manuals](../sidebar-navigation/#how-sidebar-defaults-work). |
+| `TOC_DUPLICATE_SLUG` | Compare the two locations in the error. If the second entry is a shortcut, use a link instead of a second primary entry. |
+| `TOC_LINK_TARGET_UNRESOLVED` | Check the shortcut’s page ID or URL and anchor in the affected manual. |
+
+</details>
+
+<details class="ts-item" id="shared-errors">
+<summary>Shared guides and transforms</summary>
+
+| Error | What to check |
+| --- | --- |
+| `LINE_NOT_FOUND` | Compare the [transform target](../../write/reuse-and-config/#customize-content-shared-with-milvus) with the text in each pinned revision it applies to. |
+| `LINE_AMBIGUOUS` | Narrow the match so it identifies one occurrence in the target code block. |
+| `LOCK_FORK_PR` | The lock bot needs a branch inside zdoc. Ask a maintainer to help move the PR. |
+| `PIN_OFF_BRANCH` | Send the page ID and revision to the shared guide maintainer. Leave `lock.yaml` to the bot. |
+
+</details>
+
+<details class="ts-item" id="feature-and-channel-conflicts">
+<summary>Features and release channels</summary>
+
+| Error | What to check |
+| --- | --- |
+| `FEATURE_UNKNOWN_ID` | Check the [declaration](../feature-based-releases/#create-a-feature), site scope, and IDs in `depends_on`. |
+| `FEATURE_ID_FILENAME_MISMATCH` | Match the declared ID to the filename without `.yaml`. |
+| `FEATURE_TAG_ORDER_INVALID` | Check that manual filters open and close inside the feature. |
+| `FEATURE_NESTING_FORBIDDEN` | Separate the feature blocks. Keep each one outside the others. |
+| `FEATURE_DEPENDENCY_ORDER_INVALID` | Release prerequisites first. Before withdrawing a feature, check for released dependents. |
+| `FEATURE_DEPENDENCY_CYCLE` | Follow the IDs in the error and remove the circular dependency. |
+| `TOC_CHANNEL_AMBIGUOUS` | Use only one of `feature`, `retired_by`, or `channel` per entry. Match feature bindings across placements and omit `nav_only` for feature bindings. |
+| `CLOUD_SOURCE_RAW_NEXT_CHANNEL_FORBIDDEN` | Check for legacy channel tags or code directives alongside feature blocks. Compare both views before migrating. |
+| `RETIRE_IN_NEXT_WITH_NEXT_CHANNEL` | Resolve pending feature blocks, channel tags, and code directives before [retiring the page](../release-channels/#retire-a-page). |
+
+</details>
+
+<details class="ts-item" id="translation-errors">
+<summary>Chinese translations</summary>
+
+In `localized-docs-validate`, check the failing step. For **Check translation approval**, see [approval after a new commit](#translation-approval). For missing English source, check the source ID and manual in `page.yaml`. Leave `.baseline.json` to the bot.
+
+</details>
+
+<details class="ts-item" id="api-and-sdk-references">
+<summary>API references</summary>
+
+Find the first error that names a spec, mapping, or example. Identify the [reference source](../reference-overview/) and send the error, language, and affected URL to the reference maintainer. Leave generated files untouched.
+
+</details>
+
+## Automation didn’t work as expected
+
+<details class="ts-item" id="missing-image-update">
+<summary>The image bot didn’t update my PR.</summary>
+
+Check the [bot summary](../../write/images-and-screenshots/#review-the-image-bots-changes) for the latest commit. If the branch changed, the bot can skip an older run. Check [image errors](#image-errors) if local paths remain after processing.
+
+</details>
+
+<details class="ts-item" id="shared-revision">
+<summary>A shared guide still uses an older Milvus revision.</summary>
+
+Compare the expected Milvus revision with [the two pins](../shared-guides/#how-updates-from-milvus-reach-zilliz-cloud). If only `next` has it, verify that view before [promotion](../promote-shared-guides/). If neither does, check the latest sync PR for the page.
+
+</details>
+
+<details class="ts-item" id="promotion-result">
+<summary>Shared Guides promotion didn’t open a PR.</summary>
+
+For a Milvus SDK, [check the SDK update run](../sdk-references/#verify-an-upstream-update).
+
+For a shared guide, compare **Requested pages**, **Promoted Pages**, and the notices in the [run summary](../promote-shared-guides/#preview-the-promotion).
+
+| Result | What to do |
+| --- | --- |
+| `preview-only` | Dry Run was on. Review the proposed changes. |
+| `noop` | No page qualified. Read the notices even if the run passed. |
+| `paused` | Resolve the reported blocker before continuing. |
+| `prepared` | Check `authenticate_publication` and the PR creation step. |
+
+`PROMOTE_PAGE_NOT_FOUND` means the page was absent from the UAT preview. Verify the page ID and build. For `PROMOTE_NOTHING_TO_DO`, check whether the pins already match. For `PROMOTE_PAGE_BLOCKED`, compare the reported reason with the [promotion requirements](../promote-shared-guides/#when-to-promote-a-shared-guide).
+
+</details>
+
+<details class="ts-item" id="uat-verification">
+<summary>Shared Guides promotion couldn’t verify UAT.</summary>
+
+If `authenticate_publication` failed, send the run link and page IDs to the release owner. Ask them to [verify the English UAT deployment](https://github.com/zilliztech/zdoc/blob/master/runbook/shared-guides-generation.md#publish-english-uat-evidence). If the build changed, check the pages again and repeat the dry run.
+
+</details>
+
+<details class="ts-item" id="translation-pr">
+<summary>I didn’t get a Chinese translation PR.</summary>
+
+Confirm the English output reached `dev`. Look for an existing PR for the page. Check the [translation mode](../chinese-guides/#manage-translation-updates) and the latest [scheduled run](https://github.com/zilliztech/zdoc/actions/workflows/translate-zh-guides.yml). An unchanged source, a pause, or a deferred review can explain why there’s no new PR.
+
+</details>
+
+<details class="ts-item" id="translation-approval">
+<summary>The translation check failed after approval.</summary>
+
+Check whether the reviewer approved the latest commit. A later edit requires [fresh approval](../chinese-guides/#approve-the-translation) from a reviewer with write access. If the reviewer requested changes, address the feedback first.
+
+</details>
+
+If a job reports `REMOTE_STATE_UNKNOWN`, stop. Ask the workflow maintainer to confirm what reached the remote before anyone retries the write.
+
+## The published page is missing or incorrect
+
+**If preview content is public, notify the release owner immediately.** Record the public URL even if you don’t know which build is live.
+
+<PageCheck />
+
+**Need help?** Contact a documentation maintainer for content or configuration issues, a workflow maintainer for automation failures, or the release owner for deployments.
+
+Include the page ID, URL, language, manual, view, and PR or run link. Describe what you expected, what you saw, and the last step you verified. Share private build details only in an internal channel.

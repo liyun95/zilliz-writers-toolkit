@@ -1,4 +1,5 @@
 ---
+import { chapters, chapterFor, handbookPath } from '../handbook/catalog.mjs';
 import config from 'virtual:starlight/user-config';
 import LanguageSelect from 'virtual:starlight/components/LanguageSelect';
 import Search from 'virtual:starlight/components/Search';
@@ -9,14 +10,7 @@ import ThemeSelect from 'virtual:starlight/components/ThemeSelect';
 const shouldRenderSearch =
   config.pagefind || config.components.Search !== '@astrojs/starlight/components/Search.astro';
 
-const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const pathname = Astro.url.pathname;
-
-const navSections = [
-  { label: 'Get started', href: `${base}/get-started/writer-walkthrough/`, prefix: `${base}/get-started/` },
-  { label: 'Workflows', href: `${base}/workflows/shared-guides/`, prefix: `${base}/workflows/` },
-  { label: 'Write', href: `${base}/write/markdown-and-links/`, prefix: `${base}/write/` },
-];
+const current = chapterFor(Astro.locals.starlightRoute.entry.id);
 ---
 
 <div class="zwt-header">
@@ -24,11 +18,11 @@ const navSections = [
     <div class="title-wrapper sl-flex"><SiteTitle /></div>
     <nav class="zwt-top-nav" aria-label="Primary sections">
       {
-        navSections.map((item) => {
-          const isActive = pathname.startsWith(item.prefix);
+        chapters.map((item) => {
+          const isActive = current === item;
           return (
             <a
-              href={item.href}
+              href={handbookPath(item.items[0].slug + '/')}
               class:list={['zwt-top-nav-link', { 'is-active': isActive }]}
               aria-current={isActive ? 'true' : undefined}
             >
@@ -62,7 +56,7 @@ const navSections = [
   .zwt-header-left {
     display: flex;
     align-items: center;
-    gap: 1.75rem;
+    gap: 1rem;
     min-width: 0;
   }
 
@@ -76,10 +70,10 @@ const navSections = [
   .zwt-top-nav {
     display: none;
     align-items: center;
-    gap: 0.35rem;
+    gap: 0.15rem;
   }
 
-  @media (min-width: 56rem) {
+  @media (min-width: 78rem) {
     .zwt-top-nav {
       display: flex;
     }
@@ -87,9 +81,9 @@ const navSections = [
 
   .zwt-top-nav-link {
     position: relative;
-    padding: 0.4rem 0.7rem;
+    padding: 0.4rem 0.5rem;
     border-radius: 0.35rem;
-    font-size: 0.875rem;
+    font-size: 0.84rem;
     font-weight: 500;
     color: var(--sl-color-gray-3);
     text-decoration: none;

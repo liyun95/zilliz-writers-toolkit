@@ -1,18 +1,12 @@
 ---
-const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+import LegacyLinks from './LegacyLinks.astro';
+import { chapterFor, handbookPath } from '../handbook/catalog.mjs';
+
 const entry = Astro.locals.starlightRoute.entry;
 const id = entry.id;
 const isSplash = entry.data.template === 'splash';
-const mdHref = id === '' || id === 'index' ? `${base}/llms.txt` : `${base}/${id}.md`;
-
-const sectionMeta: Record<string, { label: string; href: string }> = {
-  'get-started': { label: 'Get started', href: `${base}/get-started/writer-walkthrough/` },
-  write: { label: 'Write', href: `${base}/write/markdown-and-links/` },
-  workflows: { label: 'Workflows', href: `${base}/workflows/shared-guides/` },
-};
-
-const topKey = id.split('/')[0] ?? '';
-const section = sectionMeta[topKey];
+const mdHref = handbookPath(id + '.md');
+const section = chapterFor(id);
 ---
 
 {
@@ -22,9 +16,9 @@ const section = sectionMeta[topKey];
     <div class="zwt-page-header">
       {section && (
         <nav class="zwt-breadcrumb" aria-label="Breadcrumb">
-          <a href={`${base}/`}>Toolkit</a>
+          <a href={handbookPath()}>Toolkit</a>
           <span class="zwt-breadcrumb-sep" aria-hidden="true">›</span>
-          <a href={section.href}>{section.label}</a>
+          <a href={handbookPath(section.items[0].slug + '/')}>{section.label}</a>
           <span class="zwt-breadcrumb-sep" aria-hidden="true">›</span>
           <span>{entry.data.title}</span>
         </nav>
@@ -34,6 +28,8 @@ const section = sectionMeta[topKey];
         <button
           type="button"
           class="zwt-copy-btn"
+          data-reader-only
+          data-pagefind-ignore
           data-copy-md
           data-md-href={mdHref}
           title="Copy page as clean Markdown for your AI agent"
@@ -45,11 +41,14 @@ const section = sectionMeta[topKey];
           <span>Copy page</span>
         </button>
       </div>
+      <LegacyLinks slug={id} />
     </div>
   )
 }
 
 <script>
+  import '../scripts/reading';
+
   document.querySelectorAll<HTMLButtonElement>('[data-copy-md]').forEach((btn) => {
     btn.addEventListener('click', async () => {
       const href = btn.dataset.mdHref;

@@ -1,0 +1,181 @@
+---
+import data from './code-preview-data.json';
+const { mode } = Astro.props as { mode: 'languages' | 'manuals' };
+const variants = data[mode];
+const title = mode === 'languages' ? 'Example language tabs' : 'Code in each manual';
+---
+
+<figure class="not-content switch-code" aria-label={title}>
+  <div class="tools">
+    <div
+      data-handbook-tabs
+      data-reader-only
+      data-pagefind-ignore
+      role="tablist"
+      aria-label={mode === 'languages' ? 'Choose a language' : 'Choose a manual'}
+    >
+      {
+        variants.map(([label], i) => (
+          <button
+            type="button"
+            role="tab"
+            id={mode + '-tab-' + i}
+            aria-selected={i === 0 ? 'true' : 'false'}
+            aria-controls={mode + '-code-' + i}
+            tabindex={i === 0 ? 0 : -1}
+          >
+            {label}
+          </button>
+        ))
+      }
+    </div>
+    <button
+      type="button"
+      class="copy-snippet"
+      data-reader-only
+      data-pagefind-ignore
+      aria-label="Copy displayed code"
+    >
+      <svg
+        width="15"
+        height="15"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.7"
+        aria-hidden="true"
+        ><rect x="9" y="9" width="13" height="13" rx="2"></rect><path
+          d="M15 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h1"></path></svg
+      ><span aria-live="polite">Copy</span>
+    </button>
+  </div>
+  {
+    variants.map(([label, code, output], i) => (
+      <div role="tabpanel" aria-labelledby={mode + '-tab-' + i} id={mode + '-code-' + i} tabindex="0">
+        <p class="export-only"><strong>{label}</strong></p>
+        <pre><code class={label === 'NodeJS' ? 'language-js' : 'language-python'}>{code.trimEnd()}</code></pre>
+        <div class="output">
+          <span>Output</span> <samp>{output}</samp>
+        </div>
+      </div>
+    ))
+  }
+</figure>
+<script>
+  for (const fig of document.querySelectorAll<HTMLElement>('.switch-code')) {
+    const copy = fig.querySelector<HTMLButtonElement>('.copy-snippet')!;
+    const status = copy.querySelector('span')!;
+    let timer = 0;
+    fig.addEventListener('focusin', (e) => {
+      if ((e.target as HTMLElement).matches('[role=tab]')) status.textContent = 'Copy';
+    });
+    copy.onclick = async () => {
+      const code = fig.querySelector('div[role=tabpanel]:not([hidden]) code')!;
+      try {
+        await navigator.clipboard.writeText(code.textContent || '');
+        status.textContent = 'Copied';
+      } catch {
+        const selection = window.getSelection();
+        const range = document.createRange();
+        range.selectNodeContents(code);
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+        status.textContent = 'Selected';
+      }
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        status.textContent = 'Copy';
+      }, 1600);
+    };
+  }
+</script>
+<style>
+  .switch-code {
+    margin: 1rem 0 1.5rem;
+    border: 1px solid var(--sl-color-hairline);
+    border-radius: 7px;
+    background: var(--sl-color-bg);
+    color: var(--sl-color-white);
+    font: 400 0.93rem/1.5 var(--sl-font);
+    overflow: hidden;
+  }
+  .tools,
+  [role='tablist'],
+  .copy-snippet,
+  .output {
+    display: flex;
+    align-items: center;
+  }
+  .tools {
+    justify-content: space-between;
+    border-bottom: 1px solid var(--sl-color-hairline);
+    padding: 0 0.8rem 0 0.55rem;
+  }
+  button {
+    font: inherit;
+    font-weight: 600;
+    border: 0;
+    background: none;
+    color: var(--sl-color-gray-2);
+    cursor: pointer;
+  }
+  [role='tab'] {
+    border-bottom: 3px solid transparent;
+    padding: 0.7rem 0.75rem;
+  }
+  [aria-selected='true'] {
+    border-color: currentColor;
+    color: var(--sl-color-text-accent);
+  }
+  .copy-snippet {
+    gap: 0.4rem;
+    font: 500 0.8rem var(--sl-font);
+    border: 1px solid var(--sl-color-hairline);
+    padding: 0.38rem 0.6rem;
+    border-radius: 5px;
+  }
+  button:hover {
+    color: var(--sl-color-text-accent);
+    background: var(--zwt-surface-subtle);
+  }
+  .switch-code pre,
+  .output {
+    margin: 0;
+    padding: 0.9rem 1rem;
+  }
+  .switch-code pre {
+    white-space: pre-wrap;
+    background: var(--zwt-surface-subtle);
+    border: none;
+    overflow-wrap: anywhere;
+  }
+  .switch-code code,
+  .switch-code samp {
+    font: 400 0.88rem/1.65 var(--sl-font-mono);
+    color: var(--sl-color-white);
+    background: none;
+    padding: 0;
+  }
+  .output {
+    gap: 1rem;
+    border-top: 1px solid var(--sl-color-hairline);
+    font: 500 0.8rem/1.5 var(--sl-font);
+    color: var(--sl-color-gray-2);
+    padding-block: 0.7rem;
+  }
+  :focus-visible {
+    outline: 2px solid var(--sl-color-text-accent);
+    outline-offset: -3px;
+  }
+  @media (max-width: 460px) {
+    [role='tab'] {
+      padding-inline: 0.5rem;
+    }
+    .switch-code code {
+      font-size: 0.82rem;
+    }
+    .tools {
+      padding-inline: 0.35rem 0.6rem;
+    }
+  }
+</style>

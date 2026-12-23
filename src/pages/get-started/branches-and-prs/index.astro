@@ -1,0 +1,23 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { branchGuide } from '../../../handbook/legacy-links.mjs';
+
+const { title, summary, primary, reviews } = branchGuide(import.meta.env.BASE_URL);
+---
+
+<StarlightPage
+  frontmatter={{
+    title,
+    pagefind: false,
+    tableOfContents: false,
+    prev: false,
+    next: false,
+    head: [{ tag: 'meta', attrs: { name: 'robots', content: 'noindex' } }],
+  }}
+>
+  <p>{summary} <a href={primary.href}>{primary.label}</a>.</p>
+  <h2>Review a bot’s changes</h2>
+  <ul>
+    {reviews.map(({ label, href }) => <li><a href={href}>{label}</a></li>)}
+  </ul>
+</StarlightPage>

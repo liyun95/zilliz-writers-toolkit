@@ -1,72 +1,95 @@
 ---
-title: Where is my change?
-description: Read a Guides release from a page title or PR, find the last verified step, and give the team a useful status update.
+title: Open a PR and track publication
+description: Preview your guide, submit a pull request, and check when readers can see the change.
 ---
 
-Start with **what changed and who can see it**. A title, a PR link and a sentence about the reader’s experience tell your team more than a commit ID alone.
+Choose how to release your guide before opening a pull request (PR). If it already merged, [check publication status](#check-publication-status).
 
-## Write a status update
+## Choose a release path
 
-Here’s a point-in-time example from [zilliztech/zdoc PR #2632](https://github.com/zilliztech/zdoc/pull/2632). It describes the generated output and makes no claim about today’s deployment.
+| What needs to go live? | Where to start |
+| --- | --- |
+| A routine change, including a Cloud override | [Prepare your changes](#prepare-your-changes). Keep the existing release settings. |
+| A newer Milvus revision in a shared guide | [Promote shared guides](../promote-shared-guides/) |
+| Content tied to a product launch | [Release docs by feature](../feature-based-releases/) |
+| A page or group on its own schedule | [Publish and retire pages](../release-channels/) |
 
-> **Analyze Cost · English · SaaS and BYOC**
->
-> Removed the outdated public preview notice for Query Daily Usage. Both [generated guides](https://github.com/zilliztech/zdoc/actions/runs/51219780045) have the correction. User acceptance testing (UAT) and production still need a page check.
->
-> **Next** · The writer will confirm the version on UAT, then check the REST API section in both manuals.
+A feature can control when a shared page appears. If it also needs a new Milvus revision, [check promotion eligibility](../promote-shared-guides/#when-to-promote-a-shared-guide) first.
+
+## Prepare your changes
+
+Review the diff and confirm [which repository owns the source](../../get-started/routing-map/#find-the-editable-source).
+
+| What changed | Target branch |
+| --- | --- |
+| Text or code shared with Milvus | [milvus-io/milvus-docs](https://github.com/milvus-io/milvus-docs) · `v3.0.x` |
+| Cloud overrides, Cloud-only guides, Chinese guides, navigation, or release settings | [zilliztech/zdoc](https://github.com/zilliztech/zdoc) · `master` |
+
+Use a branch inside zdoc so bots can update shared guide revisions and upload local images. Automation publishes generated pages to `dev`.
+
+## Preview your changes
+
+One build can contain two views. **Current** shows the content selected for release. **Next** also reflects upcoming additions, replacements, and removals.
+
+<div class="not-content view-map" role="group" aria-label="Views and environments">
+<div><strong>What content do you see?</strong> <span>Current or next</span></div>
+<div><strong>Where do you check it?</strong> <span>UAT for testing or production for readers</span></div>
+</div>
+
+The deployment selects the view. Confirm which view you’re checking on the user acceptance testing (UAT) site.
+
+A diff usually suffices for a wording fix. For larger changes, have your agent regenerate the affected pages and share local links with the language, manual, view, and any unverified items.
+
+Open each link and [check for your latest edit](../troubleshooting/#the-local-preview-is-wrong). If the site won’t start, [check the build inputs](../troubleshooting/#start-preview).
+
+- **Page content.** Try any tabs or code examples you changed. Verify new screenshots after the [image bot](../../write/images-and-screenshots/#review-the-image-bots-changes) updates the PR.
+- **Navigation.** Open the page from the sidebar and by its direct URL.
+- **Visibility.** Local sites default to `current`. For staged changes, check `next` too.
+
+For example, a SaaS-only step staged for preview should appear in just one view.
+
+| Manual | Current | Next |
+| --- | --- | --- |
+| SaaS | Original steps | “Choose a region” appears once |
+| BYOC | Original steps | Original steps |
+
+## Open and review a pull request
+
+Describe the reader impact, link to the affected pages, and flag anything you couldn’t verify.
+
+> I checked both English manuals locally in `next`. Only SaaS shows the new “Choose a region” step. I still need to verify `current`.
+
+Request review. If a bot pushes a commit, recheck the diff, including [shared revisions](../shared-guides/#how-updates-from-milvus-reach-zilliz-cloud) and [translations](../chinese-guides/#approve-the-translation). Merge once the latest commit passes the required [checks](../troubleshooting/#a-pull-request-check-failed) and receives approval.
+
+## Check publication status
+
+Check each site and manual separately. For APIs, SDKs, and tools, [follow the reference workflow](../reference-overview/#follow-a-reference-update).
+
+| Status | What confirms it |
+| --- | --- |
+| Merged | The target branch contains the edit. For a Milvus change, check [which revision zdoc selected](../shared-guides/#how-updates-from-milvus-reach-zilliz-cloud). |
+| Generated | The [sync run](https://github.com/zilliztech/zdoc/actions/workflows/sync-master-tooling-to-dev.yml) included the merge. The generated page on `dev` contains the edit. |
+| On UAT, checks pending | The release owner confirms the build and view. Page checks are still open. |
+| Verified on UAT | You checked each required view and manual. Only the intended changes appear. |
+| Live | The approved build is in production. You verified the change at the public URL. |
+
+**After a release PR merges, verify the new build before production approval.** Confirm the change in `current` and check that pending changes remain in `next` only. If UAT shows only `next`, leave the `current` check pending and ask the release owner for access to that view on the same build.
 
 <details>
-<summary>Evidence for this example</summary>
+<summary>Which revision should the release owner check?</summary>
 
-- [Source PR](https://github.com/zilliztech/zdoc/pull/2632/files) merged to `master`. The [source version](https://github.com/zilliztech/zdoc/commit/557e964e6242650f7d784df8b7582df0d3ff745f) identifies the reviewed inputs.
-- [English pages](https://github.com/zilliztech/zdoc/commit/47258e249f9e260e50182caa3c37977e3d08885c) were written to `dev` before the [final publication revision](https://github.com/zilliztech/zdoc/commit/d49e82cec5b20a083670754a06c37f01121eab1d). Both can be correct for one run.
-- The revision at the tip of a branch can move again after a tool sync or another publication. Check the actual page in the deployed version.
+1. A sync can include several PRs. Confirm that the selected `master` revision includes your merge.
+2. In the run’s `guides-git-publication-<run_id>-<run_attempt>` artifact, open `publication.json`. Look for `status: published` and a commit for the site you changed (`en_commit_sha` or `zh_commit_sha`). Check the page at that commit.
+3. Share `result_sha` with the release owner to compare with the deployed build. It can differ from the site commit and the latest `dev` revision.
+
+If the site was skipped or the record is missing, report the last step you confirmed. A successful sync alone doesn’t prove that the guide changed.
 
 </details>
 
-Copy this into your team’s update. Omit irrelevant lines. Use **unknown** for a missing check and **not applicable** for a manual or view outside the scope.
+If the [published page looks wrong](../troubleshooting/#published-check), compare the build, manual, and view.
 
-```text
-[Page title] · [language and manuals] · [last verified step]
-Change: [one sentence about what readers will see] · [PR link]
-Generated: [which page copies changed] · [run link]
-UAT: [view, observed text or missing evidence]
-Production: [view, observed text or missing evidence]
-Next: [who will do what, and what would unblock it]
-Checked: [date, time and time zone]
-```
+## Share a status update
 
-Keep exact revisions, page receipts, build numbers and image digests in a private evidence section. Never attach credentials or raw internal logs to a public PR.
+Report the last verified step and who will follow up.
 
-## Find the last verified step
-
-For a Git-managed guide, work down the table. Stop at the first result you cannot verify. A tick on one row does not establish the next.
-
-| What you can verify | What to report | Next action |
-| --- | --- | --- |
-| The PR is open or the latest bot commit still needs review | **In review** | Writer and reviewer check the latest diff, manuals, navigation and required checks. |
-| The PR merged to `master` | **Merged, waiting for generation** | Find the [sync run](https://github.com/zilliztech/zdoc/actions/workflows/sync-master-tooling-to-dev.yml) that actually includes the merge. It may pick up several PRs. |
-| The run wrote the expected site and page to `dev` | **Generated** | Check the [site publication record](../../get-started/branches-and-prs/#find-the-published-revision) and generated text. Confirm which version UAT serves. |
-| The intended revision is running on UAT | **On UAT, checks pending** | Open each affected manual from its sidebar and by URL. Check the expected text, examples, images, links and content that must stay hidden. |
-| The relevant views and pages passed on that candidate | **UAT verified** | Record the checks. The release owner handles separate approval and deployment of the verified image. |
-| Production runs the approved image and the live pages match | **Live** | Share the page links and the time checked. Name any outstanding language or manual separately. |
-
-A successful tooling sync can leave the last Guides publication unchanged. A translation or a reference update can advance `dev` without touching this guide. If a site was skipped or the receipt is missing, check the [run details](../troubleshooting/#after-merge) before reporting a new publication.
-
-## Read the evidence yourself
-
-1. **Start with the PR.** Record the title, merged change and expected URL. In the sync summary, verify that the selected source version contains the merge. A later change may also have edited the same page.
-2. **Match the site.** Check the site-specific commit and page output, then keep the run’s final revision. If a page appears in two manuals, verify each copy. A new English publication gives no guarantee about translation.
-3. **Read the deployment history you can access.** Use the intended site and environment. Match the source revision, successful deployment stage and deployed image digest. Check the running site’s build information independently. A past build can be superseded or rolled back. Compare a site artifact hash with another site artifact hash, and an image digest with another image digest.
-4. **Check what the reader sees.** UAT usually shows `next` and production shows `current`. Those are views of a site. They can differ even when the same image is running. For a feature release, check both views on the **same candidate**. If one view is inaccessible, say which one.
-
-When access or evidence is missing, ask the release owner for the specific missing piece. Include the PR, site, page and last confirmed result. Keep the investigation read-only.
-
-## Know when to stop
-
-- **UAT still runs an older version.** Keep the generated result and report the mismatch. A second content PR will not update the running site.
-- **A Shared pin is pending.** Follow the [authenticated promotion workflow](../shared-guides/#promote-a-verified-pin). Browser checks and a build number alone cannot authorize promotion.
-- **A feature changes stage.** Rebuild and repeat the [feature acceptance checks](../feature-based-releases/#release-one-feature-or-withdraw-it). Approval for a preview does not cover the new candidate.
-- **A write has an unknown outcome.** Stop and use [the recovery guidance](../troubleshooting/#after-merge). Do not retry publication or edit generated files by hand.
-
-For a guided example, open [From edit to live page](../../get-started/writer-walkthrough/). For an API or SDK change, use the [reference workflow](../reference-overview/) to identify its own build and publication evidence.
+> I verified “Choose a region” in English SaaS `next` on UAT. BYOC is unchanged. I’m waiting for the release owner to confirm how to check `current` on this build.

@@ -1,0 +1,125 @@
+---
+import { handbookPath } from '../handbook/catalog.mjs';
+const entries = [
+  ['Track a merged guide PR', 'workflows/release-status/#check-publication-status'],
+  ['Track a merged reference PR', 'workflows/reference-overview/#follow-a-reference-update'],
+  ['My preview is out of date', 'the-local-preview-is-wrong'],
+  ['Git rejected my push', 'push-and-image-upload-errors'],
+  ['A PR check failed', 'a-pull-request-check-failed'],
+  ['The image bot didn’t respond', 'missing-image-update'],
+  ['No translation PR appeared', 'translation-pr'],
+  ['No Shared Guides promotion PR', 'promotion-result'],
+  ['UAT verification failed', 'uat-verification'],
+  ['The live page looks wrong', 'published-check'],
+];
+---
+
+<div class="ts-lookup not-content" id="quick-lookup">
+  <div class="ts-head">
+    <strong>Quick lookup</strong>
+    <div class="ts-find" data-reader-only data-pagefind-ignore>
+      <svg
+        width="17"
+        height="17"
+        viewBox="0 0 20 20"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.65"
+        aria-hidden="true"><circle cx="8.4" cy="8.4" r="6"></circle><path d="m13 13 5 5"></path></svg
+      >
+      <input
+        type="search"
+        placeholder="Find an error code"
+        aria-label="Find an error code"
+        autocomplete="off"
+        spellcheck="false"
+        aria-controls="ts-results"
+      />
+    </div>
+  </div>
+  <div class="ts-links">
+    {
+      entries.map(([name, id]) => (
+        <a href={handbookPath(id.startsWith('workflows/') ? id : 'workflows/troubleshooting/#' + id)}>
+          {name}
+          <span data-reader-only aria-hidden="true">
+            →
+          </span>
+        </a>
+      ))
+    }
+  </div>
+  <div id="ts-results" hidden aria-live="polite"></div>
+</div>
+<script>
+  const box = document.querySelector<HTMLInputElement>('.ts-find input')!;
+  const list = document.getElementById('ts-results')!;
+  const menu = document.querySelector<HTMLElement>('.ts-links')!;
+  const groups = Array.from(document.querySelectorAll<HTMLDetailsElement>('.ts-item'));
+  const codes = groups.flatMap((d) =>
+    Array.from(d.querySelectorAll('code'))
+      .filter((c) =>
+        /^(?:[A-Z]+_[A-Z_]+|non-fast-forward|localized-docs-validate|authenticate_publication|preview-only|noop|paused|prepared)$/.test(
+          c.textContent!.trim(),
+        ),
+      )
+      .map((c) => ({ d, c, label: c.textContent!.trim() })),
+  );
+  const remote = Array.from(document.querySelectorAll<HTMLElement>('.sl-markdown-content p code')).find(
+    (c) => c.textContent === 'REMOTE_STATE_UNKNOWN',
+  );
+  if (remote && remote.parentElement) {
+    remote.parentElement.id = 'unknown-remote';
+    codes.push({ d: remote.parentElement as HTMLDetailsElement, c: remote, label: remote.textContent! });
+  }
+  function clearMarks() {
+    document.querySelectorAll('.ts-match').forEach((el) => el.classList.remove('ts-match'));
+  }
+  function lookup() {
+    const query = box.value.trim().toLowerCase().replace(/\s+/g, '_');
+    clearMarks();
+    list.replaceChildren();
+    menu.hidden = !!query;
+    list.hidden = !query;
+    if (!query) return;
+    const matches = codes.filter(({ label }) => label.toLowerCase().includes(query));
+    for (const { d, c, label } of matches) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      const err = document.createElement('code');
+      err.textContent = label;
+      const desc = document.createElement('span');
+      desc.textContent = d.querySelector('summary')?.textContent || 'Stop and verify remote state';
+      button.append(err, desc);
+      button.onclick = () => {
+        box.value = '';
+        lookup();
+        if (d instanceof HTMLDetailsElement) d.open = true;
+        const item = c.closest('tr') || c;
+        item.classList.add('ts-match');
+        item.setAttribute('tabindex', '-1');
+        item.focus({ preventScroll: true });
+        item.scrollIntoView({ block: 'center', behavior: 'instant' });
+      };
+      list.append(button);
+    }
+    if (!matches.length)
+      list.textContent =
+        'No matching code. Clear the search to browse symptoms, or share the first error with a maintainer.';
+  }
+  box.addEventListener('input', lookup);
+  box.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      list.querySelector('button')?.click();
+    }
+    if (e.key === 'Escape') {
+      box.value = '';
+      lookup();
+    }
+  });
+  document.addEventListener('click', (e) => {
+    if ((e.target as Element).closest('a[href]')) clearMarks();
+  });
+  lookup();
+</script>

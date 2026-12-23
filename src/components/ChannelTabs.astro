@@ -1,0 +1,34 @@
+---
+const names = ['Page', 'Group'];
+---
+
+<div class="ft-tabs rc-tabs not-content">
+  <div
+    data-handbook-tabs
+    data-reader-only
+    data-pagefind-ignore
+    role="tablist"
+    aria-label="What to publish"
+  >
+    {
+      names.map((name, i) => (
+        <button
+          type="button"
+          role="tab"
+          id={'rc-option-' + i}
+          aria-controls={'rc-sample-' + i}
+          aria-selected={i === 0 ? 'true' : 'false'}
+          tabindex={i === 0 ? 0 : -1}
+        >
+          {name}
+        </button>
+      ))
+    }
+  </div>
+  <section id="rc-sample-0" tabindex="0" role="tabpanel" aria-labelledby="rc-option-0">
+    <p class="export-only"><strong>{names[0]}</strong></p><slot name="page" />
+  </section>
+  <section id="rc-sample-1" tabindex="0" role="tabpanel" aria-labelledby="rc-option-1">
+    <p class="export-only"><strong>{names[1]}</strong></p><slot name="group" />
+  </section>
+</div>

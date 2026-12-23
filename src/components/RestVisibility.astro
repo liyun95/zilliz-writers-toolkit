@@ -1,0 +1,73 @@
+---
+import ReferenceControl from './ReferenceControl.astro';
+const states = [
+  [
+    'Preview only',
+    'include',
+    false,
+    true,
+    'The field appears in the Cloud preview. The operation stays visible in both views.',
+  ],
+  [
+    'Released',
+    '',
+    true,
+    true,
+    'Both Cloud views show the field. Its product setting still keeps it out of Milvus.',
+  ],
+  [
+    'Retire in next',
+    'exclude',
+    true,
+    false,
+    'Readers can still see the field in current. It disappears in the next release.',
+  ],
+];
+---
+
+<ReferenceControl
+  name="rest"
+  legend="Visibility of the displayMode parameter"
+  choices={states.map((r) => r[0])}
+>
+  {
+    states.map(([label, gate, current, next, summary], i) => (
+      <div class="ref-panel" id={'rest-' + i}>
+        <p class="export-only">
+          <strong>{label}</strong>
+        </p>
+        <div class="ref-demo">
+          <div>
+            <b>Parameter excerpt</b>
+            <pre><code class="language-json">{JSON.stringify(
+                  {
+                    name: 'displayMode',
+                    in: 'query',
+                    'x-include-target': ['zilliz'],
+                    ...(gate ? { 'x-next-channel': gate } : {}),
+                  },
+                  null,
+                  2,
+                ).replace('[\n    "zilliz"\n  ]', '["zilliz"]')}</code></pre>
+          </div>
+          <div>
+            <b>Where it appears</b>
+            <dl>
+              {[
+                ['Cloud current', current],
+                ['Cloud next', next],
+                ['Milvus', false],
+              ].map(([view, visible]) => (
+                <div>
+                  <dt>{view}</dt>
+                  <dd class:list={{ visible }}>{visible ? 'Shown' : 'Hidden'}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </div>
+        <p>{summary}</p>
+      </div>
+    ))
+  }
+</ReferenceControl>

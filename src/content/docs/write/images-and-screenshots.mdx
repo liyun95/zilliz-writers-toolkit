@@ -1,74 +1,110 @@
 ---
-title: Images and screenshots
-description: Authoring reference for adding images in Markdown, placing section and step screenshots, meeting console screenshot quality standards, sanitizing sensitive data, and knowing when to refresh captures.
+title: Add images and screenshots
+description: Capture a console view, add or replace an image, and review the image bot’s changes to your pull request.
 ---
+import CaptureSample from '../../../components/CaptureSample.astro';
+import ImageFlow from '../../../components/ImageFlow.astro';
+import ImageDemo from '../../../components/ImageDemo.astro';
 
-import ScreenshotCanvasDiagram from '../../../components/ScreenshotCanvasDiagram.astro';
+## Capture a screenshot
 
-Use this reference when adding images or capturing Zilliz Cloud console screenshots for `cloud-docs/` and `localized-docs/` pages in [zilliztech/zdoc](https://github.com/zilliztech/zdoc). Images for shared content live with their upstream files in [milvus-io/milvus-docs](https://github.com/milvus-io/milvus-docs).
+Use a screenshot to help readers find a control or recognize the result of a step. Capture one state per image.
 
-## Add images in Markdown
+:::caution[Before you capture]
+Use sample data. Check for credentials, customer information, internal URLs, and test environment names. If you spot any in the image, retake it before committing.
+:::
 
-Paste screenshots directly into `source.md` in VS Code (`Cmd+V` or `Ctrl+V`). The repository's `.vscode/settings.json` saves the image under `./assets/` next to `source.md` and inserts a relative Markdown link.
+<CaptureSample />
 
-```markdown frame="none"
-<!-- Wrong: vague alt text or Feishu/external temporary image URL -->
-![image](https://internal.feishu.cn/tmp-screenshot.png)
+Keep the same scale for both shots. For a dialog, place the captured element at the top left of a white canvas as wide as the full screenshot. Trim only the height. This keeps labels the same size throughout the guide.
 
-<!-- Right: descriptive alt text with a local ./assets/ link -->
-![Add CMEK dialog with AWS KMS selected](./assets/add-cmek.png)
-```
+<details data-extra-reading>
+<summary>Screenshot settings</summary>
 
-- **Let the Image Offload Bot upload local files**: Commit `source.md` and `./assets/*` on a same-repo branch in zdoc (never a personal fork). The **Image Offload Bot** automatically uploads images to Amazon S3 (English) or Aliyun OSS (Chinese), rewrites links to permanent URLs, and removes `./assets/*` from your PR (see [Image Offload Bot](../../get-started/branches-and-prs/#image-offload-bot) for how to review the bot commit).
-- **Avoid untrusted hosts**: Never paste `feishu.cn` links or temporary external image URLs (`CLOUD_UNTRUSTED_IMAGE_URL`).
-- **Write descriptive alt text**: Describe the UI state shown (such as `Add CMEK dialog with AWS KMS selected`), never generic labels like `image` or `screenshot`.
-
-### Place one UI state per image
-
-Split multi-state console flows across the page structure instead of stacking multiple screens into one tall image:
-
-```mdx
-## Configure CMEK
-
-<!-- Section image: primary screen sits before <Procedures> -->
-![CMEK list view under Security settings](./assets/cmek-overview.png)
-
-<Procedures>
-
-1. Open the add-key dialog and select AWS KMS.
-
-    <!-- Step image: secondary modal indented 4 spaces inside its step -->
-    ![Add CMEK dialog with AWS KMS selected](./assets/add-cmek.png)
-
-    The following table describes the required fields.
-
-</Procedures>
-```
-
-- **Section image**: Place the primary screen (overview, list view, or entry point) between the section heading and `<Procedures>`, with the left console navigation expanded to show the documented path.
-- **Step image**: Indent secondary screens (dialogs, drawers, or wizard steps) by 4 spaces inside the `<Procedures>` step that opens them, after the step instruction and before any trailing table (see [Components and embeds](../components-and-embeds/#console-procedures)).
-
-## Screenshot standards
-
-The zdoc site theme automatically adds **10px border radius, a 1px hairline border, a `#f4f4f6` backdrop, blur-up loading, and click-to-zoom** to every documentation image. Always capture **content-only** PNGs with no baked borders, drop shadows, or rounded corners, or they will double up with the site frame.
-
-| Setting | Standard |
+| Setting | Recommended value |
 | --- | --- |
-| Viewport and resolution | Default `1280×720` at 2× pixel scale (`2560px` wide), smallest clean width with zero layout wrapping |
-| Zoom and theme | 100% browser zoom, light mode, default fonts |
-| Console locale | International console for English; China console for Simplified Chinese |
-| Clean state | Cursor moved out of frame (no stray hover tooltips), toasts dismissed, loading skeletons settled |
+| Console | International for English, China for Simplified Chinese |
+| Viewport | Start at 1280 × 720. Adjust if the layout breaks. |
+| Device scale | 2× |
+| Canvas width | Viewport width × device scale, typically 2560 px |
+| Appearance | Light mode, 100% zoom, default fonts |
+| File | PNG without added borders, shadows, or rounded corners |
 
-### Full viewport vs partial shots
+Wait for animations and loading indicators to finish. Dismiss unrelated tooltips. See the [capture settings](https://github.com/zilliztech/zdoc/blob/master/runbook/screenshot-spec.md#capture-configuration) for automated screenshots.
 
-<ScreenshotCanvasDiagram />
+</details>
 
-- **Full viewport shots**: Capture the visible viewport (console chrome plus the active screen) with the relevant left-navigation group expanded.
-- **Partial shots (dialogs, drawers, panels)**: Capture tight element bounds on an opaque white background with no padding or transparency, then place the element top-left `(0, 0)` on a matching **2560px-wide white canvas** whose height hugs the element. Matching the full-viewport canvas width keeps UI font sizes identical across full and partial screenshots on the same page.
+## Add or replace an image
 
-Ask your AI agent to capture and composite console screenshots automatically using zdoc's Playwright harness; see [`runbook/screenshot-spec.md`](https://github.com/zilliztech/zdoc/blob/master/runbook/screenshot-spec.md) for the full capture specification.
+| Where the image belongs | Where to edit |
+| --- | --- |
+| Cloud-only or Chinese guide | Edit `source.md` in zdoc. Follow the steps below. |
+| Original Milvus article | Update the image in [milvus-docs](https://github.com/milvus-io/milvus-docs). |
+| Cloud override in a shared guide | Use a hosted HTTPS image URL. See [override file restrictions](../reuse-and-config/#override-file-support). |
 
-## Sanitization and when to refresh
+For a **Cloud-only or Chinese guide**, add the local image and its reference together.
 
-- **Sanitize sensitive data**: Never capture real API keys, tokens, email addresses, customer organization IDs, billing details, or production endpoints.
-- **Refresh when comprehension is affected**: Re-shoot screenshots when console navigation paths move, key button or tab labels change, required form fields change, or layout shifts could confuse a reader following the procedure.
+1. Save the image in an `assets/` folder beside `source.md`. To replace an image, search for its old URL and update only the references that should change.
+2. Write alt text in the guide’s language. Describe the detail readers need. Put an overview above the procedure. Indent a dialog image four spaces under the [step that opens it](../components-and-embeds/#describe-console-procedures).
+
+<ImageDemo mode="placement" />
+
+<details>
+<summary>View source for the image in step 1</summary>
+
+```markdown wrap
+1. Open the settings.
+
+    Select a region.
+
+    ![US West selected in the Region field](./assets/region.png)
+
+2. Save the resource.
+```
+
+</details>
+
+For automatic uploads, open a pull request (PR) to `master` from a branch in `zilliztech/zdoc`. The image bot cannot update a fork.
+
+## Show multiple images in a carousel
+
+Use `ImageCarousel` for related views of the same information in a Cloud-only or Chinese guide. Keep each required screenshot with its step. For an interactive walkthrough, [embed a demo](../components-and-embeds/#embed-an-interactive-demo).
+
+Switch between **List view** and **Card view**, or select an image to enlarge it. Switching views stops autoplay. To resume, select **Play** and move the pointer or keyboard focus outside the carousel.
+
+<ImageDemo mode="carousel" />
+
+<details>
+<summary>View source for the image carousel</summary>
+
+```mdx wrap
+<ImageCarousel>
+
+![Three resources listed by name, status, region, and storage](./assets/list.png "List view")
+
+![Three resource cards showing status, region, and storage](./assets/cards.png "Card view")
+
+</ImageCarousel>
+```
+
+</details>
+
+**Leave a blank line between images.** Each paragraph becomes one slide. Use a short image title for the tab label. Without a title, the carousel uses the alt text. Keep the image proportions consistent so the views line up.
+
+In a shared guide’s Cloud override, use separate hosted images instead of `ImageCarousel`.
+
+## Review the image bot’s changes
+
+When your PR includes local images, the bot uploads them and replaces the local paths in your guide.
+
+<ImageFlow />
+
+:::note[Sync before editing again]
+The bot rewrites the PR branch into a single commit. Save any uncommitted work, then sync your local branch with the updated PR branch before making further edits.
+:::
+
+1. Find **Cloud Docs Image Offload Summary** in the PR comments. Open each hosted image and confirm it matches the original.
+2. Review the full PR diff. Check that local image files are gone and that alt text, titles, and indentation are intact.
+3. [Preview the latest commit](../../workflows/release-status/#preview-your-changes). Check the image position and readability on a narrow screen. Enlarge each image and try every carousel tab.
+
+If a path still points to `./assets/`, check the [image workflow](https://github.com/zilliztech/zdoc/actions/workflows/cloud-docs-image-offload.yml) for your PR. Keep the local image until the upload succeeds. If the bot didn’t update the PR, [check the upload result](../../workflows/troubleshooting/#missing-image-update).

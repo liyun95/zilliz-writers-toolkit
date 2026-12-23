@@ -1,163 +1,95 @@
 ---
 title: CLI, Terraform, and Cloud SDK references
-description: Review upstream refresh PRs, know which fragment fields writers edit vs which stay code-locked, update Chinese translations, and promote UAT channels for Zilliz CLI, Terraform provider, and Zilliz Cloud SDK (zilliz-sdk).
+description: Correct a command, resource, or Python client method and review changes from the released tools.
 ---
 
-import ReferenceRefreshDiagram from '../../../components/ReferenceRefreshDiagram.astro';
+## Choose the right source
 
-**Zilliz CLI (`cli`)**, **Zilliz Cloud Terraform provider (`terraform`)**, and **Zilliz Cloud Python SDK (`cloud-sdk`)** share the same generated-fragment workflow in [zilliztech/zdoc](https://github.com/zilliztech/zdoc). Instead of authoring compiled MDX pages, writers review automated Draft refresh PRs and polish JSON fragments under `packages/docs-tooling/src/reference/<lane>/meta/` on `master`.
+For a wording fix, select your tool below. For an upstream change, [review the refresh PR](#review-a-refresh-pr). Paths start at [`packages/docs-tooling/src/reference/`](https://github.com/zilliztech/zdoc/tree/master/packages/docs-tooling/src/reference) in zdoc.
 
-## Shared upstream refresh workflow
+| Manual | What to look for |
+| --- | --- |
+| [Zilliz CLI](#zilliz-cli) | A `zilliz` command or flag |
+| [Terraform provider](#terraform-provider) | A provider, resource, or data source |
+| [Zilliz Cloud SDK](#zilliz-cloud-sdk) | The Python package `zilliz-sdk` and its `ZillizCloudClient` class |
 
-All of these manuals follow the same four-stage loop from upstream release to published site:
+For `pymilvus` or another Milvus client, see [Milvus SDK references](../sdk-references/).
 
-<ReferenceRefreshDiagram />
+## Review a refresh PR
 
-1. **Daily check for a new stable release**: Automation compares the pinned release against the latest stable upstream release tag (pre-releases and release candidates never trigger a refresh).
-2. **Automation opens one Draft PR**: When a new stable release ships, the workflow extracts the latest command tree, Terraform schema, or Python signatures, updates the fragments while keeping your previously reviewed wording intact, fills missing `zh-CN` translations in the same PR, and opens one Draft PR against `master`.
-3. **Writer reviews and polishes the PR**: Review added, changed, or removed items and refine the human-authored fields (summaries, descriptions, examples, sidebar order, and Chinese wording).
-4. **Merge compiles pages onto `dev`**: Because refresh PRs are opened by `github-actions[bot]`, the workflow triggers required CI checks explicitly. Once checks are green and you squash-merge to `master`, automation compiles the updated English and Chinese pages and sidebars onto `dev`.
+Scheduled checks compare each manual with upstream releases. The bot opens a draft PR against `master` when a refresh needs review. If the interface is unchanged, you may see only a report.
 
-### What you can edit vs what stays locked
+### Separate editable text from generated structure
 
-Every JSON fragment separates **code-locked structure** (verified against the upstream release so docs never drift from the product) from **writer-curated text** (preserved across future refreshes):
+Check the command tree, provider schema, or method signatures against the release. Report discrepancies to the product owner. Leave extracted fields and version locks to automation.
 
-| Edit permission | Fields and files | Guidance |
-| --- | --- | --- |
-| **Safe for writers to edit** | `summary`, `description`, parameter descriptions, `example` / `examples`, `title`, sidebar `order`, `nextChannel`, inline `x-i18n`, `meta/i18n/zh-CN.json`, and `Overview.md` (CLI) | Polish these directly on a refresh PR branch or in a standalone `master` PR. |
-| **Locked to upstream code (do not hand-edit)** | Command flags, Terraform attribute types and required flags, Python method signatures, `*-upstream-lock.json`, `*-upstream-skeleton.json`, and `decisions.jsonl` | Updated only by automated refresh runs; hand-editing causes CI validation to fail. |
+Review new descriptions, translations, and examples. Recheck any text the bot preserved when behavior changed.
 
-## Lane comparison at a glance
+### Check additions, removals, and visibility
 
-| Lane | Product documented | Fragment folder (`packages/docs-tooling/src/reference/...`) | Landing page | Localization | Current release channel |
-| --- | --- | --- | --- | --- | --- |
-| **Zilliz CLI (`cli`)** | `zilliz-cli` command-line tool | `cli/meta/commands/*.json` | Hand-authored `content/en/reference/cli/cli/Overview.md` | Inline `x-i18n` (`zh-CN` and `ja-JP`) | Production (`current`) |
-| **Terraform (`terraform`)** | [terraform-provider-zillizcloud](https://github.com/zilliztech/terraform-provider-zillizcloud) | `terraform/meta/{provider.json,resources/*.json,data-sources/*.json}` | Generated from `meta/provider.json` | `meta/i18n/zh-CN.json` (`ja-JP` deferred) | Staged on UAT (`nextChannel: "include"`) |
-| **Cloud SDK (`cloud-sdk`)** | `zilliz-sdk` (`ZillizCloudClient`), **not** `pymilvus` | `cloud-sdk/meta/{landing.json,services/**.json,fragments/}` | Generated from `meta/landing.json` | `meta/i18n/zh-CN.json` (`ja-JP` deferred) | Staged on UAT (`nextChannel: "include"`) |
+Confirm Cloud support for additions. For removals, check incoming links and examples. If the sidebar order changes, check that `meta/fragment-inventory.json` matches the fragments.
 
-## Zilliz CLI (`cli`)
+Check the tool’s release settings below. A version update alone doesn’t release a staged page.
 
-CLI fragments group commands by functional area under [`packages/docs-tooling/src/reference/cli/meta/commands/`](https://github.com/zilliztech/zdoc/tree/master/packages/docs-tooling/src/reference/cli/meta/commands), with sidebar categories listed in `meta/categories.json`.
+## Zilliz CLI
 
-A commented excerpt from [`CloudManagement-Project.json`](https://github.com/zilliztech/zdoc/blob/master/packages/docs-tooling/src/reference/cli/meta/commands/CloudManagement-Project.json):
+Search [`cli/meta/commands/`](https://github.com/zilliztech/zdoc/tree/master/packages/docs-tooling/src/reference/cli/meta/commands) for the full `command`. The [CLI overview](../reference-overview/#hand-authored-landing-pages) has its own Markdown file.
 
-```jsonc
-{
-  "command": "zilliz project create",            // Locked to upstream CLI command tree
-  "slug": "/cli/cli/Project-create",             // Stable URL slug
-  "sidebarLabel": "create",                      // Label shown in the left sidebar
-  "order": 1,                                    // Writer-curated position in its group
-  "summary": "This operation creates a new project.", // Writer-curated English summary
-  "synopsis": "zilliz project create\n--name <value>\n--plan <value>\n[--region <value>]",
-  "x-i18n": {                                    // Inline Chinese and Japanese translations
-    "zh-CN": {
-      "summary": "此操作将创建一个新项目。",
-      "description": "创建一个新的 Zilliz Cloud 项目。"
-    },
-    "ja-JP": {
-      "summary": "この操作は新しいプロジェクトを作成します。"
-    }
-  }
-}
-```
+To correct a flag description, match `options[].flag` and edit that option’s `description`. Keep the flag, aliases, type, and required status aligned with the CLI. Check the summary, synopsis, examples, and any defaults.
 
-### Review checklist for CLI refresh PRs
+<details>
+<summary>Match a flag to its Chinese and Japanese translations</summary>
 
-1. **Read the gap report in the PR body**: Check added, removed, or reshaped commands and flag changes (required vs conditionally required). Global flags (`--output`, `--query`, `--api-key`) are filtered out automatically.
-2. **Check hidden commands and new groups**: Hidden upstream commands stay excluded by default unless explicitly approved. If a new command introduces a brand-new group, map it in `meta/categories.json` so validation passes.
-3. **Review inline `x-i18n` updates**: Automation fills missing `zh-CN` text in the same PR while preserving earlier reviewed translations. Update `content/en/reference/cli/cli/Overview.md` directly on `master` whenever overview instructions change.
+For `--output`, look up these keys inside the same command. Keep both hyphens in the flag name.
 
-## Terraform provider (`terraform`)
+- Chinese → `x-i18n["zh-CN"].options["--output"]`
+- Japanese → `x-i18n["ja-JP"].options["--output"]`
 
-Terraform stores one JSON file per resource, one per data source, and `meta/provider.json` under [`packages/docs-tooling/src/reference/terraform/meta/`](https://github.com/zilliztech/zdoc/tree/master/packages/docs-tooling/src/reference/terraform/meta), paired with HCL examples in `meta/examples/`.
+Check the allowed values against the command’s help text.
 
-A commented excerpt from [`zillizcloud_project.json`](https://github.com/zilliztech/zdoc/blob/master/packages/docs-tooling/src/reference/terraform/meta/resources/zillizcloud_project.json):
+</details>
 
-```jsonc
-{
-  "schemaVersion": "1.0",
-  "kind": "resource",                            // Locked: provider | resource | data-source
-  "name": "zillizcloud_project",                 // Locked to Terraform provider schema
-  "title": "zillizcloud_project (Resource)",     // Writer-curated page title
-  "slug": "/terraform/resources/zillizcloud_project",
-  "file": "resources/zillizcloud_project.md",
-  "order": 20,                                   // Writer-curated sidebar order
-  "summary": "Manages a project in Zilliz Cloud.", // Writer-curated intro paragraph
-  "nextChannel": "include",                      // UAT only; remove when promoting to Prod
-  "example": {
-    "language": "terraform",
-    "file": "examples/resources/zillizcloud_project.tf" // HCL example file under meta/
-  }
-}
-```
+CLI commands have no `nextChannel` setting. Confirm inclusion during the [CLI refresh review](https://github.com/zilliztech/zdoc/blob/master/runbook/cli-reference-pipeline.md).
 
-Chinese summaries (keyed by page slug) and attribute descriptions (keyed by the exact English description text) live in [`meta/i18n/zh-CN.json`](https://github.com/zilliztech/zdoc/blob/master/packages/docs-tooling/src/reference/terraform/meta/i18n/zh-CN.json):
+## Terraform provider
 
-```jsonc
-{
-  "schemaVersion": "1.0",
-  "locale": "zh-CN",
-  "summaries": {
-    "/terraform": "Zilliz Cloud Provider 通过 Terraform 管理 Zilliz Cloud 项目、集群..."
-  },
-  "descriptions": {
-    "Zilliz Cloud API Key": "Zilliz Cloud API 密钥",
-    "Zilliz Cloud Region Id": "Zilliz Cloud 地域 ID"
-  }
-}
-```
+Under [`terraform/meta/`](https://github.com/zilliztech/zdoc/tree/master/packages/docs-tooling/src/reference/terraform/meta), use `provider.json` for the landing page. Match the HCL block type and name. Find `resource` in `resources/` and `data` in `data-sources/`.
 
-### Review checklist for Terraform refresh PRs
+Edit the summary, attribute descriptions, example, or import instructions. Check types, required inputs, and nested attributes against the provider schema. If the text conflicts with a validation rule, confirm the allowed values first.
 
-1. **Curate new pages first**: Existing pages automatically keep their reviewed titles, `order`, summaries, HCL examples, and `nextChannel`. Focus review on newly added resources and data sources.
-2. **Keep `meta/i18n/zh-CN.json` complete**: Every summary and non-empty attribute description needs a matching Chinese entry (missing keys fail CI; see [Troubleshooting](../troubleshooting/#api-and-sdk-references)). Keep `> **Note:**` and `> **Sensitive:**` callout prefixes intact in Chinese so admonitions render properly.
-3. **File upstream issues for enum mismatches**: If a provider schema description lists fewer allowed enum values than the provider code actually accepts, open an issue in [terraform-provider-zillizcloud](https://github.com/zilliztech/terraform-provider-zillizcloud) rather than diverging locally.
-4. **Promote from UAT (`next`) to Production (`current`)**: To launch the manual (or selected pages) to Production, open a `master` PR deleting `nextChannel: "include"` from the target fragments and re-run `node scripts/generate-reference-presentation.js`.
+<details>
+<summary>Find an attribute translation</summary>
 
-## Zilliz Cloud SDK (`cloud-sdk`)
+Look in `terraform/meta/i18n/`. Both locales key summaries by page slug. For descriptions, first check `identityDescriptions` in the locale file.
 
-The `cloud-sdk` manual documents **`zilliz-sdk` (`ZillizCloudClient`)**, the Zilliz Cloud Python package for Global control plane, Region control plane, and Data plane operations. It is separate from `pymilvus` (covered in [Milvus SDK references](../sdk-references/)).
+- If true, look up `<page-slug>#<attribute-path>`. The Japanese file currently uses this format.
+- Otherwise, search for the exact English description. The Chinese file currently uses this format.
 
-Fragments live under [`packages/docs-tooling/src/reference/cloud-sdk/meta/`](https://github.com/zilliztech/zdoc/tree/master/packages/docs-tooling/src/reference/cloud-sdk/meta): `landing.json`, one client overview per client (`services/<mount>.json`), one file per method (`services/<mount>/<method>.json`), and shared transport parameter docs in `meta/fragments/transport-parameters.md`.
+Recheck the translation after changing English wording.
 
-A commented excerpt from [`services/projects/list_projects.json`](https://github.com/zilliztech/zdoc/blob/master/packages/docs-tooling/src/reference/cloud-sdk/meta/services/projects/list_projects.json):
+</details>
 
-```jsonc
-{
-  "schemaVersion": "1.0",
-  "kind": "method",                              // Locked: landing | service | method
-  "mount": "projects",                           // Locked to Python client mount path
-  "name": "list_projects",                       // Locked to Python method name
-  "file": "services/projects/list_projects.md",
-  "slug": "/cloud-sdk/services/projects/list_projects",
-  "title": "list_projects",                      // Writer-curated page title
-  "order": 139,                                  // Writer-curated order (sync with fragment-inventory.json)
-  "summary": "List Projects (GET /v2/projects).", // Writer-curated summary
-  "nextChannel": "include",                      // UAT only; remove when promoting to Prod
-  "example": "from zilliz_sdk import ZillizCloudClient\n\nwith ZillizCloudClient() as client:\n    result = client.projects.list_projects()"
-}
-```
+`nextChannel: "include"` limits a page to `next`. To release selected pages, remove the field from those fragments in a reviewed PR. Check `provider.json` too. Its setting controls the manual’s navigation entry. Follow the [Terraform release steps](https://github.com/zilliztech/zdoc/blob/master/packages/docs-tooling/src/reference/terraform/README.md#release-channel-gate-2026-12-11) to regenerate navigation.
 
-Chinese summaries for every landing page, client hub, and method page live in [`meta/i18n/zh-CN.json`](https://github.com/zilliztech/zdoc/blob/master/packages/docs-tooling/src/reference/cloud-sdk/meta/i18n/zh-CN.json) keyed by page slug:
+## Zilliz Cloud SDK
 
-```jsonc
-{
-  "locale": "zh-CN",
-  "summaries": {
-    "/cloud-sdk/services/projects/list_projects": "列出项目（GET /v2/projects）。"
-  }
-}
-```
+Under [`cloud-sdk/meta/`](https://github.com/zilliztech/zdoc/tree/master/packages/docs-tooling/src/reference/cloud-sdk/meta), open `landing.json` for the overview, `services/<mount>.json` for a client, or `services/<mount>/<method>.json` for a method. The mount is the service name on the client.
 
-### Review checklist for Cloud SDK refresh PRs
+Check the example against the signature, pagination, return value, and linked REST operation. Shared request options come from `fragments/transport-parameters.md`.
 
-1. **Check the diff summary**: Confirm any removed client or method was intentionally removed upstream, and inspect changed parameters or pagination behavior.
-2. **Polish auto-drafted text on new pages**: New client hubs and method pages pull their initial summary from the first docstring line plus mechanical examples and default parameter descriptions. Refine those descriptions and examples on the PR branch.
-3. **Re-read flagged existing summaries**: When an upstream docstring changes on an already-reviewed page, automation preserves your reviewed wording and flags it in the PR body under "preserved summaries whose upstream docstring changed". Check whether your wording still fits.
-4. **Sync `fragment-inventory.json` when changing `order`**: New clients and methods append to the end of their group. If you reorder a page by changing `order`, update the matching `order` entry in `meta/fragment-inventory.json` in the same commit (see [Troubleshooting](../troubleshooting/#api-and-sdk-references) if CI flags an inventory mismatch).
-5. **Keep `meta/i18n/zh-CN.json` complete**: Every page (including every method page) requires a `summaries[slug]` entry in `meta/i18n/zh-CN.json`.
-6. **Promote from UAT (`next`) to Production (`current`)**: To launch the manual to Production, open a `master` PR that deletes `nextChannel` from every fragment, removes `nextChannel` from the `required` list in `contracts/cloud-sdk-page-fragment.schema.json`, and re-runs `node scripts/generate-reference-presentation.js`.
+<details>
+<summary>Find the wording readers see</summary>
 
-:::note[Operator runbooks]
-For manual refresh dispatches, kill switches, local extraction commands, and Terraform UAT3 probe steps, see [`runbook/cli-reference-pipeline.md`](https://github.com/zilliztech/zdoc/blob/master/runbook/cli-reference-pipeline.md), [`runbook/terraform-reference-pipeline.md`](https://github.com/zilliztech/zdoc/blob/master/runbook/terraform-reference-pipeline.md), and [`runbook/cloud-sdk-reference-pipeline.md`](https://github.com/zilliztech/zdoc/blob/master/runbook/cloud-sdk-reference-pipeline.md).
+Reviewed text in `i18n/en.json` takes precedence over the fragment. Look up summaries by slug and method docstrings by `<mount>#<method>`. Under `paramDescriptions`, use the same method key and the parameter name.
+
+Leave extracted docstrings intact. If the source changes, review the matching override again. Approving an `en.proposals.json` PR alone doesn’t add text to `en.json`.
+
+Check Chinese summaries in `i18n/zh-CN.json`. The generator currently produces translations only in Simplified Chinese.
+
+</details>
+
+The whole manual is staged in `next`. Coordinate [release of the manual](https://github.com/zilliztech/zdoc/blob/master/runbook/cloud-sdk-reference-pipeline.md#release-channel) with engineering. All pages, the schema requirement for `nextChannel`, and generated navigation need to change together.
+
+:::note[After any CLI, Terraform, or Cloud SDK change]
+Once your wording fix or refresh PR merges, [find the sync run](../reference-overview/#follow-a-reference-update) and [check the generated result](../reference-overview/#check-the-generated-result). For preview content, verify that the change appears only in `next`. Check the public URL after release.
 :::

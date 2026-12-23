@@ -1,0 +1,21 @@
+---
+import { chapters, handbookPath } from '../handbook/catalog.mjs';
+---
+
+<div class="zwt-hub-grid">
+  {
+    chapters.map(({ label, description, items }) => (
+      <section class="zwt-hub-col">
+        <h3>{label}</h3>
+        <p class="zwt-hub-desc">{description}</p>
+        <ul class="zwt-hub-links">
+          {items.map((page) => (
+            <li>
+              <a href={handbookPath(page.slug + '/')}>{page.label}</a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+</div>

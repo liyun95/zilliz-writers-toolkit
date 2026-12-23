@@ -1,44 +1,70 @@
 ---
-title: Reference overview
-description: A plain-English overview of Zilliz Cloud's API and SDK reference manuals, how they are maintained on master, what automation owns, and where to go for each workflow.
+title: How reference docs are generated
+description: Find the editable source for a reference page and follow a change through review, generation, and publication.
 ---
 
-import ReferenceArchitectureDiagram from '../../../components/ReferenceArchitectureDiagram.astro';
+import SourceFinder from '../../../components/SourceFinder.astro';
+import ReferenceRoute from '../../../components/ReferenceRoute.astro';
 
-Unlike User Guides, where writers author Markdown page by page, Zilliz Cloud's **API and SDK reference manuals** contain thousands of pages that stay synchronized with upstream code and OpenAPI specs. Instead of editing compiled Markdown pages, writers review automated Draft PRs and maintain lightweight configuration or JSON source files on `master` in [zilliztech/zdoc](https://github.com/zilliztech/zdoc).
+Most reference pages are generated. Edit the source so your change survives the next build. If you found the problem in a [user guide](../../get-started/routing-map/#find-the-editable-source), start with the guide’s source file.
 
-## How API and SDK references are organized
+## Identify the reference manual
 
-Every reference manual in zdoc belongs to one of two tracks depending on where its source content comes from:
+Check the manual name in the sidebar. For Python, use the package name to tell the clients apart. Choose **Milvus SDKs** for `pymilvus` and **Zilliz Cloud SDK** for `zilliz-sdk`.
 
-<ReferenceArchitectureDiagram />
+<SourceFinder />
 
-1. **Milvus SDK references**: Python (`pymilvus`), Java, Node.js, Go, C++, and Rust. These work much like [Shared user guides](../shared-guides/): base English pages come from [milvus-io/web-content](https://github.com/milvus-io/web-content), while zdoc stores exclusions, sidebar order, and Cloud-only SDK pages under `shared-docs/<sdk>/`.
-2. **Generated Cloud references**: RESTful API (`rest`), Zilliz CLI (`cli`), Terraform provider (`terraform`), and Zilliz Cloud Python SDK (`cloud-sdk`, the `zilliz-sdk` control-plane package, distinct from `pymilvus`). These store structured JSON source files on `master` under `packages/docs-tooling/src/reference/<lane>/meta/`. Whenever a PR merges to `master`, automation compiles the final MDX pages and sidebars onto `dev`.
+## Find what you can edit
 
-## Where to edit and what automation owns
+### Upstream sources and local configuration
 
-Use this map to jump to the right source location and detailed workflow guide:
+Milvus SDKs combine shared Markdown from [web-content](https://github.com/milvus-io/web-content) with Cloud content and settings from [shared-docs](https://github.com/zilliztech/zdoc/tree/master/shared-docs) in zdoc.
 
-| Reference track | Where writers edit | How Chinese and Japanese update | Workflow guide |
-| --- | --- | --- | --- |
-| **Milvus SDKs** (Python, Java, Node.js, Go, C++, Rust) | [milvus-io/web-content](https://github.com/milvus-io/web-content) (shared pages) and `shared-docs/<sdk>/` in zdoc (Cloud-only pages and config) | Auto-translated to `dev` after English publishes | [Milvus SDK references](../sdk-references/) |
-| **REST API** (`rest`) | `packages/docs-tooling/src/reference/rest/meta/` (OpenAPI JSON + `titles.json`) | Inline `x-i18n` inside OpenAPI JSON (`zh-CN` and `ja-JP`) | [REST API reference](../rest-reference/) |
-| **Zilliz CLI** (`cli`) | `packages/docs-tooling/src/reference/cli/meta/` (command JSON) | Inline `x-i18n` inside command JSON (`zh-CN` and `ja-JP`) | [CLI, Terraform, and Cloud SDK references](../cloud-tool-references/) |
-| **Terraform and Cloud SDK** (`terraform`, `cloud-sdk`) | `packages/docs-tooling/src/reference/{terraform,cloud-sdk}/meta/` (resource and method JSON) | `meta/i18n/zh-CN.json` file (`ja-JP` deferred) | [CLI, Terraform, and Cloud SDK references](../cloud-tool-references/) |
+For the other manuals, edit a **fragment** under [`packages/docs-tooling/src/reference/`](https://github.com/zilliztech/zdoc/tree/master/packages/docs-tooling/src/reference) in zdoc. Each fragment supplies part of a manual, such as a command group. Confirm changes to the interface with the product owner.
 
-In every track, **automation owns the generated outputs and version pins**. Never hand-edit compiled pages under `content/{en,zh-CN}/reference/`, `i18n/ja-JP/`, `generated/`, `sidebar-overrides/en/`, or bot-managed pin and snapshot files (`lock.yaml`, `*-lock.json`, `*-skeleton.json`, and `decisions.jsonl`).
+| Manual | Where to check localized wording |
+| --- | --- |
+| Milvus SDKs | Check Chinese and Japanese translation results after English generation. |
+| REST and CLI | `x-i18n` in the fragment holds Chinese and Japanese text. |
+| Terraform | `terraform/meta/i18n/` contains Chinese and Japanese files. |
+| Cloud SDK | `cloud-sdk/meta/i18n/zh-CN.json` supplies Chinese summaries. The generator currently produces no Japanese pages for this manual. |
+
+Leave generated pages, sidebars, version locks, and decision logs to automation. The Guides TOC and feature settings have no effect here.
 
 ### Hand-authored landing pages
 
-While compiled reference pages live on `dev`, a short allowlist of overview and support pages stays hand-authored on `master` so writers can update introduction copy directly:
+You can edit a few English pages under `content/en/reference/` in a PR to `master`. Confirm the exact path in [`masterAuthoritativePaths`](https://github.com/zilliztech/zdoc/blob/master/deploy/contracts/master-tooling-sync.json).
 
-- **Milvus SDKs**: each SDK's overview page (`content/en/reference/api/<sdk>/<sdk>/<sdk>.md`)
-- **REST API**: `restful.md`, `versioning.md`, `v1/error-codes.md`, and `v2/error-codes-v2.md` under `content/en/reference/api/restful/restful/`
-- **Zilliz CLI**: `content/en/reference/cli/cli/Overview.md`
+<details data-extra-reading>
+<summary>Find a landing or support page</summary>
 
-Terraform and Cloud SDK generate their landing pages from JSON (`meta/provider.json` and `meta/landing.json`), so they have no hand-authored Markdown landing page.
+- For a Milvus SDK, [look up the English overview](../sdk-references/#find-the-source-for-an-sdk-method) by language.
+- For REST, look under `api/restful/restful/` for `restful.md`, `versioning.md`, `v1/error-codes.md`, or `v2/error-codes-v2.md`.
+- For the CLI, edit `cli/cli/Overview.md`.
 
-:::note[Retiring pages or onboarding a new manual]
-To permanently retire a live reference page, see [Retire or split a live page](../release-channels/#retire-or-split-a-live-page-retire-in-next). When launching a brand-new reference manual with docs engineering, writers handle Cloud scope exclusions, the landing page, and User Guide links while engineering follows [`runbook/content-production.md`](https://github.com/zilliztech/zdoc/blob/master/runbook/content-production.md).
-:::
+For Terraform and Cloud SDK, the generator builds the landing pages from `terraform/meta/provider.json` and `cloud-sdk/meta/landing.json`, respectively.
+
+</details>
+
+## Follow a reference update
+
+For a change in zdoc, open a pull request (PR) against `master` or review the bot’s PR. After merge, find the run for your manual and check the updated page on `dev`.
+
+<ReferenceRoute />
+
+For a [hand-authored page](#hand-authored-landing-pages), follow the [sync to dev](https://github.com/zilliztech/zdoc/actions/workflows/sync-master-tooling-to-dev.yml) and check the exact Markdown file. A Guides publication record can’t confirm a reference update.
+
+## Check the generated result
+
+1. Confirm the UAT build with the release owner. Check each affected language. If you can access only `next`, mark the `current` check as pending and ask how to verify it on the same build.
+2. In each view where the page should appear, check its sidebar position, title, and direct URL. Test any previous URL readers may have saved.
+3. Compare the signature, required inputs, example, and expected result with the documented product version.
+
+Report each language separately.
+
+| Expected visibility | What to verify |
+| --- | --- |
+| Preview only | Find the change in `next`. In `current`, confirm that the previous content remains or that the new page or field is hidden. Report **Verified in preview**. |
+| Ready for release | Verify the change in `current` on UAT before approval. After deployment, confirm the change at the public URL. Only then report **Live**. |
+
+If [generation fails](../troubleshooting/#api-and-sdk-references), report the manual, source file, and first error. If an approved change is missing after deployment, [check the running build](../troubleshooting/#published-check).

@@ -13,6 +13,8 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
+Open the URL printed by Astro under `/zilliz-writers-toolkit/`. Edit an article in [src/content/docs](./src/content/docs). If you add a page or change a title, update [the catalog](./src/handbook/catalog.mjs) and the relevant expectations in [the test inventory](./tests/handbook/baseline.mjs). The catalog controls the landing page, header, sidebar, breadcrumbs, reading order, and AI topics. An article can move to a different chapter without changing its URL.
+
 ## Production build
 
 ```bash
@@ -32,18 +34,34 @@ pnpm exec playwright install --only-shell chromium
 pnpm verify:browser
 ```
 
-The first command tests the verifier with small fixtures. The static checks read `dist/`. The browser checks start and stop an Astro preview under `/zilliz-writers-toolkit/`, exercise the reader controls on desktop and mobile, and save a failure screenshot in `test-results/`. On Linux, use `pnpm exec playwright install --with-deps --only-shell chromium` to install system libraries too.
+Unit tests cover navigation, examples, old URLs, Markdown, and failure cases for the verifier. The static checks read `dist/`. The browser checks start and stop an Astro preview under `/zilliz-writers-toolkit/`, follow six writer tasks on desktop and mobile, and save a failure screenshot in `test-results/`. On Linux, use `pnpm exec playwright install --with-deps --only-shell chromium` to install system libraries too.
 
 Pull requests to `main` only run checks. A push to `main` or a manual Pages run builds the site, checks that same output, then uploads it for deployment.
 
-## AI-native consumption
+## Keep old links working
 
-Every build generates Markdown exports from the same source as the human-readable website:
+Keep the page slug when the task survives a rewrite. For a renamed heading, add an entry to [legacy-links.mjs](./src/handbook/legacy-links.mjs) and retain the old fragment in the test inventory. When there are several possible destinations, show the reader the choices. Open the old URL with and without JavaScript.
 
-- `/llms.txt`: structured index of all handbook pages and topic bundles
-- `/llms-full.txt`: complete handbook compilation ordered by reading path
-- `/_llms-txt/get-started.txt`, `/_llms-txt/user-guide-workflows.txt`, `/_llms-txt/api-and-sdk-reference-workflows.txt`, `/_llms-txt/write.txt`: focused topic bundles
-- `/<section>/<page>.md`: raw Markdown for any individual page (also accessible via **Copy page** in the page header)
+The retired [Branches, PRs, and automation](https://liyun95.github.io/zilliz-writers-toolkit/get-started/branches-and-prs/) page and its Markdown endpoint point to the current tasks. The compatibility page stays out of navigation, Pagefind, the sitemap, and AI exports. The first article now opens with the update workflow. The old Present controls have been retired.
+
+## Share the handbook with an AI agent
+
+Use **Copy page** to share an article, including all variants of its examples. The generated URLs are relative to the GitHub Pages base path.
+
+| Output | Contents |
+| --- | --- |
+| `llms.txt` | Index of articles, compilations, and topics |
+| `llms-full.txt` | Landing page and all articles in reading order |
+| `llms-small.txt` | Same order and examples, with selected supplementary reading omitted |
+| `_llms-txt/get-started.txt` | Setup and workflow overview |
+| `_llms-txt/user-guide-workflows.txt` | Guide maintenance, review, publication, and troubleshooting |
+| `_llms-txt/write.txt` | Formatting, examples, reuse, and screenshots |
+| `_llms-txt/api-and-sdk-reference-workflows.txt` | Troubleshooting and API references |
+| `<path>.md` | One article with absolute links for use outside the site |
+
+When adding an MDX component, provide a readable static version of every important outcome. Use `data-reader-only` for controls or diagrams with an equivalent text version. Use `data-pagefind-ignore` to exclude duplicate text and controls from search. Register the component in [components.mjs](./src/handbook/components.mjs) after checking the article, its Markdown, and the bundles.
+
+Starlight generates the AI bundles. The build compares their fenced examples with the single-page exports. It restores blank lines duplicated by syntax highlighting and stops on other changes to a sample. Use `data-extra-reading` only for supplementary material that can be omitted from compact exports, never for code samples or release conditions.
 
 ## Team Agent Skill (`zdoc-guides-writer`)
 

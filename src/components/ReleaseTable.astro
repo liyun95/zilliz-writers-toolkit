@@ -1,0 +1,63 @@
+---
+interface Props {
+  label: string;
+  columns: string[];
+  rows: string[][];
+}
+
+const { label, columns, rows } = Astro.props;
+---
+
+<div class="release-table not-content">
+  <table aria-label={label}>
+    <thead>
+      <tr>{columns.map((column) => <th scope="col">{column}</th>)}</tr>
+    </thead>
+    <tbody>
+      {rows.map((row) => (
+        <tr>
+          {row.map((value, index) => <td data-column={columns[index]}>{value}</td>)}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+
+<style>
+  .release-table {
+    container-type: inline-size;
+  }
+
+  /* Keep the real header cells for assistive technology and Markdown exports. */
+  @container (max-width: 36rem) {
+    .release-table thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .release-table :is(table, tbody, tr) {
+      display: block;
+    }
+
+    .release-table tr + tr {
+      margin-block-start: 1rem;
+    }
+
+    .release-table td {
+      display: grid;
+      grid-template-columns: 45% 1fr;
+      gap: 0.5rem;
+      padding: 0.4rem 0.5rem;
+    }
+
+    .release-table td::before {
+      content: attr(data-column);
+      content: attr(data-column) / '';
+      color: var(--sl-color-white);
+      font-weight: 600;
+    }
+  }
+</style>

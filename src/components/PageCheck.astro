@@ -1,0 +1,204 @@
+---
+import { handbookPath } from '../handbook/catalog.mjs';
+const paths = [
+  [
+    'The page returns 404',
+    'Check page access',
+    'Open the exact URL in the intended manual. Check the page’s effective channel and feature stage. A next-only page returns 404 in current. If the URL changed, check the redirect.',
+    'Check page visibility',
+    'release-channels/#preview-and-publish-a-page-or-group',
+  ],
+  [
+    'The content is out of date',
+    'Compare the generated text',
+    'Look for the edited sentence in the generated page for this build. If it’s absent, compare the source revision and any Milvus pins. If it’s present, check the view and language.',
+    'Trace the selected revision',
+    'shared-guides/#how-updates-from-milvus-reach-zilliz-cloud',
+  ],
+  [
+    'The sidebar entry is missing',
+    'Try the direct URL',
+    'If the URL opens, check the TOC for this language, the parent group, targets, and hidden status. If the URL returns 404, check page access first.',
+    'Check sidebar defaults',
+    'sidebar-navigation/#how-sidebar-defaults-work',
+  ],
+  [
+    'The wrong manual shows the content',
+    'Check the page and the passage separately',
+    'For a whole page, compare publish in page.yaml with the TOC targets. For a single passage, check the manual filters. BYOC uses paas in these filters.',
+    'Compare SaaS and BYOC filters',
+    'write/reuse-and-config/#show-different-content-in-saas-and-byoc',
+  ],
+  [
+    'Preview content is live too early',
+    'Confirm the public view',
+    'Check the deployed view, feature stage, and whether the exposed text falls outside the feature block. Coordinate any rollback with the release owner.',
+    'Check the feature binding',
+    'feature-based-releases/#connect-content-to-a-feature',
+  ],
+  [
+    'An old URL doesn’t redirect',
+    'Check the old and new URLs',
+    'Open the destination directly in current. Check whether the separate redirect PR has deployed for this language. The old URL should return 301 and lead to the intended page without a loop.',
+    'Check the redirect sequence',
+    'release-channels/#redirect-old-urls',
+  ],
+];
+const url = (path: string) => handbookPath() + (path.startsWith('write/') ? '' : 'workflows/') + path;
+---
+
+<div class="ts-check not-content" id="published-check">
+  <div class="ts-head">
+    <strong>Check a published page</strong><button
+      data-reader-only
+      data-pagefind-ignore
+      class="ft-reset"
+      type="button">Start over</button>
+  </div>
+  <fieldset data-reader-only data-pagefind-ignore class="ts-kind">
+    <legend><b>1</b> Which page are you checking?</legend>
+    <div>
+      {
+        ['User guide', 'API, SDK, or tool reference'].map((name, i) => (
+          <label>
+            <>
+              <input type="radio" name="ts-kind" value={i} />
+              <span>{name}</span>
+            </>
+          </label>
+        ))
+      }
+    </div>
+  </fieldset>
+  <fieldset data-reader-only data-pagefind-ignore class="ts-choice" hidden>
+    <legend><b>2</b> What do you see?</legend>
+    <div>
+      {
+        paths.map(([name], i) => (
+          <label>
+            <>
+              <input name="ts-problem" type="radio" value={i} />
+              <span>{name}</span>
+            </>
+          </label>
+        ))
+      }
+    </div>
+  </fieldset>
+  <div class="ts-early" role="alert">
+    <span class="export-only">If preview content is public too early, act immediately. </span><strong
+      >Notify the release owner now.</strong
+    > Record the public URL and report the unexpected content immediately, even if you don’t know which build
+    is live.
+  </div>
+  <fieldset data-reader-only data-pagefind-ignore class="ts-build" hidden>
+    <legend><b>3</b> Is the expected build running on this site?</legend>
+    <div>
+      {
+        ['Yes', 'No', 'Not sure'].map((name, i) => (
+          <label>
+            <>
+              <input type="radio" name="ts-deployed" value={i} />
+              <span>{name}</span>
+            </>
+          </label>
+        ))
+      }
+    </div>
+  </fieldset>
+  <div aria-live="polite" aria-atomic="true" class="ts-out">
+    <div data-result="reference">
+      <p class="export-only"><strong>API, SDK, or tool reference</strong></p><strong
+        >Check which view should show the change</strong
+      ><div>
+        A preview-only change belongs in <code>next</code>. In <code>current</code>, the previous content
+        can remain visible or a new page can be hidden. <a
+          href={url('reference-overview/#check-the-generated-result')}>Verify the expected result</a
+        >.
+      </div><div>
+        If the change is missing from the expected view, <a
+          href={url('reference-overview/#follow-a-reference-update')}>find the right run</a
+        >. Check Fetch for a generated Milvus SDK page or the sync to <code>dev</code> for other references.
+      </div><div>
+        If <code>dev</code> contains the change, ask the release owner to confirm the running build. Include
+        the URL, language, PR, and <code>dev</code> revision.
+      </div>
+    </div>
+    <p class="export-only"><strong>User guide</strong></p>
+    <p class="export-only">Is the expected build running on this site?</p>
+    <div data-result="waiting">
+      <p class="export-only">No. The expected build is not running.</p><strong
+        >Find the last completed step</strong
+      ><div>
+        Check whether the sync run included your PR and the generated page on <code>dev</code> contains the
+        change. If it does, ask the release owner when that build will reach this site.
+      </div><a href={url('release-status/#check-publication-status')}>Check publication status</a>
+    </div>
+    <div data-result="unknown">
+      <p class="export-only">Not sure. You do not know which build is running.</p><strong
+        >Confirm the deployed build</strong
+      ><div>
+        Send the PR, URL, and language to the release owner. Ask which revision is serving this site and
+        whether it matches the Guides publication. Then follow the instructions for the confirmed build status.
+      </div><a href={url('release-status/#check-publication-status')}>Find the publication details</a>
+    </div>
+    <p class="export-only">Yes. If the expected build is running, find your symptom below.</p>
+    {
+      paths.map(([issue, title, body, cta, path], i) => (
+        <div data-result={i}>
+          <p class="export-only"><strong>{issue}</strong></p>
+          <strong>{title}</strong>
+          <div>{body}</div>
+          {i === 0 && (
+            <div class="ts-zh">
+              For a first Chinese translation, check whether the TOC still uses{' '}
+              <code>status: hidden</code>. Merging the translation alone won’t make the page visible.{' '}
+              <a href={url('chinese-guides/#set-translation-visibility')}>Check the visibility step</a>.
+            </div>
+          )}
+          <a href={url(path)}>{cta}</a>
+        </div>
+      ))
+    }
+  </div>
+</div>
+<script>
+  const root = document.getElementById('published-check')!;
+  const symptoms = root.querySelector<HTMLFieldSetElement>('.ts-choice')!;
+  const build = root.querySelector<HTMLFieldSetElement>('.ts-build')!;
+  const reset = root.querySelector<HTMLButtonElement>('button')!;
+  const group = (name: string) =>
+    root.querySelector<HTMLInputElement>('input[name="' + name + '"]:checked')?.value;
+  function render() {
+    const kind = group('ts-kind'),
+      issue = group('ts-problem'),
+      choice = group('ts-deployed');
+    symptoms.hidden = kind !== '0';
+    build.hidden = symptoms.hidden || issue === undefined;
+    let result: string | undefined;
+    if (kind === '1') result = 'reference';
+    else if (!build.hidden && choice !== undefined) {
+      result = [issue, 'waiting', 'unknown'][Number(choice)];
+    }
+    root.querySelector<HTMLElement>('.ts-early')!.hidden = symptoms.hidden || issue !== '4';
+    reset.disabled = kind === undefined;
+    root
+      .querySelectorAll<HTMLElement>('[data-result]')
+      .forEach((el) => (el.hidden = el.dataset.result !== result));
+  }
+  root.addEventListener('change', (e) => {
+    const name = (e.target as HTMLInputElement).name;
+    if (name === 'ts-kind') symptoms.querySelectorAll('input').forEach((x) => (x.checked = false));
+    if (name === 'ts-kind' || name === 'ts-problem')
+      build.querySelectorAll('input').forEach((x) => (x.checked = false));
+    render();
+  });
+
+  reset.onclick = () => {
+    root.querySelectorAll('input').forEach((x) => (x.checked = false));
+    render();
+    root.querySelector('input')!.focus({ preventScroll: true });
+  };
+  window.addEventListener('pageshow', render);
+  render();
+</script>

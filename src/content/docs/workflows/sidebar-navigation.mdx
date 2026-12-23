@@ -1,0 +1,93 @@
+---
+title: Organize pages in the sidebar
+description: Add, move, or rename a guide in the sidebar and check which manuals and release views show it.
+---
+import SidebarExample from '../../../components/SidebarExample.astro';
+
+The **table of contents (TOC)** controls where guides appear in the left sidebar. The **On this page** list is generated automatically from the headings in your guide.
+
+## How the sidebar is organized
+
+### Sidebar files
+
+Open [toc/en/guides/](https://github.com/zilliztech/zdoc/tree/master/toc/en/guides) for English or [toc/zh-CN/guides/](https://github.com/zilliztech/zdoc/tree/master/toc/zh-CN/guides) for Simplified Chinese. Each site has its own TOC.
+
+| File | What to edit |
+| --- | --- |
+| `index.yaml` | Top-level sections and their order. Follow each section’s `file` to find its contents. |
+| `<section>.yaml` | Pages, groups, and links within that section, in display order. |
+| `releases.yaml` | The separate sidebar for release notes. |
+
+### Pages, groups, and links
+
+Expand or collapse **Getting started** and **Setup** to see how a section contains pages and groups. **Quick start** is a shortcut to **Create a resource**.
+
+<SidebarExample />
+
+## How sidebar defaults work
+
+If a guide appears in both manuals and its section and groups allow both, **use just the page ID** under `pages`.
+
+```yaml
+- create-a-resource
+```
+
+| Field you omit | What readers see |
+| --- | --- |
+| `label` | The page’s default label, usually its title. |
+| `targets` | An entry in each manual the page supports, subject to section and group restrictions. |
+| `channel` | A page inherits the nearest group’s channel setting, or `current` if none is set. A page bound to a feature follows its `stage` instead. |
+
+In the example above, if **Setup** has `channel: next`, **Create a resource** appears only in preview. If **Setup** has `targets: [saas]`, the entry appears only in the SaaS sidebar. Use `[paas]` for BYOC. A page entry can narrow the parent’s scope. Validation fails if the entry requests a manual the page or parent excludes.
+
+`publish` in `page.yaml` controls which manuals include a page. TOC `targets` can narrow that list. See the settings for [shared guides](../shared-guides/#add-a-shared-guide), [Cloud-only guides](../cloud-only-guides/#choose-the-target-manuals), and [Chinese guides](../chinese-guides/#add-a-chinese-guide).
+
+## Add pages and groups
+
+Check the [sidebar defaults](#how-sidebar-defaults-work) for the parent group. Add the page ID to the section file in the same PR as the guide. To nest pages, give the group its own `pages` list.
+
+```yaml
+pages:
+  - overview
+  - group: Setup
+    pages:
+      - create-a-resource
+      - configure-a-resource
+  - label: Quick start
+    link: create-a-resource
+```
+
+Use `link` for a shortcut. Check that it opens the primary page in the same manual and release view.
+
+For a new top-level section, create a file like this one and register it under `sections` in `index.yaml`.
+
+Before you submit a new entry, check when readers should see it.
+
+| When | Setting |
+| --- | --- |
+| With a [product launch](../feature-based-releases/#add-or-retire-a-page) | Set `feature` on the page and omit `channel`. |
+| In an [independent preview](../release-channels/#preview-and-publish-a-page-or-group) | Set `channel: next` on the page or group. |
+| After a [first translation](../chinese-guides/#translate-an-english-guide) is ready | Use `status: hidden` until the translation merges. Then choose the release setting. |
+
+## Update the sidebar
+
+For a routine change, [preview the sidebar and submit a PR](../release-status/#prepare-your-changes). Check the page in each affected manual.
+
+### Move or reorder a page
+
+Move the entire entry, keeping its ID, settings, and output paths unchanged. Compare the old and new parent groups’ `targets` and `channel`. In each affected manual, check the new location and the original URL in both the current and preview views.
+
+### Rename a sidebar item
+
+To shorten the sidebar text, set `label` and keep any existing settings.
+
+```yaml
+- page: create-a-resource
+  label: Create
+```
+
+Confirm the sidebar shows **Create** and the page heading still reads **Create a resource**.
+
+### Remove a sidebar item
+
+Delete a shortcut to remove just that link. Removing a page’s only primary entry can leave it orphaned and fail TOC validation. To [retire the page](../release-channels/), check incoming links and redirects.

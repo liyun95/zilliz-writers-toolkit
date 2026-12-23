@@ -1,0 +1,74 @@
+---
+import Frame from './examples/Frame.astro';
+import Screenshot from './examples/Screenshot.astro';
+import Tabs from './examples/Tabs.astro';
+
+interface Props {
+  mode: 'placement' | 'carousel';
+}
+
+const { mode } = Astro.props;
+const label = mode === 'carousel' ? 'Example resource views' : 'Image placement inside a procedure';
+const list = {
+  file: 'list',
+  title: 'List view',
+  alt: 'Three resources listed by name, status, region, and storage',
+} as const;
+const cards = {
+  file: 'cards',
+  title: 'Card view',
+  alt: 'Three resource cards showing status, region, and storage',
+} as const;
+const tabs = [list, cards].map(({ file, title, alt }) => ({ id: file, label: title || alt }));
+---
+
+<Frame label={label} mode={mode}>
+  <div data-demo={mode}>
+    {mode === 'placement' ? (
+      <ol>
+        <li>
+          <p>Open the settings.</p>
+          <p>Select a region.</p>
+          <div class="step-image">
+            <Screenshot file="region" alt="US West selected in the Region field" />
+          </div>
+        </li>
+        <li>Save the resource.</li>
+      </ol>
+    ) : (
+      <Tabs name="carousel" label="Resource views" tabs={tabs}>
+        <Screenshot slot="list" {...list} />
+        <Screenshot slot="cards" {...cards} />
+      </Tabs>
+    )}
+  </div>
+</Frame>
+
+<style>
+  ol {
+    margin: 0;
+    padding-inline-start: 1.4rem;
+  }
+
+  li {
+    padding-inline-start: 0.25rem;
+  }
+
+  li + li {
+    margin-top: 0.85rem;
+  }
+
+  li p {
+    margin: 0;
+  }
+
+  li p + p,
+  .step-image {
+    margin-top: 0.55rem;
+  }
+
+  .step-image {
+    border-radius: 10px;
+    box-shadow: 0 0 0 1px #e6e6ea;
+  }
+</style>

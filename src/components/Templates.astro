@@ -1,0 +1,129 @@
+---
+const items = [
+  ['shared', 'Shared guide'],
+  ['cloud-only', 'Cloud-only guide'],
+  ['chinese', 'Chinese guide'],
+];
+---
+
+<div class="templatepicker">
+  <div
+    data-handbook-tabs
+    data-reader-only
+    data-pagefind-ignore
+    data-link-tabs
+    role="tablist"
+    aria-label="Guide template"
+  >
+    {
+      items.map(([key, label], i) => (
+        <button
+          type="button"
+          role="tab"
+          id={key + '-guide-tab'}
+          aria-controls={key + '-guide-template'}
+          aria-selected={i === 0 ? 'true' : 'false'}
+          tabindex={i === 0 ? 0 : -1}
+        >
+          {label}
+        </button>
+      ))
+    }
+  </div>
+  <section id="shared-guide-template" role="tabpanel" tabindex="0" aria-labelledby="shared-guide-tab">
+    <p class="export-only"><strong>Shared guide template</strong></p><slot name="shared" />
+  </section>
+  <section
+    id="cloud-only-guide-template"
+    role="tabpanel"
+    tabindex="0"
+    aria-labelledby="cloud-only-guide-tab"
+  >
+    <p class="export-only"><strong>Cloud-only guide template</strong></p><slot name="cloud" />
+  </section>
+  <section id="chinese-guide-template" role="tabpanel" tabindex="0" aria-labelledby="chinese-guide-tab">
+    <p class="export-only"><strong>Chinese guide template</strong></p><slot name="chinese" />
+  </section>
+</div>
+
+<style>
+  .templatepicker {
+    margin: 1.15rem 0 1.25rem;
+    scroll-margin-top: calc(var(--sl-nav-height, 4rem) + 3.8rem);
+    border-radius: 8px;
+    border: 1px solid var(--sl-color-hairline);
+    background: var(--sl-color-bg);
+    overflow: hidden;
+  }
+  [role='tablist'] {
+    display: flex;
+    gap: 0.35rem;
+    border-bottom: 1px solid var(--sl-color-hairline);
+    padding: 0 0.6rem;
+    margin: 0;
+  }
+  [role='tab'] {
+    font: 600 0.93rem/1.4 var(--sl-font);
+    color: var(--sl-color-gray-2);
+    background: none;
+    border: 0;
+    cursor: pointer;
+    padding: 0.8rem 0.85rem;
+    border-bottom: 3px solid transparent;
+    margin: 0;
+    scroll-margin-top: 8rem;
+  }
+  [role='tab']:hover {
+    background: var(--zwt-surface-subtle);
+    color: var(--sl-color-text-accent);
+  }
+  [role='tab'][aria-selected='true'] {
+    border-color: currentColor;
+    color: var(--sl-color-text-accent);
+  }
+  [role='tabpanel'] {
+    scroll-margin-top: calc(var(--sl-nav-height) + 3.75rem);
+    padding: 1rem;
+    margin: 0;
+    font-size: 0.94rem;
+  }
+  [role='tabpanel'][hidden] {
+    display: none;
+  }
+  [role='tabpanel'] :global(.expressive-code) {
+    margin: 1rem 0 0;
+  }
+  [role='tabpanel'] :global(.expressive-code pre) {
+    border-radius: 5px;
+  }
+  [role='tabpanel'] :global(p:first-child) {
+    margin-top: 0;
+  }
+  :focus-visible {
+    outline: 2px solid var(--sl-color-text-accent);
+    outline-offset: -3px;
+  }
+  @media (max-width: 560px) {
+    [role='tablist'] {
+      padding: 0;
+      gap: 0;
+      display: grid;
+      grid-template-columns: 1fr 1.22fr 1fr;
+    }
+    [role='tab'] {
+      font-size: 0.84rem;
+      padding: 0.6rem 0.4rem;
+      text-wrap: balance;
+    }
+    [role='tabpanel'] {
+    scroll-margin-top: calc(var(--sl-nav-height) + 3.75rem);
+      padding: 0.78rem;
+    }
+  }
+</style>
+
+<style is:global>
+  details:is(#override-file-support, #optional-page-settings) {
+    scroll-margin-top: calc(var(--sl-nav-height, 4rem) + 1.5rem);
+  }
+</style>

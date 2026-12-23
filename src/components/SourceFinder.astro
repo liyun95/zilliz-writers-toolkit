@@ -1,0 +1,79 @@
+---
+import ReferenceControl from './ReferenceControl.astro';
+const data = [
+  [
+    'Milvus SDKs',
+    'PyMilvus, Java, Node.js, Go, C++, Rust',
+    'Edit a shared method in milvus-io/web-content. For Cloud-only pages or sidebar changes, use the SDK folder in zdoc.',
+    'shared-docs/<group>/manual.yaml',
+    'Find the SDK source',
+    'sdk-references/#find-the-source-for-an-sdk-method',
+  ],
+  [
+    'REST API',
+    'An HTTP method and path',
+    'Find the operation by method and path. Follow references to shared schemas before editing a parameter.',
+    'rest/meta/openapi/',
+    'Locate the operation',
+    'rest-reference/#locate-the-operation',
+  ],
+  [
+    'Zilliz CLI',
+    'A command starting with zilliz',
+    'Search the command groups for the complete command. Check the flag in that command’s options.',
+    'cli/meta/commands/',
+    'Find a CLI command',
+    'cloud-tool-references/#zilliz-cli',
+  ],
+  [
+    'Terraform provider',
+    'A resource or data source',
+    'Match the block type and name. A resource and a data source can have similar names.',
+    'terraform/meta/resources/ · terraform/meta/data-sources/',
+    'Find a Terraform entry',
+    'cloud-tool-references/#terraform-provider',
+  ],
+  [
+    'Zilliz Cloud SDK',
+    'Python package zilliz-sdk',
+    'Find the service and method. Check for reviewed English wording in the SDK’s i18n folder.',
+    'cloud-sdk/meta/services/',
+    'Find a Cloud SDK method',
+    'cloud-tool-references/#zilliz-cloud-sdk',
+  ],
+];
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<ReferenceControl name="manual" legend="Choose a manual" choices={data.map((row) => row[0])}>
+  {
+    data.map(([label, hint, body, path, action, route], i) => (
+      <div class="ref-panel" id={'manual-' + i}>
+        <p class="export-only">
+          <strong>{label}</strong>
+        </p>
+        <strong>{hint}</strong>
+        <p>{body}</p>
+        {i !== 0 && (
+          <div class="ref-prefix">
+            Under <code>packages/docs-tooling/src/reference/</code>
+          </div>
+        )}
+        <div class="ref-locations">
+          {path.split(' · ').map((k) => (
+            <div>
+              <code>{k}</code>
+            </div>
+          ))}
+        </div>
+        <a href={base + '/workflows/' + route}>
+          {action}
+          <span data-reader-only aria-hidden="true">
+            {' '}
+            →
+          </span>
+        </a>
+      </div>
+    ))
+  }
+</ReferenceControl>

@@ -1,0 +1,34 @@
+name: Build and verify the handbook
+description: Check the static site that would be published to GitHub Pages.
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/action-setup@v4
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 22
+        cache: pnpm
+    - name: Install locked dependencies
+      shell: bash
+      run: pnpm install --frozen-lockfile
+    - name: Test the handbook checks
+      shell: bash
+      run: pnpm test:handbook
+    - name: Build and verify the Pages output
+      shell: bash
+      run: |
+        pnpm build
+        pnpm verify:handbook
+    - name: Test the built site in Chromium
+      shell: bash
+      run: |
+        pnpm exec playwright install --with-deps --only-shell chromium
+        pnpm verify:browser
+    - name: Save browser failure evidence
+      if: failure()
+      uses: actions/upload-artifact@v4
+      with:
+        name: browser-failure-${{ github.run_attempt }}
+        path: test-results/
+        if-no-files-found: ignore
+        retention-days: 7

@@ -9,7 +9,7 @@ Built with [Astro Starlight](https://starlight.astro.build/) and [`starlight-llm
 ## Local development
 
 ```bash
-pnpm install
+pnpm install --frozen-lockfile
 pnpm dev
 ```
 
@@ -19,6 +19,22 @@ pnpm dev
 pnpm build
 pnpm preview
 ```
+
+## Check a change before merging
+
+Use Node 22 and the pnpm version in `package.json`. After installing dependencies, run the same checks as CI.
+
+```bash
+pnpm test:handbook
+pnpm build
+pnpm verify:handbook
+pnpm exec playwright install --only-shell chromium
+pnpm verify:browser
+```
+
+The first command tests the verifier with small fixtures. The static checks read `dist/`. The browser checks start and stop an Astro preview under `/zilliz-writers-toolkit/`, exercise the reader controls on desktop and mobile, and save a failure screenshot in `test-results/`. On Linux, use `pnpm exec playwright install --with-deps --only-shell chromium` to install system libraries too.
+
+Pull requests to `main` only run checks. A push to `main` or a manual Pages run builds the site, checks that same output, then uploads it for deployment.
 
 ## AI-native consumption
 

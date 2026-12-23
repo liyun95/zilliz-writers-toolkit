@@ -60,20 +60,26 @@ function parseMarkdown(markdown) {
   const links = [];
   const headings = [];
   const empty = [];
-  const isTitle = (node) => node.type === 'heading' && node.depth === 1;
+  let pendingTitle;
   function visit(node) {
     // Code samples have no link or heading children, even when they contain Markdown.
     if (node.url !== undefined) links.push(node.url);
     node.children?.forEach(visit);
   }
-  const blocks = fromMarkdown(markdown).children;
-  for (const [i, block] of blocks.entries()) {
+  for (const block of fromMarkdown(markdown).children) {
     visit(block);
-    if (block.type !== 'heading' || block.depth > 3) continue;
+    if (block.type !== 'heading') {
+      if (markdownText(block).trim()) pendingTitle = undefined;
+      continue;
+    }
     const title = markdownText(block);
-    headings.push(heading('h' + block.depth, title));
-    if (isTitle(block) && (!blocks[i + 1] || isTitle(blocks[i + 1]))) empty.push(title);
+    if (block.depth <= 3) headings.push(heading('h' + block.depth, title));
+    if (block.depth === 1) {
+      if (pendingTitle) empty.push(pendingTitle);
+      pendingTitle = title;
+    }
   }
+  if (pendingTitle) empty.push(pendingTitle);
   return { links, headings, empty };
 }
 

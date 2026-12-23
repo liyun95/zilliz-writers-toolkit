@@ -144,3 +144,11 @@ test('a missing sitemap is reported by name', () => {
   files.delete('sitemap-0.xml');
   expectError(files, 'sitemap-0.xml', 'missing file');
 });
+
+test('matching every heading without exporting the article text still fails', () => {
+  const files = fixture();
+  const outline = guide.split('\n').filter((line) => line.startsWith('#')).join('\n\n');
+  files.set('write/guide.md', outline);
+  files.set('llms-full.txt', full.replace(guide, outline));
+  for (const file of ['write/guide.md', 'llms-full.txt']) expectError(files, file, 'empty article');
+});

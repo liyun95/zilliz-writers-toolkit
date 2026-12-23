@@ -8,6 +8,8 @@ import PrLifecycleDiagram from '../../../components/PrLifecycleDiagram.astro';
 
 Open a pull request (PR) against `master` in [zilliztech/zdoc](https://github.com/zilliztech/zdoc). For a new Cloud-only guide, submit **`source.md`, `page.yaml` and the Git sidebar entry in one PR**. For a [Shared guide](../../workflows/shared-guides/#onboard-a-new-shared-guide), keep the common text upstream and submit the configuration, any Cloud overrides and navigation together in zdoc. For a move, [change only the sidebar](../../workflows/sidebar-navigation/#move-a-page-without-changing-its-url).
 
+Try the [guided walkthrough](../writer-walkthrough/) with an everyday edit, or [look up the status of your change](../../workflows/release-status/).
+
 ## How `master` and `dev` work
 
 When your PR merges into `master`, Git Publisher automatically builds and validates the affected guides and sidebars, and writes the generated files to `dev`. **Guides no longer require Feishu or a scheduled Fetch.** For generated Cloud references (REST, CLI, Terraform, and Cloud SDK), merging to `master` also compiles the updated reference pages and sidebars onto `dev`. Leave generated files under `content/`, `generated/` and `i18n/ja-JP/` to automation (except the small allowlist of hand-authored reference landing pages; see [Reference overview](../../workflows/reference-overview/#where-to-edit-and-what-automation-owns)).
@@ -21,7 +23,7 @@ The release owner deploys a revision of `dev` to user acceptance testing (UAT) t
 1. Start a branch inside zdoc so the image and lock bots can write back. For common Milvus content, start upstream in [milvus-io/milvus-docs](https://github.com/milvus-io/milvus-docs) on `v3.0.x` and [review the resulting pin update](../../workflows/shared-guides/#review-an-upstream-update).
 2. Inspect any bot commits before continuing. If the branch changed unexpectedly, stop and [check its history](../../workflows/troubleshooting/#pr-push-and-image-offload).
 3. Open **Checks** on the latest commit. Look for `cloud-docs-validate`, `shared-docs-validate` or `localized-docs-validate` for the source, and `toc-validate` for navigation and page configuration. Check the **TOC Production Publish Check** summary for unintended additions to `current`.
-4. Ask the [code owners](https://github.com/zilliztech/zdoc/blob/master/.github/CODEOWNERS) or the relevant Guides reviewer to verify the text, manuals and [release channel](../../workflows/release-channels/). After approval and required checks pass, merge and keep the merge SHA.
+4. Ask the [code owners](https://github.com/zilliztech/zdoc/blob/master/.github/CODEOWNERS) or the relevant Guides reviewer to verify the text, manuals and [release channel](../../workflows/release-channels/). After approval and required checks pass, merge and keep the PR link and merge revision.
 
 For a [feature promotion or withdrawal](../../workflows/feature-based-releases/#release-one-feature-or-withdraw-it), get documentation lead review before merging. Check the new candidate even if the previous preview passed.
 
@@ -39,12 +41,12 @@ Open `publication.json` in the run’s `guides-git-publication-<run_id>-<run_att
 
 | Example | What to check |
 | --- | --- |
-| [English SDK import instructions](https://github.com/zilliztech/zdoc/pull/2456) | [English publication](https://github.com/zilliztech/zdoc/actions/runs/50322601119) wrote English at `066eff598` and finished both sites at `1e26cb542`. Jenkins #221 served the new text on SaaS and BYOC UAT. |
-| [Chinese SDK import instructions](https://github.com/zilliztech/zdoc/pull/2447) | [Chinese publication](https://github.com/zilliztech/zdoc/actions/runs/50341684974) updated only Chinese at `82851e8b7`. Jenkins #222 included this commit. The Chinese page still needs a browser check. |
+| [English SDK import instructions](https://github.com/zilliztech/zdoc/pull/2456) | The [publication run](https://github.com/zilliztech/zdoc/actions/runs/50322601119) wrote English before completing both sites. The new text was then verified on both SaaS and BYOC UAT. |
+| [Chinese SDK import instructions](https://github.com/zilliztech/zdoc/pull/2447) | The [publication run](https://github.com/zilliztech/zdoc/actions/runs/50341684974) updated only Chinese. The deployment included that revision. At the time of the check, the page still needed browser verification. |
 
 ### Verify the deployment
 
-Ask the release owner for the successful Jenkins UAT build for the intended site. Match its source SHA to the published `dev` revision, or verify that the deployed revision includes it. Check both the sidebar and the direct URL in each affected manual. For a Shared update, [check the English UAT evidence](../../workflows/shared-guides/#promote-a-verified-pin) before requesting promotion.
+Use the Jenkins history you can access to find the UAT deployment for the intended site. Match its revision to the [running version](../../workflows/release-status/#read-the-evidence-yourself). If the deployed revision is newer, verify the page still contains the change. If the evidence is missing, ask the release owner to confirm the running version. Check both the sidebar and the direct URL in each affected manual. For a Shared update, [check the English UAT evidence](../../workflows/shared-guides/#promote-a-verified-pin) before requesting promotion.
 
 If the page is missing, [trace the first missing result](../../workflows/troubleshooting/#after-merge). Once UAT passes, follow the [production release checks](https://github.com/zilliztech/zdoc/blob/master/README.md#release-verification-uat--production).
 

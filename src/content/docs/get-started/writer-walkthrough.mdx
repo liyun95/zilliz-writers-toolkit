@@ -1,0 +1,57 @@
+---
+title: From edit to live page
+description: Follow a real guide correction through review and publication, then practice releasing one feature while another stays in preview.
+---
+
+import WriterWalkthroughDiagram from '../../../components/WriterWalkthroughDiagram.astro';
+
+A reader sees an outdated preview notice in **Analyze Cost**. Where do you fix it, and when can you tell them it’s gone?
+
+You can practice this English example on your own. No branch changes, deployments or translation reviews are needed.
+
+<WriterWalkthroughDiagram />
+
+The everyday edit comes from [zilliztech/zdoc PR #2632](https://github.com/zilliztech/zdoc/pull/2632) and its [publication run](https://github.com/zilliztech/zdoc/actions/runs/51219780045). The deployment checks and feature decisions are examples. Nothing here changes a release.
+
+## What changed for writers
+
+For migrated user guides, edit the source and sidebar in Git. A reviewed merge starts the publication workflow. You can follow the result without waiting for a scheduled Fetch or editing a second copy in Feishu. The release owner handles deployment. You still check the words, navigation and visibility in each affected manual.
+
+## Choose the source
+
+Start with a page title or URL and decide who owns the sentence. A Shared guide reuses Milvus content. A Cloud-only guide, such as **Analyze Cost**, lives in zdoc.
+
+| What needs to change? | Start here |
+| --- | --- |
+| A common Milvus explanation | Edit [milvus-io/milvus-docs](https://github.com/milvus-io/milvus-docs) on `v3.0.x`, then review the [Shared update PR](../../workflows/shared-guides/#review-an-upstream-update) in zdoc. |
+| A Cloud-specific difference on a Shared guide | Edit the [Cloud override](../../workflows/shared-guides/#edit-an-existing-shared-guide). Leave the version pin to the bot. |
+| An English Cloud-only page | Edit [`source.md`](../../workflows/cloud-only-guides/). For a new page include `page.yaml` and its Git sidebar entry in the same PR. |
+| A translation or China-only guide | Follow the [Chinese guide workflow](../../workflows/chinese-guides/). Review automatic translation PRs separately. |
+| A page move or screenshot | Change [sidebar placement](../../workflows/sidebar-navigation/) or review the [image bot’s rewritten links](../../write/images-and-screenshots/) on the latest commit. |
+| An API or SDK reference | Find the [upstream source or specification](../../workflows/reference-overview/). Verify the generated preview. |
+
+The [routing map](../routing-map/#where-to-make-your-edit) lists the exact paths. Leave generated guide files on `dev` to automation.
+
+## Trace one everyday edit
+
+1. **Prepare the change.** Compare the [source diff](https://github.com/zilliztech/zdoc/pull/2632/files) with the [manual settings](https://github.com/zilliztech/zdoc/blob/557e964e6242650f7d784df8b7582df0d3ff745f/cloud-docs/guides/pages/analyze-cost/page.yaml). The same correction belongs in both manuals. Ordinary prose needs no feature declaration.
+2. **Review the result.** Open the PR against `master`. Recheck the final diff, including bot changes. Confirm the affected manuals and intended views with the reviewer. Merge after the [required checks](../branches-and-prs/#the-pull-request-lifecycle) pass.
+3. **Find the generated pages.** Follow the sync run to its [publication record](../branches-and-prs/#find-the-published-revision). For this change, both the [SaaS output](https://github.com/zilliztech/zdoc/blob/47258e249f9e260e50182caa3c37977e3d08885c/content/en/guides/tutorials/management/cost-management/analyze-cost.md) and the [BYOC output](https://github.com/zilliztech/zdoc/blob/47258e249f9e260e50182caa3c37977e3d08885c/content/en/byoc/tutorials/management/cost-management/analyze-cost.md) should keep the REST API example and drop the preview notice.
+4. **Test the deployment.** Confirm which version user acceptance testing (UAT) serves. Check the direct URL and sidebar in each manual. After production approval and deployment of the verified site image, repeat the checks on [SaaS](https://docs.zilliz.com/docs/analyze-cost) and [BYOC](https://docs.zilliz.com/docs/byoc/analyze-cost). [Report the last step you verified](../../workflows/release-status/).
+
+## Choose the right release action
+
+| If the change is… | What you review |
+| --- | --- |
+| A fix readers need in both views | Edit ordinary prose. If it lives inside a replacement, check the pending wording too. |
+| An upstream update to a Shared page | Verify the preview pin in English UAT. An authorized maintainer checks the [promotion preview and evidence](../../workflows/shared-guides/#promote-a-verified-pin) before requesting a separate PR for the current pin. |
+| English Cloud paragraphs that must launch together | Give them one [feature ID](../../workflows/feature-based-releases/). To release them, change that declaration in a separate reviewed PR. |
+| A standalone page or group for preview | Use the [release channel](../../workflows/release-channels/) and verify both navigation and direct access. |
+
+In the exercise, **A** uses the [two-page StructArray pilot](https://github.com/zilliztech/zdoc/pull/2562). **B** is an independent example. With both in preview, the next view shows the additions. Releasing A alone adds it to current while B stays in next. Withdrawing A restores the original current view. The limits paragraph stays hidden on BYOC throughout.
+
+Each stage change needs a fresh build and checks on both views of that candidate. Check dependencies before withdrawal. A production rollback uses the release owner’s separate recovery procedure.
+
+## Close the loop
+
+Give the team the page, change, affected manuals, last verified result and next action. Copy the [status template](../../workflows/release-status/#write-a-status-update) or [ask an agent to collect evidence](../ai-agents/#check-a-merged-change). Keep internal deployment records in your team’s private workspace.

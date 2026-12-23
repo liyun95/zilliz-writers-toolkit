@@ -9,6 +9,7 @@ const sidebar = [
   {
     label: 'Get started',
     items: [
+      { label: 'From edit to live page', slug: 'get-started/writer-walkthrough' },
       { label: 'Docs architecture and routing map', slug: 'get-started/routing-map' },
       { label: 'Branches, PRs, and automation', slug: 'get-started/branches-and-prs' },
       { label: 'Work with AI agents', slug: 'get-started/ai-agents' },
@@ -38,6 +39,7 @@ const sidebar = [
       {
         label: 'Publishing and support',
         items: [
+          { label: 'Where is my change?', slug: 'workflows/release-status' },
           { label: 'Feature-based releases', slug: 'workflows/feature-based-releases' },
           { label: 'Release channels and retirement', slug: 'workflows/release-channels' },
           { label: 'Troubleshooting', slug: 'workflows/troubleshooting' },
@@ -109,22 +111,23 @@ export default defineConfig({
           promote: ['index*', ...pages.map(({ slug }) => slug)],
           details: pages.map(({ label, slug }) => `- [${label}](${SITE}${BASE}/${slug}.md)`).join('\n'),
           minify: { note: false, whitespace: false },
-          customSelectors: { all: ['.sl-anchor-link'] },
+          customSelectors: { all: ['.sl-anchor-link', '.writer-demo'] },
           customSets: [
             {
               label: 'Get started',
-              description: 'Routing, PR checks, automatic Guides publication, Jenkins UAT and production approval.',
+              description: 'A writer walkthrough, source routing, PR checks, Guides publication, UAT and production approval.',
               paths: ['get-started/**'],
             },
             {
               label: 'User guide workflows',
               description:
-                'Add a guide and its Git TOC entry in one PR, move a sidebar item, check Chinese compatibility, stage a feature, check release channels or review a Shared pin.',
+                'Add a guide and its Git TOC entry in one PR, move a sidebar item, check Chinese compatibility, stage a feature, track a publication, check release channels or review a Shared pin.',
               paths: [
                 'workflows/shared-guides',
                 'workflows/cloud-only-guides',
                 'workflows/chinese-guides',
                 'workflows/sidebar-navigation',
+                'workflows/release-status',
                 'workflows/feature-based-releases',
                 'workflows/release-channels',
                 'workflows/troubleshooting',

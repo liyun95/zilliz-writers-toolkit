@@ -37,6 +37,22 @@ For [feature-based releases](../../workflows/feature-based-releases/), try “Re
 
 After merge, [check the publication receipt and deployed revision](../branches-and-prs/#find-the-published-revision) with the release owner. A review of local files cannot establish which version UAT serves or authorize a [Shared promotion](../../workflows/shared-guides/#promote-a-verified-pin).
 
+## Check a merged change
+
+Give the agent your PR link or page title and the intended readers. Copy this prompt and replace the text in brackets.
+
+```text
+Check [PR or page] for [language and manuals] using read-only evidence.
+Start with the title and what changed. Report each manual separately.
+Distinguish the reviewed source, generated output, UAT and production.
+Check the running revision and actual page if available.
+Name the last verified step, missing evidence, next action and owner.
+Put revisions, run links and digests in an evidence section.
+Do not change any branch, run a deployment, approve or promote anything.
+```
+
+Compare the result with [Where is my change?](../../workflows/release-status/). If the agent cannot read a deployment or view, keep that part unverified.
+
 :::note[Scope and local checks]
 The `zdoc-guides-writer` skill currently focuses on **User Guides**. When working on API and SDK Reference PRs, click **Copy page** on the relevant workflow guide in this handbook (or point your agent at `/llms.txt`) to give your agent accurate reference context.
 

@@ -7,7 +7,7 @@ In [zilliztech/zdoc](https://github.com/zilliztech/zdoc), open the PR's **Checks
 
 ## After merge
 
-Save the PR link, page ID, language, manual, channel, merge SHA and failing run or build link. Share the first failed step and expected URL with the owner below.
+First [find the last verified step](../release-status/#find-the-last-verified-step). Save the PR link, page ID, language, manual, channel, merge SHA and failing run or build link. Share the first failed step and expected URL with the owner below.
 
 | Symptom | Check | Who can help |
 | --- | --- | --- |

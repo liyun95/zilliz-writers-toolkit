@@ -1,0 +1,86 @@
+---
+const outputs=[
+ {key:'current',text:'Existing steps only',site:'Production',audience:'Public site'},
+ {key:'next',text:'New steps included',site:'UAT',audience:'Test site'}
+]
+---
+<figure class="not-content release-map" id="release-map" aria-label="How feature stage, release channel and environment relate before launch">
+  <div class="diagram" data-reader-only>
+    <div class="label feature-heading">Feature</div>
+    <div class="label channel-heading">Release channel</div>
+    <div class="label env-heading">Environment</div>
+    <div class="feature-card">
+      <strong>Maintenance window</strong>
+      <span>Two guides, one feature</span>
+      <code>stage: next</code>
+    </div>
+    <div class="fork" aria-hidden="true"></div>
+    {outputs.map(({key,text,site,audience})=>
+      <div class={'route '+key}>
+        <div class="channel">
+          <strong>{key}</strong>
+          <span>{text}</span>
+        </div>
+        <span class="connector" aria-hidden="true"></span>
+        <div class="environment">
+          <strong>{site}</strong><span>{audience}</span>
+        </div>
+      </div>)}
+  </div>
+  <div class="export-only">
+    <p>Before launch, the Maintenance window feature is at stage <code>next</code>.</p>
+    <ul>{outputs.map(x=><li><strong>{x.site}</strong> serves <code>{x.key}</code>. {x.text}.</li>)}</ul>
+  </div>
+</figure>
+<style>
+.release-map{container-type:inline-size;scroll-margin-top:7.4rem;margin:1.2rem 0 1.4rem;--ink:var(--sl-color-white);--accent:var(--sl-color-text-accent);--edge:var(--sl-color-hairline);--link:var(--sl-color-gray-3);font:400 .845rem/1.4 var(--sl-font);color:var(--sl-color-gray-2)}
+.diagram{display:grid;grid-template-columns:1.15fr 2.5rem 1fr 2.5rem .92fr;grid-template-rows:auto 1fr 1fr;row-gap:.7rem;text-align:center;padding:1rem 1.15rem 1.2rem;border-radius:9px;background:var(--zwt-surface-subtle);border:1px solid var(--edge)}
+.diagram *{box-sizing:border-box;min-width:0}
+.label{font-size:.82rem;font-weight:600;color:var(--sl-color-gray-2)}
+.channel-heading{grid-column:3}
+.env-heading{grid-column:5}
+.feature-card,.channel,.environment{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.18rem;background:var(--sl-color-bg);border-radius:6px;border:1px solid var(--edge);padding:.62rem .35rem}
+strong{font:600 .94rem/1.4 var(--zwt-font-heading);color:var(--ink)}
+.feature-card{grid-row:2/4;grid-column:1;align-self:center;padding:.93rem .35rem}
+.feature-card code{margin-top:.38rem;background:var(--zwt-accent-tint);color:var(--accent);font-size:.82rem;border-radius:4px;padding:.18rem .46rem}
+.route{display:contents}
+@container(min-width:630.01px){.current>*{grid-row:2}.next>*{grid-row:3}}
+.channel{grid-column:3;position:relative}
+.environment{grid-column:5}
+.channel strong{font-family:var(--sl-font-mono,monospace);font-size:.89rem}
+.next .channel{background:var(--zwt-accent-tint);border-color:var(--zwt-accent-border)}
+.next .channel strong{color:var(--accent)}
+.fork,.connector{position:relative}
+.fork{grid-column:2;grid-row:2/4}
+.fork:before,.fork:after,.channel:before,.connector:before,.connector:after{content:'';position:absolute}
+.fork:before{left:0;top:50%;width:42%;border-top:1.4px solid var(--link)}
+.fork:after{inset:calc(25% - .175rem) 0 calc(25% - .175rem) 42%;border:1.4px solid var(--link);border-right:none;border-radius:6px 0 0 6px}
+.connector{grid-column:4}
+.connector:before{top:50%;width:100%;left:0;border-top:1.4px solid var(--link)}
+.channel:before,.connector:after{height:6px;width:6px;top:50%;border-top:1.4px solid var(--link);border-right:1.4px solid var(--link);transform:translateY(-45%) rotate(45deg)}
+.channel:before{left:-9px}
+.connector:after{right:3px}
+@container(max-width:630px){
+ .diagram{grid-template-columns:1fr 1fr;grid-template-rows:auto auto 1.15rem auto auto 1.15rem auto auto;gap:0 .55rem;padding:.85rem .63rem;font-size:.79rem}
+ .label{font-size:.77rem;margin-bottom:.36rem;grid-column:1/3}
+ .feature-heading{grid-row:1}
+ .feature-card{grid-column:1/3;grid-row:2;flex-flow:row wrap;gap:.35rem .6rem;padding:.55rem}
+ .feature-card span{display:none}
+ .feature-card code{margin:0}
+ .feature-card strong,strong{font-size:.84rem}
+ .fork{grid-column:1/3;grid-row:3}
+ .fork:before{width:0;height:.88rem;top:0;left:50%;border-left:1px solid var(--link)}
+ .fork:after{top:.44rem;left:calc(50% - 3px);width:6px;height:6px;border:solid var(--link);border-width:0 1px 1px 0;border-radius:0;transform:rotate(45deg)}
+ .channel-heading{grid-row:4}
+ .channel{grid-row:5;padding:.5rem .2rem}
+ .channel:before{display:none}
+ .connector{grid-row:6}
+ .connector:before{left:50%;top:0;width:0;height:.82rem;border-left:1px solid var(--link)}
+ .connector:after{left:calc(50% - 3px);top:.46rem;transform:rotate(135deg)}
+ .env-heading{grid-row:7}
+ .environment{grid-row:8;padding:.5rem .22rem}
+ .current>*{grid-column:1}
+ .next>*{grid-column:2}
+}
+@media print{.diagram{display:none}}
+</style>

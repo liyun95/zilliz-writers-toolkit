@@ -1,0 +1,106 @@
+---
+title: Find the source files for a page
+description: Trace a passage to its editable file, find a sidebar entry or image, or choose where to start a new guide.
+---
+
+import GuideSources from '../../../components/GuideSources.astro';
+
+A guide can combine content from several files. Start with the page URL and the passage you want to change.
+
+[Start a new guide](#choose-a-source-for-a-new-guide) · [Find an API or SDK reference](../../workflows/reference-overview/#find-what-you-can-edit)
+
+## Identify the page
+
+A **page ID** identifies a guide in [zdoc](https://github.com/zilliztech/zdoc). It names the guide’s source folder and often matches the last part of the URL path.
+
+For example, use this URL to find the **Create Collection** step in **BM25 Function**.
+
+[https://docs.zilliz.com/docs/<strong>bm25-function</strong>#via-web-console](https://docs.zilliz.com/docs/bm25-function#via-web-console)
+
+Here, `bm25-function` is the page ID. `#via-web-console` points to the **Via web console** section.
+
+<details id="find-page-id-manually">
+<summary>How do I confirm a page ID?</summary>
+
+If the URL doesn’t match a folder, check the [sidebar entry](../../workflows/sidebar-navigation/#sidebar-files).
+
+1. Open the [English](https://github.com/zilliztech/zdoc/blob/master/toc/en/guides/index.yaml) or [Chinese](https://github.com/zilliztech/zdoc/blob/master/toc/zh-CN/guides/index.yaml) sidebar index.
+2. Follow the section’s `file` entry. For **Development**, open [`development.yaml`](https://github.com/zilliztech/zdoc/blob/master/toc/en/guides/development.yaml).
+3. Find the guide under its group. Use the page ID listed under `pages`, or the `page` value if the entry has a separate label.
+
+```yaml wrap
+- group: Function
+  pages:
+    - { page: function-and-model-inference-overview, label: Overview }
+    - bm25-function
+```
+
+</details>
+
+## Find the editable source
+
+Replace `<id>` with the page ID. For English guides, check `shared-docs` first, then `cloud-docs`. Avoid editing generated copies in `content/` or `generated/`.
+
+<div class="source-folders">
+
+| Folder in zdoc | Where to start |
+| --- | --- |
+| [<code>shared-docs/<wbr/>guides/<wbr/>pages/<wbr/>&lt;id&gt;/</code>](https://github.com/zilliztech/zdoc/tree/master/shared-docs/guides/pages) | **Shared with Milvus** · Use `page.yaml` to [trace the passage](#guides-shared-with-milvus). |
+| [<code>cloud-docs/<wbr/>guides/<wbr/>pages/<wbr/>&lt;id&gt;/</code>](https://github.com/zilliztech/zdoc/tree/master/cloud-docs/guides/pages) | **Cloud-only** · Use `page.yaml` to [check the target guides](../../workflows/cloud-only-guides/#edit-an-existing-guide), then edit `source.md`. |
+| [<code>localized-docs/<wbr/>zh-CN/<wbr/>guides/<wbr/>pages/<wbr/>&lt;id&gt;/</code>](https://github.com/zilliztech/zdoc/tree/master/localized-docs/zh-CN/guides/pages) | **Chinese** · [Check for an open translation PR](../../workflows/chinese-guides/#edit-an-existing-chinese-guide) before editing `source.md`. |
+
+</div>
+
+Can’t open these folders? [Check your access](../ai-agents/#get-access-to-the-repositories).
+
+<span id="localized-guide-sources">**Japanese guides**</span> · Correct source errors in the [English guide](../documentation-overview/#where-is-zilliz-cloud-documentation-published). Report translation errors to the localization maintainer.
+
+### Guides shared with Milvus
+
+Open the guide’s configuration file. For **BM25 Function**, go to [<code>shared-docs/<wbr/>guides/<wbr/>pages/<wbr/>bm25-function/</code>](https://github.com/zilliztech/zdoc/tree/master/shared-docs/guides/pages/bm25-function) → [`page.yaml`](https://github.com/zilliztech/zdoc/blob/master/shared-docs/guides/pages/bm25-function/page.yaml).
+
+Check `transforms` for a rule that adds or replaces the passage.
+
+- **`content.file`** · Open the referenced Markdown file and search for the passage.
+- **`content.lines`** · Look for the replacement text in the rule itself.
+- **No matching rule** · Follow `source.file` to the original article in [milvus-docs](https://github.com/milvus-io/milvus-docs/tree/v3.0.x).
+
+Select a passage to see which file to edit.
+
+<GuideSources />
+
+Can’t match the published text? [Check which Milvus revision Cloud uses](../../workflows/shared-guides/#what-if-my-change-is-missing).
+
+<span id="check-related-files" aria-hidden="true" style={{display: 'block', scrollMarginTop: '7.25rem'}}></span>
+
+## Find sidebar labels, variables, and images
+
+| What you want to change | Where to look |
+| --- | --- |
+| Sidebar label or position | In the [English](https://github.com/zilliztech/zdoc/tree/master/toc/en/guides) or [Chinese](https://github.com/zilliztech/zdoc/tree/master/toc/zh-CN/guides) sidebar file, [rename the item](../../workflows/sidebar-navigation/#rename-a-sidebar-item) or [move the page](../../workflows/sidebar-navigation/#move-or-reorder-a-page). |
+| [Shared variable](../../write/reuse-and-config/#reuse-text-with-variables) | If you see `{{var.connection_target}}`, find `connection_target` in the [English](https://github.com/zilliztech/zdoc/blob/master/config/guides/en/Variables.json) or [Chinese](https://github.com/zilliztech/zdoc/blob/master/config/guides/zh-CN/Variables.json) `Variables.json` file. |
+| [Image or screenshot](../../write/images-and-screenshots/#add-or-replace-an-image) | Follow the image path or URL in the source file. |
+
+## Choose a source for a new guide
+
+<div class="guide-language" role="group" aria-labelledby="new-english-guide">
+
+<strong id="new-english-guide">English</strong>
+
+| What you need | Where to start |
+| --- | --- |
+| A topic shared with Milvus | Reuse or write the article in [milvus-docs](https://github.com/milvus-io/milvus-docs/tree/v3.0.x), then [add a shared guide](../../workflows/shared-guides/#add-a-shared-guide). You can add Cloud-specific steps or examples in zdoc. |
+| A topic unique to Zilliz Cloud | [Add a Cloud-only guide](../../workflows/cloud-only-guides/#add-a-cloud-only-guide) |
+
+</div>
+
+<div class="guide-language" role="group" aria-labelledby="new-chinese-guide">
+
+<strong id="new-chinese-guide">Simplified Chinese</strong>
+
+| What you need | Where to start |
+| --- | --- |
+| A Chinese version of an English guide | [Translate the English guide](../../workflows/chinese-guides/#translate-an-english-guide) |
+| Instructions unique to the China site | [Create a China-only guide](../../workflows/chinese-guides/#create-a-china-only-guide) |
+
+</div>

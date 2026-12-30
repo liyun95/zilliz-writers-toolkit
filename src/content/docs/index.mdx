@@ -1,13 +1,16 @@
 ---
 title: Zilliz Writers' Toolkit
-description: Maintain Zilliz Cloud user guides and API references with your AI agent.
+description: A maintenance handbook for technical writers working on Zilliz Cloud user guides and API references.
 template: splash
 hero:
-  tagline: Find the source, review your changes, and check what readers see.
+  tagline: Find the source, update Zilliz Cloud documentation, and verify what readers see.
   actions:
+    - text: Get started
+      link: ./get-started/documentation-overview/
+      icon: right-arrow
     - text: Update a guide
       link: ./get-started/routing-map/
-      icon: right-arrow
+      variant: minimal
     - text: Update a reference
       link: ./workflows/reference-overview/
       variant: minimal
@@ -22,7 +25,3 @@ import LegacyLinks from '../../components/LegacyLinks.astro';
 ## Explore the toolkit
 
 <HandbookIndex />
-
-## Work with your AI agent
-
-For user guides, [check your setup](./get-started/ai-agents/) and enable the `zdoc-guides-writer` skill. For any task, select **Copy page** on the relevant article to share the instructions in Markdown. Tell your agent what should change and what should stay the same.

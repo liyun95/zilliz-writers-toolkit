@@ -1,12 +1,14 @@
 export const site = 'https://liyun95.github.io/zilliz-writers-toolkit/';
 
-// Public page and section URLs at 594758b. Preserve these even when the reading path changes.
+// Public links from 594758b and displaced sections from 833278b. Preserve these even when the reading path changes.
 export const retired = ['get-started/branches-and-prs'];
 export const oldAnchors = {
   '': [
-    'explore-the-toolkit', 'use-with-your-ai-agent',
+    'explore-the-toolkit', 'use-with-your-ai-agent', 'work-with-your-ai-agent',
   ],
   'get-started/writer-walkthrough': [
+    'which-site-and-manual-are-you-updating', 'global-and-china-sites', 'saas-and-byoc-manuals',
+    'where-does-the-content-come-from', 'what-should-you-do-next',
     'what-changed-for-writers', 'choose-the-source', 'trace-one-everyday-edit',
     'choose-the-right-release-action', 'close-the-loop',
   ],
@@ -21,7 +23,7 @@ export const oldAnchors = {
     'chinese-translation-bot-baselinejson', 'reference-refresh-and-discovery-bots',
   ],
   'get-started/ai-agents': [
-    'set-up-the-zdoc-guides-writer-skill', 'what-to-delegate-vs-what-you-own',
+    'work-in-zdoc', 'work-across-repositories', 'set-up-the-zdoc-guides-writer-skill', 'what-to-delegate-vs-what-you-own',
     'check-a-merged-change',
   ],
   'workflows/shared-guides': [
@@ -109,6 +111,7 @@ export const oldAnchors = {
 
 // The current reading path and bundle membership are independent of the site generator.
 const getStarted = [
+  'get-started/documentation-overview',
   'get-started/writer-walkthrough',
   'get-started/ai-agents',
 ];
@@ -154,7 +157,12 @@ export const sectionLabels = [
   'Get started', 'Maintain user guides', 'Format and reuse content', 'Review and publish', 'Maintain API references',
 ];
 export const requiredText = {
-  'get-started/ai-agents': ['zdoc-guides-writer', 'Check your setup'],
+  'get-started/documentation-overview': ['Cluster introduction', 'Project prerequisite', 'docs.zilliz.com.cn'],
+  'get-started/writer-walkthrough': ['RELEASE_CHANNEL', 'Maintenance window', '06:37'],
+  'get-started/ai-agents': ['zdoc-guides-writer', 'Check your setup', 'Readiness checklist'],
+  'get-started/routing-map': ['bm25-function', 'cloud-web-console.md', 'content.lines'],
+  'workflows/shared-guides': ['sdk-instructions', 'web-console.md', 'bm25-create'],
+  'workflows/cloud-only-guides': ['Choose a region.', 'guides-byoc', 'target="saas"'],
   'workflows/chinese-guides': ['status: hidden'],
   'write/markdown-and-links': ['[Create a resource](./create-a-resource)'],
   'write/code-examples': ['fields.append("Region")'],

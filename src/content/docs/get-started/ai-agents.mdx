@@ -1,0 +1,194 @@
+---
+title: Prepare your workspace
+description: Check repository access, choose between GitHub and local editing, and set up the tools you need for your first update.
+---
+
+You can make small edits directly on GitHub. For changes across several files or a local preview, set up a local workspace.
+
+## Get access to the repositories
+
+Sign in to GitHub and start with [zdoc](https://github.com/zilliztech/zdoc). You only need the other repositories to check or change the original Milvus content. If you’re unsure which repository to use, [trace the passage to its source](../routing-map/).
+
+<div class="setup-table repositories">
+
+| Repository | What you maintain | PR target |
+| --- | --- | --- |
+| [zdoc](https://github.com/zilliztech/zdoc) | Cloud-specific guides and customizations, Chinese guides, navigation, and reference definitions | [`master`](https://github.com/zilliztech/zdoc/tree/master) |
+| [milvus-docs](https://github.com/milvus-io/milvus-docs) | Original text and examples in guides shared with Milvus | [`v3.0.x`](https://github.com/milvus-io/milvus-docs/tree/v3.0.x) |
+| [web-content](https://github.com/milvus-io/web-content) | Shared Milvus SDK reference pages | [`master`](https://github.com/milvus-io/web-content/tree/master) |
+
+</div>
+
+Read access lets you inspect files and pull requests (PRs). To submit a change in **zdoc**, create a branch in the repository. If you can’t push to it, ask a maintainer for write access. For **milvus-docs** and **web-content**, you can use a fork.
+
+<details id="why-use-a-zdoc-branch">
+<summary>Why use a branch in zdoc instead of a fork?</summary>
+
+Two workflows write changes back to your PR branch. The [lock bot](https://github.com/zilliztech/zdoc/actions/workflows/shared-docs-lock.yml) records the Milvus revision for a new shared guide. The [image upload bot](https://github.com/zilliztech/zdoc/actions/workflows/cloud-docs-image-offload.yml) replaces local image paths with hosted URLs. Neither can update a fork.
+
+</details>
+
+## Choose how to work
+
+<div class="setup-table methods">
+
+| Your task | What you need |
+| --- | --- |
+| Review a PR or change a few words | GitHub in your browser |
+| Edit several files, add images, or reorganize a guide | [Git](https://git-scm.com/downloads), a text editor, and a local copy of the repository |
+| Run zdoc checks or preview pages locally | A local copy of zdoc with project dependencies. A preview also needs generated pages. |
+
+</div>
+
+**Working in your browser?** First, [find the guide source](../routing-map/) or [locate the reference source](../../workflows/reference-overview/#find-what-you-can-edit). Open the file on GitHub, select **Edit this file**, and commit your changes to a new branch. Open a PR against the target branch listed above.
+
+## Set up a local workspace
+
+### Clone the repositories
+
+Clone zdoc in your projects folder and check the current branch. If you already have a copy, open it and run only `git status -sb`.
+
+```bash wrap
+git clone https://github.com/zilliztech/zdoc.git
+cd zdoc
+git status -sb
+```
+
+On a fresh clone, you should see this line with no changed files below it.
+
+```text
+## master...origin/master
+```
+
+This means your local `master` tracks `origin/master`. For an existing copy, check for uncommitted work and make sure you’re on an up-to-date `master` before starting a new task.
+
+Create a working branch for your edit. This example creates and switches to `docs/update-guide`.
+
+```bash
+git switch -c docs/update-guide
+```
+
+If you also work on Milvus content, you can keep the repositories side by side.
+
+```text
+workspace/
+├── zdoc/
+├── milvus-docs/    (optional)
+└── web-content/    (optional)
+```
+
+<details id="clone-milvus-docs">
+<summary>Set up milvus-docs for shared guides</summary>
+
+For a Cloud customization, you can stay in zdoc. To edit the original article, [fork milvus-docs](https://github.com/milvus-io/milvus-docs/fork). Include the [branch that zdoc tracks](https://github.com/zilliztech/zdoc/blob/master/shared-docs/guides/source.yaml), currently `v3.0.x`.
+
+From the parent folder of `zdoc`, replace `YOUR-USERNAME` with your GitHub username and clone your fork.
+
+```bash wrap
+git clone --branch v3.0.x https://github.com/YOUR-USERNAME/milvus-docs.git
+cd milvus-docs
+git remote add upstream https://github.com/milvus-io/milvus-docs.git
+git remote -v
+```
+
+Check both remotes. Push your working branch to `origin` (your fork). Use `upstream` (`milvus-io/milvus-docs`) to fetch updates and as the target for your PR. See [Guides shared with Milvus](../../workflows/shared-guides/) for the editing workflow.
+
+</details>
+
+<details id="clone-web-content">
+<summary>Set up web-content for Milvus SDK references</summary>
+
+[Fork web-content](https://github.com/milvus-io/web-content/fork). From the parent folder of `zdoc`, replace `YOUR-USERNAME` with your GitHub username and clone your fork.
+
+```bash wrap
+git clone --branch master https://github.com/YOUR-USERNAME/web-content.git
+cd web-content
+git remote add upstream https://github.com/milvus-io/web-content.git
+git remote -v
+```
+
+Check both remotes. Push your working branch to `origin` (your fork). Use `upstream` (`milvus-io/web-content`) to fetch updates and as the target for your PR. See [Milvus SDK references](../../workflows/sdk-references/) to distinguish shared text from Cloud customizations.
+
+</details>
+
+If you only need to edit Markdown or YAML, open the repository in your editor. You can skip to the [readiness checklist](#readiness-checklist).
+
+### Install dependencies for preview and validation
+
+Install [Node.js](https://nodejs.org/en/download) 22 or later. If it doesn’t include Corepack, [install Corepack](https://github.com/nodejs/corepack#installation) first. Run these commands in the **zdoc root directory**.
+
+```bash
+node --version
+corepack enable
+pnpm --version
+pnpm install --frozen-lockfile
+```
+
+Your tools are ready when Node.js reports `v22` or later, pnpm matches the [version in package.json](https://github.com/zilliztech/zdoc/blob/master/package.json) (currently `10.33.0`), and the installation finishes without errors.
+
+:::note
+The local site reads generated pages. After editing a guide, [preview the generated content](../../workflows/release-status/#preview-your-changes) for your revision. A full site build also needs [publication files from `dev`](https://github.com/zilliztech/zdoc/blob/master/README.md#local-development-and-builds).
+:::
+
+## Work with an AI agent (optional)
+
+An agent can help you locate a passage, identify affected guides, and review changes. A **skill** gives your agent instructions for following a project’s conventions and workflows.
+
+<span id="set-up-the-guides-skill" class="workspace-anchor"></span>
+
+The [`zdoc-guides-writer` skill](https://github.com/zilliztech/zdoc/blob/master/.agents/skills/zdoc-guides-writer/SKILL.md) covers user guides, including code examples, Chinese translation PRs, and navigation. For API, SDK, CLI, or Terraform reference pages, follow the [reference workflows](../../workflows/reference-overview/).
+
+Open zdoc in your agent. If the skill doesn’t load automatically, point the agent to `.agents/skills/zdoc-guides-writer/SKILL.md`.
+
+<details id="cross-repository-skill">
+<summary>Use the Guides skill across repositories</summary>
+
+To use one copy in both zdoc and milvus-docs, check whether the [skills CLI](https://github.com/vercel-labs/skills) supports your agent. If it does, install the skill for your user account.
+
+```bash wrap
+npx skills add zilliztech/zdoc --skill zdoc-guides-writer -g
+```
+
+Select your agent if prompted. Reopen milvus-docs and check which copy your agent loads.
+
+</details>
+
+<span id="verify-your-setup" class="workspace-anchor"></span>
+
+<details id="agent-check">
+<summary>Check your setup with a read-only prompt</summary>
+
+```text wrap
+Identify the repository, branch, and any uncommitted changes.
+Can you load zdoc-guides-writer? Report the path of the copy you loaded.
+Distinguish local file access from confirmed GitHub access.
+List missing tools or permissions and anything you couldn’t verify.
+Use read-only checks. Don’t install tools, edit files, or change anything on GitHub.
+```
+
+Check that the agent names the right repository and branch, identifies the skill file it loaded, and lists any missing tools, permissions, or unverified access.
+
+</details>
+
+<span id="start-your-first-update" class="workspace-anchor"></span>
+
+Confirm the source file and affected guides before asking the agent to edit. Review the diff and any checks it skipped before submitting a PR.
+
+## Readiness checklist
+
+<section class="workspace-check" aria-labelledby="readiness-checklist">
+
+  <p>Check only the items that apply to your task.</p>
+  <ul>
+    <li><label><input type="checkbox" data-reader-only /><span><strong>For any task</strong> I can open the repository and read the source files.</span></label></li>
+    <li><label><input type="checkbox" data-reader-only /><span><strong>For a PR</strong> I know where to push my branch and which branch to target.</span></label></li>
+    <li><label><input type="checkbox" data-reader-only /><span><strong>For local edits</strong> I can open the project in my editor and check the branch with <code>git status</code>.</span></label></li>
+    <li><label><input type="checkbox" data-reader-only /><span><strong>For local checks or previews</strong> I’ve verified the Node.js and pnpm versions and installed the zdoc dependencies.</span></label></li>
+    <li><label><input type="checkbox" data-reader-only /><span><strong>For AI assistance with guides</strong> My agent can read the repository and load <code>zdoc-guides-writer</code>.</span></label></li>
+  </ul>
+</section>
+
+Choose your next step based on the content you maintain.
+
+- **User guides** · [Find the source files for a page](../routing-map/) or [start a new guide](../routing-map/#choose-a-source-for-a-new-guide)
+- **Reference documentation** · [How reference docs are generated](../../workflows/reference-overview/)

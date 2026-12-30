@@ -1,6 +1,6 @@
 # Zilliz Writers' Toolkit
 
-Practical, AI-ready authoring, workflow, and troubleshooting handbook for technical writers and AI agents maintaining Zilliz Cloud user guides and API and SDK references in [`zilliztech/zdoc`](https://github.com/zilliztech/zdoc).
+A maintenance handbook for technical writers who update Zilliz Cloud user guides and API references in [zdoc](https://github.com/zilliztech/zdoc).
 
 Live site: [https://liyun95.github.io/zilliz-writers-toolkit/](https://liyun95.github.io/zilliz-writers-toolkit/)
 
@@ -34,7 +34,7 @@ pnpm exec playwright install --only-shell chromium
 pnpm verify:browser
 ```
 
-Unit tests cover navigation, examples, old URLs, Markdown, and failure cases for the verifier. The static checks read `dist/`. The browser checks start and stop an Astro preview under `/zilliz-writers-toolkit/`, follow six writer tasks on desktop and mobile, and save a failure screenshot in `test-results/`. On Linux, use `pnpm exec playwright install --with-deps --only-shell chromium` to install system libraries too.
+Unit tests cover navigation, examples, old URLs, Markdown, and failure cases for the verifier. The static checks read `dist/`. The browser checks start and stop an Astro preview under `/zilliz-writers-toolkit/`, follow the onboarding and maintenance tasks on desktop and mobile, and save a failure screenshot in `test-results/`. On Linux, use `pnpm exec playwright install --with-deps --only-shell chromium` to install system libraries too.
 
 Pull requests to `main` only run checks. A push to `main` or a manual Pages run builds the site, checks that same output, then uploads it for deployment.
 
@@ -42,7 +42,7 @@ Pull requests to `main` only run checks. A push to `main` or a manual Pages run 
 
 Keep the page slug when the task survives a rewrite. For a renamed heading, add an entry to [legacy-links.mjs](./src/handbook/legacy-links.mjs) and retain the old fragment in the test inventory. When there are several possible destinations, show the reader the choices. Open the old URL with and without JavaScript.
 
-The retired [Branches, PRs, and automation](https://liyun95.github.io/zilliz-writers-toolkit/get-started/branches-and-prs/) page and its Markdown endpoint point to the current tasks. The compatibility page stays out of navigation, Pagefind, the sitemap, and AI exports. The first article now opens with the update workflow. The old Present controls have been retired.
+The retired [Branches, PRs, and automation](https://liyun95.github.io/zilliz-writers-toolkit/get-started/branches-and-prs/) page and its Markdown endpoint point to the current tasks. The compatibility page stays out of navigation, Pagefind, the sitemap, and AI exports. Sites and content sources now live in the overview. The next article covers generation, visibility, and publication.
 
 ## Share the handbook with an AI agent
 

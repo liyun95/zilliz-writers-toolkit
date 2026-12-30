@@ -1,57 +1,101 @@
-<figure class="not-content outputs" aria-label="Comparison of guide content in SaaS and BYOC">
-  {
-    ['SaaS', 'BYOC'].map((name, i) => (
-      <div class="output">
-        <strong>{name}</strong>
-        <div>Enter a resource name.</div>
-        {i === 0 ? <div class="mark">Choose a region.</div> : null}
-        <div>Save the resource.</div>
+---
+const variants = [
+  { name: 'SaaS', key: 'saas', caption: 'The region step appears between the two shared steps.' },
+  { name: 'BYOC', key: 'paas', caption: 'The region step is omitted. The save step moves up to step 2.' },
+];
+---
+
+<figure class="not-content manual-example" aria-label="Compare the same procedure in two guides">
+  <div class="tools" data-reader-only data-pagefind-ignore>
+    <strong>Create a resource</strong>
+    <div class="choice" role="radiogroup" aria-label="Deployment">
+      {variants.map(({ name, key }) => (
+        <label>
+          <input type="radio" name="manual-preview" value={key} checked={key === 'saas'} aria-controls={'steps-' + key}/>
+          {name}
+        </label>
+      ))}
+    </div>
+  </div>
+  <div aria-live="polite" aria-atomic="true">
+    {variants.map(({ name, key, caption }) => (
+      <div class="variant" id={'steps-' + key}>
+        <strong class="export-only">{name}</strong>
+        <ol>
+          <li>Enter a resource name.</li>
+          {key === 'saas' && <li class="specific">Choose a region.<small data-reader-only>SaaS only</small></li>}
+          <li>Save the resource.</li>
+        </ol>
+        <p data-reader-only>{caption}</p>
       </div>
-    ))
-  }
-  <figcaption>
-    Only SaaS shows the region step. Both manuals keep the surrounding instructions.
-  </figcaption>
+    ))}
+  </div>
 </figure>
+
 <style>
-  .outputs {
+  .manual-example {
     container-type: inline-size;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.75rem;
-    margin: 1rem 0;
-    font: 400 0.92rem/1.5 var(--sl-font);
-  }
-  .output {
+    margin: 1rem 0 1.25rem;
     border: 1px solid var(--sl-color-hairline);
-    border-radius: 7px;
-    padding: 0.8rem;
-  }
-  strong {
-    color: var(--sl-color-white);
-    font-family: var(--zwt-font-heading);
-    display: block;
-    padding: 0 0.4rem 0.5rem;
-    border-bottom: 1px solid var(--sl-color-hairline);
-    margin-bottom: 0.3rem;
-  }
-  .output div {
-    padding: 0.4rem;
-  }
-  .mark {
-    background: var(--zwt-accent-tint);
-    color: var(--sl-color-text-accent);
-    border-radius: 4px;
-    font-weight: 500;
-  }
-  figcaption {
-    grid-column: 1/-1;
-    font-size: 0.85rem;
+    border-radius: .625rem;
+    overflow: hidden;
     color: var(--sl-color-gray-2);
+    font: 400 .93rem/1.5 var(--sl-font);
   }
-  @container (max-width:510px) {
-    .output {
-      grid-column: 1/-1;
-    }
+  .tools, .choice { display: flex; align-items: center; }
+  .tools {
+    padding: .7rem 1rem;
+    justify-content: space-between;
+    gap: .5rem;
+    background: var(--zwt-surface-subtle);
+    border-bottom: 1px solid var(--sl-color-hairline);
+  }
+  strong { color: var(--sl-color-white); font: 600 1rem/1.4 var(--zwt-font-heading); }
+  .choice {
+    border: 1px solid var(--sl-color-hairline);
+    border-radius: .48rem;
+    padding: 3px;
+    gap: 3px;
+    background: var(--sl-color-bg);
+  }
+  label {
+    flex: 1;
+    text-align: center;
+    position: relative;
+    cursor: pointer;
+    font: 600 .84rem/1.5 var(--sl-font);
+    padding: .36rem 1rem;
+    border-radius: .32rem;
+  }
+  input { position: absolute; inset: 0; margin: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  label:hover { color: var(--sl-color-text-accent); }
+  label:has(:checked) { background: var(--sl-color-text-accent); color: var(--sl-color-bg); }
+  label:has(:focus-visible) { outline: 2px solid var(--sl-color-white); outline-offset: 1px; }
+  ol { margin: .7rem; padding: 0; }
+  li { padding: .65rem .85rem; list-style: decimal inside; border-inline-start: 3px solid transparent; }
+  li::marker { font-weight: 600; }
+  .specific {
+    background: var(--zwt-accent-tint);
+    border-color: var(--sl-color-text-accent);
+    color: var(--sl-color-white);
+    border-radius: 0 .4rem .4rem 0;
+  }
+  small { float: right; font-size: .79rem; font-weight: 600; color: var(--sl-color-text-accent); }
+  p { border-top: 1px solid var(--sl-color-hairline); font-size: .84rem; padding: .65rem 1.1rem; margin: 0; }
+  @media screen {
+    .manual-example:has([value=saas]:checked) #steps-paas,
+    .manual-example:has([value=paas]:checked) #steps-saas { display: none; }
+    .variant strong.export-only { display: none; }
+  }
+  @media print {
+    .tools, .variant [data-reader-only] { display: none; }
+    .variant strong { display: block; margin: .7rem; }
+  }
+  @container (max-width: 430px) {
+    .tools { flex-direction: column; align-items: stretch; padding: .8rem; }
+    ol { margin: .5rem; }
+    li { padding: .5rem .6rem; }
+    small { display: block; float: none; margin-inline-start: 1.15rem; }
+    p { padding: .65rem .85rem; }
   }
 </style>

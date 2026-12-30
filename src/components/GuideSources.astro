@@ -1,0 +1,191 @@
+---
+import { handbookPath } from '../handbook/catalog.mjs';
+const folder = 'shared-docs/guides/pages/bm25-function/';
+const article = 'site/en/userGuide/embeddings-reranking/embedding-function/bm25-function.md';
+const guide = handbookPath("workflows/shared-guides/");
+const examples = [
+  {
+    id: 'intro', title:'Introduction', text:'The BM25 function enables full text search…',
+    repo:'milvus-io/milvus-docs', branch:'v3.0.x', path:article,
+    field:'source.file', reason:'Milvus and Zilliz Cloud share this definition.',
+    snippet:'source:\n  file: '+article,
+    next:'Edit the Milvus article', href:guide+'#update-content-shared-with-milvus'
+  },
+  {
+    id:'console', title:'Via web console', text:'In the console, open your cluster and click Create Collection.',
+    repo:'zilliztech/zdoc', branch:'master', path:folder+'cloud-web-console.md',
+    field:'content.file', reason:'Cloud adds the console steps from this Markdown file.',
+    snippet:'transforms:\n  - operation: add\n    target: {block: bm25-create}\n    position: after\n    content: {file: cloud-web-console.md}',
+    next:'Edit the Cloud instructions', href:guide+'#customize-content-for-zilliz-cloud'
+  },
+  {
+    id:'python', title:'Search with text query · Python', text:"'params': {'level': 3},",
+    repo:'zilliztech/zdoc', branch:'master', path:folder+'page.yaml',
+    field:'content.lines', reason:'Cloud replaces this Python line in the transform itself.',
+    snippet:`transforms:
+  - operation: replace
+    target: {block: bm25-search, language: python, lines: '    "metric_type": "BM25",'}
+    content:
+      lines: "    'params': {'level': 3},"`,
+    next:'Edit the Python line', href:guide+'#python-search-parameter'
+  },
+].map(e=>({...e, name:e.path.split('/').pop(), url:'https://github.com/'+e.repo+'/blob/'+e.branch+'/'+e.path}));
+---
+<figure id="guide-sources" class="not-content origin-map" aria-label="Find the source of a passage in BM25 Function">
+  <figcaption class="scope">
+    <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14"/></svg>
+    <span>Changes to these passages affect <strong>both SaaS and BYOC guides</strong>.</span>
+  </figcaption>
+  <div class="map-body" data-reader-only>
+    <div class="layout">
+      <div class="choices" role="radiogroup" aria-label="Passage in BM25 Function">
+        <div class="label">BM25 Function</div>
+        {examples.map(item=>
+          <label>
+            <input type="radio" name="bm25-passage" value={item.id} checked={item.id==='console'} aria-controls={'source-'+item.id}/>
+            <span class="copy">
+              <strong>{item.title}</strong>
+              {item.id==='python'? <code>{item.text}</code>:item.id==='console'? <span>In the console, open your cluster and click <b>Create Collection</b>.</span>:<span>{item.text}</span>}
+            </span>
+            <svg class="chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m5 3 5 5-5 5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"/></svg>
+          </label>
+        )}
+      </div>
+      <div class="answer" aria-live="polite" aria-atomic="true">
+        <div class="label">File to edit</div>
+        {examples.map(item=>
+          <div id={'source-'+item.id} class={'result '+item.id}>
+            <div class="repo">{item.repo} <span>·</span> {item.branch}</div>
+            <a class="file" href={item.url}>
+              <svg width="18" height="21" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 1.5h7L17 7v12.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-17a1 1 0 0 1 1-1Z M11 2v5h5M6.5 11h7m-7 4h5"/></svg>
+              <span>{item.name}</span>
+            </a>
+            <div class="path">{item.path}</div>
+            <div class="reason">{item.reason}</div>
+            <a href={item.href} class="next">{item.next}<span aria-hidden="true"> →</span></a>
+            {item.id==='intro' && <div class="track"><a href={guide+'#add-a-cloud-customization'}>Change this only in Cloud</a></div>}
+            {item.id==='intro' && <div class="track"><a href={guide+'#how-updates-from-milvus-reach-zilliz-cloud'}>Track the Milvus update after merge</a></div>}
+          </div>
+        )}
+      </div>
+    </div>
+    <details class="passage-config">
+      <summary>View the matching <code>page.yaml</code> excerpt</summary>
+      {examples.map(item=><div class={'result '+item.id}><div class="field">Look for <code>{item.field}</code></div><pre><code>{item.snippet}</code></pre></div>)}
+    </details>
+    <details class="manual-config">
+      <summary>How can I tell which guides are affected?</summary>
+      <div class="field">Check <code>publish</code> in <a href={'https://github.com/zilliztech/zdoc/blob/master/'+folder+'page.yaml'}>BM25 Function’s <code>page.yaml</code></a>. Here, <code>guides</code> means <strong>SaaS</strong> and <code>guides-byoc</code> means <strong>BYOC</strong>.</div>
+      <pre><code>{`publish:
+  - manual: guides
+    path: tutorials/`}<wbr/>{`development/`}<wbr/>{`function/`}<wbr/>{`bm25-function
+  - manual: guides-byoc
+    path: tutorials/`}<wbr/>{`development/`}<wbr/>{`function/`}<wbr/>{`bm25-function`}</code></pre>
+      <div class="more"><a href={handbookPath('write/reuse-and-config/#configure-a-guide-with-pageyaml')}>Configure target manuals for a guide</a></div>
+    </details>
+  </div>
+  <div class="export-only">
+    <p>In BM25 Function’s <code>page.yaml</code>, <code>publish</code> lists <code>guides</code> (SaaS) and <code>guides-byoc</code> (BYOC).</p>
+    <table>
+      <thead><tr><th>Passage in BM25 Function</th><th>File to edit</th></tr></thead>
+      <tbody>{examples.map(item=><tr><td>{item.title}</td><td><a href={item.url}>{item.name}</a> (<code>{item.field}</code>). {item.reason} <a href={item.href}>{item.next}</a>.</td></tr>)}</tbody>
+    </table>
+    <p>For a change to the introduction that applies only to Cloud, <a href={guide+'#add-a-cloud-customization'}>add a customization</a>.</p>
+    <p><a href={guide+'#how-updates-from-milvus-reach-zilliz-cloud'}>Track the Milvus update after merge</a></p>
+  </div>
+</figure>
+<style>
+.origin-map{container-type:inline-size;scroll-margin-top:7.25rem;margin:1rem 0 1.3rem;font:400 .91rem/1.5 var(--sl-font);color:var(--sl-color-gray-2);overflow-wrap:anywhere}
+.scope{display:flex;align-items:flex-start;gap:.65rem;padding:.8rem 1.15rem;border:1px solid var(--zwt-accent-border);border-radius:9px 9px 0 0;background:var(--zwt-accent-tint);text-align:left;font-size:.86rem;line-height:1.6;margin:0}
+.scope svg{flex:none;margin-top:.1rem;color:var(--sl-color-text-accent)}
+.scope strong{color:var(--sl-color-white)}
+.manual-config a,.track a{color:var(--sl-color-text-accent)}
+.manual-config a code{font:500 .83rem/1.45 var(--sl-font-mono);background:none;padding:0;color:inherit}
+.track{font-size:.82rem;margin-top:.52rem}
+.field{font-size:.82rem;line-height:1.5;padding:.72rem 1.35rem 0;background:var(--zwt-surface-subtle)}
+.field code{font:500 .8rem/1.5 var(--sl-font-mono)}
+.more{padding:0 1.35rem .85rem;background:var(--zwt-surface-subtle);font-size:.82rem}
+.map-body{border:1px solid var(--sl-color-hairline);border-top:none;border-radius:0 0 9px 9px;overflow:hidden;background:var(--sl-color-bg)}
+:where(.map-body) *{box-sizing:border-box;min-width:0}
+.layout{display:grid;grid-template-columns:1fr 1fr}
+.label{font:600 1rem/1.45 var(--zwt-font-heading);margin-bottom:.7rem;color:var(--sl-color-white)}
+.choices{padding:1.05rem .85rem 1rem}
+.choices .label{padding-left:.55rem}
+.choices label{position:relative;display:flex;gap:.25rem;justify-content:space-between;align-items:center;padding:.67rem .7rem;border:1px solid transparent;border-radius:6px;cursor:pointer}
+label+label{margin-top:.17rem}
+label:hover{background:var(--zwt-surface-subtle)}
+label:has(:checked){color:var(--sl-color-white);border-color:var(--zwt-accent-border);background:var(--zwt-accent-tint);box-shadow:inset 3px 0 var(--sl-color-text-accent)}
+input{position:absolute;inset:0;width:100%;height:100%;cursor:pointer;opacity:0}
+label:has(:focus-visible){outline:2px solid var(--sl-color-text-accent);outline-offset:1px}
+.copy{font-size:.84rem}
+.copy strong{display:block;font-size:.88rem;color:var(--sl-color-white);margin-bottom:.18rem}
+.copy code{font:400 .82rem/1.5 var(--sl-font-mono);background:none;padding:0}
+.chevron{flex:none;color:var(--sl-color-gray-4)}
+:checked ~ .chevron,:checked ~ .copy strong{color:var(--sl-color-text-accent)}
+.answer{border-left:1px solid var(--sl-color-hairline);padding:1.05rem 1.35rem;background:var(--zwt-surface-subtle)}
+.result{display:none}
+.origin-map:has([value="intro"]:checked) .intro,.origin-map:has([value="console"]:checked) .console,.origin-map:has([value="python"]:checked) .python{display:block}
+.repo{font-size:.79rem;margin-top:.82rem}
+.file{display:flex;align-items:center;gap:.4rem;margin-block:.42rem .28rem;font:600 .99rem/1.5 var(--sl-font-mono);color:var(--sl-color-text-accent);text-decoration:none}
+.file svg{flex:none}
+.file:hover,.next:hover{text-decoration:underline}
+.path{font:400 .77rem/1.6 var(--sl-font-mono);margin-bottom:.8rem;user-select:all}
+.reason{border-top:1px solid var(--sl-color-hairline);padding-top:.9rem;font-size:.87rem;line-height:1.6}
+.reason code{display:table;font:500 .8rem/1.5 var(--sl-font-mono);margin-bottom:.35rem;background:var(--zwt-code-bg);padding:.1rem .32rem;border-radius:4px}
+.next{color:var(--sl-color-text-accent);display:inline-block;margin-top:.9rem;font-size:.86rem;font-weight:500;text-decoration:none}
+.map-body details{padding:0;border:none;border-top:1px solid var(--sl-color-hairline);border-radius:0;margin:0}
+.map-body summary{cursor:pointer;font-size:.86rem;font-weight:500;color:var(--sl-color-text-accent);padding:.75rem 1.35rem;margin:0}
+.map-body summary code{color:inherit;padding:0;background:transparent;font:500 .84rem/1.5 var(--sl-font-mono)}
+.map-body pre{padding:.85rem 1.35rem;margin:0;border:0;background:var(--zwt-surface-subtle);white-space:pre-wrap;overflow-wrap:anywhere}
+pre code{white-space:inherit;font:400 .82rem/1.65 var(--sl-font-mono);color:var(--sl-color-white);background:none;padding:0}
+@container(max-width:620px){
+ .scope{padding:.65rem .85rem;gap:.48rem;font-size:.81rem}
+ .scope svg{width:16px;height:16px}
+ .field{padding:.55rem 1.05rem 0}
+ .layout{grid-template-columns:1fr}
+ .choices{padding:.7rem .55rem .55rem}
+ .label{font-size:.94rem;margin-bottom:.25rem}
+ .choices label{padding:.48rem .57rem}
+ .chevron{transform:rotate(90deg)}
+ .answer{padding:.8rem 1.1rem;border-left:none;border-top:1px solid var(--sl-color-hairline)}
+ .repo{margin-top:.33rem}
+ .file{margin-block:.22rem;font-size:.9rem}
+ .path{margin-bottom:.6rem}
+ .reason{padding-top:.58rem}
+ .reason code{display:inline;line-height:1.45}
+ .next{margin-top:.55rem}
+ .map-body :is(summary,pre){padding:.7rem 1.05rem}
+}
+@media print{.map-body{display:none!important}}
+</style>
+<style is:global>
+.sl-markdown-content:has(.origin-map) a[href*="/bm25-function#via-web-console"]{overflow-wrap:anywhere}
+.sl-markdown-content:has(.origin-map) a[href*="/bm25-function#via-web-console"] strong{color:inherit;box-shadow:0 2px var(--zwt-accent-border);font-weight:700}
+
+.sl-markdown-content:has(.origin-map) table {display:table;width:100%;overflow-wrap:anywhere}
+.sl-markdown-content:has(.origin-map) td:first-child {width:35%}
+.sl-markdown-content:has(.origin-map) .source-folders td:first-child {width:42%}
+.sl-markdown-content:has(.origin-map) .source-folders a:has(code) {text-decoration:underline;text-decoration-color:var(--zwt-accent-border);text-underline-offset:.2rem}
+.sl-markdown-content:has(.origin-map) .source-folders a code {color:var(--sl-color-text-accent)}
+.sl-markdown-content .source-folders td:first-child code {overflow-wrap:normal;word-break:normal}
+.sl-markdown-content .source-folders table {margin:0}
+.sl-markdown-content:has(.origin-map) #localized-guide-sources {scroll-margin-top:7.25rem}
+@media(max-width:590px) {
+ .sl-markdown-content:has(.origin-map) :is(table,tbody){display:block;width:100%}
+ .sl-markdown-content:has(.origin-map) thead{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .sl-markdown-content:has(.origin-map) tbody tr{display:grid;grid-template-columns:minmax(0,1fr);gap:.25rem;padding:.7rem .45rem;border-top:1px solid var(--sl-color-hairline);margin:0}
+ .sl-markdown-content:has(.origin-map) tbody tr td{display:block;border:none;padding:0;margin:0;background:transparent;width:100%}
+ .sl-markdown-content:has(.origin-map) tbody tr:nth-child(even){background:var(--zwt-surface-subtle)}
+ .sl-markdown-content:has(.origin-map) tbody tr td:first-child{font-weight:600;width:100%}
+ .sl-markdown-content:has(.origin-map) .source-folders tbody tr td:first-child{width:100%}
+}
+
+.sl-markdown-content .guide-language > strong {display:block;color:var(--sl-color-white);font:600 1.08rem/1.45 var(--zwt-font-heading)}
+.sl-markdown-content .guide-language table {margin:.45rem 0 0}
+.sl-markdown-content .guide-language + .guide-language {margin-top:1.5rem}
+.sl-markdown-content:has(.origin-map) a[href$="/bm25-function"] code {color:var(--sl-color-text-accent)}
+/* Make room below the footer for links directly to the final section. */
+@media screen {
+  main:has(.sl-markdown-content .origin-map) {padding-block-end:max(3vh,calc(100svh - 685px))}
+}
+</style>

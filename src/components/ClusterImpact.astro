@@ -1,0 +1,122 @@
+---
+const entries = [
+  {id:'both', name:'Cluster introduction', label:'Both deployments', text:'A Dedicated cluster provides isolated, reserved environments…'},
+  {id:'saas', name:'First console step', label:'SaaS only', text:'Enter your target project and then click on Real-Time Serving.'},
+  {id:'byoc', name:'Project prerequisite', label:'BYOC only', text:'A BYOC project. For details, refer to the following pages…'},
+];
+const destinations = [
+ {id:'saas',name:'SaaS', detail:'First console step',text:entries[1].text},
+ {id:'byoc',name:'BYOC',detail:'Project prerequisite',text:entries[2].text}
+];
+const results = [
+ 'Both guides include the same introduction to Dedicated clusters.',
+ 'Only the SaaS guide directs readers to Real-Time Serving in this step.',
+ 'Only the BYOC guide lists a BYOC project as a prerequisite.'
+];
+---
+<figure class="not-content impact" id="cluster-impact" aria-label="How one English source file supplies the SaaS and BYOC versions of Create Cluster">
+  <div class="interactive" data-reader-only>
+    <fieldset>
+      <legend><span class="sr-only">Choose a passage from the English Create Cluster source</span></legend>
+      <div class="origin">
+        <svg width="19" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h9l5 5v15H5zM14 2v6h5M8 12h8M8 16h6"/></svg>
+        Create Cluster <span>English source file</span>
+      </div>
+      <div class="options">
+        {entries.map(x=><label>
+          <input type="radio" name="passage" value={x.id} checked={x.id==='both'} aria-controls="published-guides"/>
+          <span><strong>{x.name}</strong><small>{x.label}</small></span>
+        </label>)}
+      </div>
+      <div class="excerpt">{entries.map(x=><span class={'focus '+x.id}>{x.text}</span>)}</div>
+    </fieldset>
+    <div class="tree" id="published-guides" aria-live="polite" aria-atomic="true">
+      {destinations.map(x=>
+        <section class={'out '+x.id}>
+          <header>
+            <strong>{x.name} guide</strong>
+            <span class="yes"><span aria-hidden="true">✓</span> Included</span>
+            <span class="no">Not included</span>
+          </header>
+          <div class="sheet">
+            <div class="heading">Create Cluster</div>
+            <div class="row common">{entries[0].text}</div>
+            <div class="row unique"><b>{x.detail}</b>{x.text}</div>
+          </div>
+        </section>)}
+      <div class="summary">{entries.map((x,i)=><span class={'focus '+x.id}>{results[i]}</span>)}</div>
+    </div>
+  </div>
+  <div class="export-only">
+    <p>Each version of Create Cluster includes the passages that apply to its deployment.</p>
+    <table>
+      <thead><tr><th>Source passage</th><th>SaaS guide</th><th>BYOC guide</th></tr></thead>
+      <tbody>{entries.map(x=><tr><td>{x.name}</td><td>{x.id==='byoc'?'Not included':'Included'}</td><td>{x.id==='saas'?'Not included':'Included'}</td></tr>)}</tbody>
+    </table>
+  </div>
+</figure>
+<style>
+.impact{container-type:inline-size;scroll-margin-top:7.25rem;margin:1.2rem 0;--ink:var(--sl-color-white);--blue:var(--sl-color-text-accent);--line:var(--sl-color-gray-4);--gap:1rem}
+.impact *{box-sizing:border-box;min-width:0}
+.interactive{font:400 .87rem/1.48 var(--sl-font);color:var(--sl-color-gray-2)}
+fieldset{padding:1rem 1.15rem .85rem;border:1px solid var(--sl-color-hairline);border-radius:8px;margin:0;background:var(--zwt-surface-subtle);position:relative}
+legend{position:absolute;padding:0}
+.origin,header{display:flex;align-items:center;gap:.46rem;color:var(--ink);font:600 1rem/1.4 var(--zwt-font-heading)}
+.origin svg{fill:none;stroke:var(--blue);stroke-linecap:round;stroke-width:1.6;stroke-linejoin:round}
+.origin span{margin-left:auto;font:500 .8rem var(--sl-font);color:var(--sl-color-gray-2)}
+.options{display:grid;grid-template-columns:repeat(3,1fr);gap:.55rem;margin:.8rem 0}
+label{display:flex;align-items:flex-start;gap:.54rem;cursor:pointer;position:relative;padding:.68rem;background:var(--sl-color-bg);border:1px solid var(--sl-color-hairline);border-radius:6px}
+label:hover{border-color:var(--sl-color-gray-4)}
+input{width:15px;height:15px;margin:.18rem 0 0;accent-color:var(--blue);cursor:pointer;flex:none}
+label:has(:checked){background:var(--zwt-accent-tint);border-color:var(--blue)}
+label:has(:focus-visible){outline:2px solid var(--blue);outline-offset:2px}
+label strong{color:var(--ink);font-size:.855rem;font-weight:600}
+label:has(:checked) strong{color:var(--blue)}
+small{display:block;font-size:.78rem;margin-top:.12rem}
+.excerpt{font-size:.86rem;padding-left:.65rem;border-left:2px solid var(--blue)}
+.focus,.yes{display:none}
+.impact:has([value=saas]:checked) .focus.saas,.impact:has([value=byoc]:checked) .focus.byoc,.impact:has([value=both]:checked) .focus.both{display:block}
+.tree{display:grid;grid-template-columns:repeat(2,1fr);gap:0 var(--gap);position:relative;padding-top:2rem}
+.tree:before,.tree:after,.out:before{position:absolute;content:''}
+.tree:before{height:1rem;top:0;left:50%;border-left:1.5px solid var(--line)}
+.tree:after{height:.95rem;top:1rem;left:calc(25% - var(--gap)/4);right:calc(25% - var(--gap)/4);border:1.5px solid var(--line);border-bottom:0;border-radius:6px 6px 0 0}
+.out{border:1px solid var(--sl-color-hairline);border-radius:8px;position:relative;background:var(--sl-color-bg)}
+.out:before{width:6px;height:6px;background:var(--line);top:-3px;left:calc(50% - 3px);border-radius:50%}
+header{background:var(--zwt-surface-subtle);padding:.63rem .9rem;border-radius:7px 7px 0 0;justify-content:space-between;border-bottom:1px solid var(--sl-color-hairline)}
+header strong{font-size:.94rem}
+header>span{font:500 .78rem/1.55 var(--sl-font);color:var(--sl-color-gray-2)}
+header .yes{font-weight:600;color:var(--blue)}
+.sheet{padding:.9rem .65rem}
+.heading{font:600 .96rem/1.35 var(--zwt-font-heading);color:var(--ink);margin:0 .5rem .3rem}
+.row{border-left:3px solid transparent;padding:.38rem .42rem;border-radius:3px;font-size:.825rem}
+.row+.row{margin-top:.2rem}
+b{display:block;color:var(--ink);font-weight:600}
+.impact:has([value=saas]:checked) .out.saas,.impact:has([value=byoc]:checked) .out.byoc,.impact:has([value=both]:checked) .out{--on:inline;--off:none;border-color:var(--zwt-accent-border)}
+.yes{display:var(--on,none)}
+.no{display:var(--off,inline)}
+.impact:has([value=saas]:checked) .out.saas .unique,.impact:has([value=byoc]:checked) .out.byoc .unique,.impact:has([value=both]:checked) .common{background:var(--zwt-accent-tint);border-color:var(--blue);color:var(--ink)}
+.summary{grid-column:1/-1;margin-top:.8rem;text-align:center;color:var(--ink);font-size:.86rem}
+@container(max-width:640px){
+ .impact .interactive{--gap:.48rem}
+ fieldset{padding:.75rem}
+ .options{grid-template-columns:1fr;gap:.3rem;margin:.6rem 0}
+ label{align-items:center;padding:.45rem .58rem;gap:.45rem}
+ label>span{display:flex;flex:1;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.12rem .45rem}
+ input{margin:0;width:14px;height:14px}
+ label strong,.excerpt{font-size:.81rem}
+ small,.origin span{font-size:.74rem}
+ .origin{font-size:.91rem}
+ .tree{padding-top:1.5rem}
+ .tree:before{height:.75rem}
+ .tree:after{top:.75rem;height:.7rem}
+ header{flex-wrap:wrap;padding:.45rem .59rem;gap:.1rem}
+ header strong{font-size:.86rem}
+ header>span{font-size:.72rem}
+ .sheet{padding:.6rem .28rem}
+ .row{font-size:.765rem;line-height:1.42;padding:.31rem}
+ .heading{font-size:.82rem;margin-left:.44rem}
+ .summary{font-size:.815rem;text-align:left}
+}
+@container(max-width:415px){header{flex-direction:column;align-items:flex-start}}
+@media print{.interactive{display:none}}
+</style>

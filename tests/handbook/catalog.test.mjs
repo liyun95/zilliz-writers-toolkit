@@ -6,7 +6,7 @@ import { articles, topics, topNav } from './baseline.mjs';
 test('one article per slot in reading order, with stable public paths', () => {
   assert.deepEqual(
     chapters.map(({ items }) => items.length),
-    [2, 5, 5, 5, 4],
+    [3, 5, 5, 5, 4],
   );
   assert.deepEqual(
     chapters.map(({ items }) => items[0].slug),

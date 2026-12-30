@@ -1,15 +1,15 @@
 ---
 const steps = [
-  ['Milvus merges revision B', 'The bot proposes an update in zdoc.', 'A', 'A'],
-  ['The update PR merges', 'B appears only in preview.', 'A', 'B'],
-  ['The writer verifies B on English UAT', 'After deployment, check each affected manual.', 'A', 'B'],
-  ['The promotion PR merges', 'Both views now use B.', 'B', 'B'],
+  ['Milvus merges revision B', 'Both channels still use A.', 'A', 'A'],
+  ['The update PR merges', 'Only next selects B.', 'A', 'B'],
+  ['The writer verifies B on English UAT', 'Check next after the preview build deploys.', 'A', 'B'],
+  ['The promotion PR merges', 'Both channels now use B.', 'B', 'B'],
 ];
 ---
 
 <figure
   class="not-content revision-flow"
-  aria-label="Which revision each view selects as an update moves from Milvus to Zilliz Cloud"
+  aria-label="Which revision each release channel selects as an update moves from Milvus to Zilliz Cloud"
 >
   <div class="timeline" data-reader-only>
     <div class="head grid"><b>Revision selected in zdoc</b><span>current</span><span>next</span></div>

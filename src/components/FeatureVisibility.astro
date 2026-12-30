@@ -1,0 +1,106 @@
+---
+const channels=['current','next'];
+const pages=[['Create a cluster','Choose a region.','Set a maintenance window.'],['Edit a cluster','Review the cluster settings.','Adjust the maintenance window.']];
+---
+<figure class="not-content visibility" id="feature-visibility" aria-label="How a feature stage affects two guides across release channels">
+  <div class="interactive" data-reader-only>
+    <div class="controls">
+      <div class="identity">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 22V3c5-4 9 4 15 0v11c-6 4-10-4-15 0"/></svg>
+        <strong>Maintenance window</strong>
+      </div>
+      <fieldset>
+        <legend>Feature stage</legend>
+        <div class="switcher">
+          {['next','current'].map(stage=><label><input type="radio" name="feature-stage" value={stage} checked={stage==='next'} aria-controls="channel-result"/><span>{stage}</span></label>)}
+        </div>
+      </fieldset>
+    </div>
+    <div class="output" id="channel-result" aria-live="polite" aria-atomic="true">
+      <div class="pair">
+        {channels.map(channel=><section class={'channel '+channel}>
+          <header><strong>{channel}</strong> channel</header>
+          <div class="examples">
+            {pages.map(([title,base,extra])=><div class="sample">
+              <b>{title}</b>
+              <div class="existing">{base}</div>
+              <div class="addition"><span aria-hidden="true">+</span>{extra}</div>
+            </div>)}
+          </div>
+        </section>)}
+      </div>
+      <div class="explain">
+        <span class="preview">Only <b>next</b> includes the new instructions. Both guides on <b>current</b> keep their existing steps.</span>
+        <span class="release">Both channels now include the new instructions in both guides. Readers see the update after production deployment.</span>
+      </div>
+    </div>
+  </div>
+  <div class="export-only">
+    <p><strong>Example. Maintenance window instructions in two guides</strong></p>
+    <ul>
+      <li>At stage <code>next</code>, only the <code>next</code> channel includes the new instructions for creating and editing a cluster.</li>
+      <li>At stage <code>current</code>, both channels include the new instructions in both guides. Readers see the update after production deployment.</li>
+    </ul>
+  </div>
+</figure>
+<style>
+.visibility{container-type:inline-size;margin:1.25rem 0;scroll-margin-top:7.4rem;--accent:var(--sl-color-text-accent);--edge:var(--sl-color-hairline);--line:var(--sl-color-gray-4);--ink:var(--sl-color-white);--soft:var(--zwt-surface-subtle);--gap:1rem;font:400 .88rem/1.45 var(--sl-font);color:var(--sl-color-gray-2)}
+.visibility *{box-sizing:border-box;min-width:0}
+.controls,.identity,fieldset,.switcher,header{display:flex;align-items:center}
+.controls{justify-content:space-between;padding:.82rem 1rem;background:var(--soft);border-radius:8px;border:1px solid var(--edge);gap:.8rem}
+.identity{gap:.54rem}
+svg{color:var(--accent);flex:none}
+strong{font:600 .98rem/1.4 var(--zwt-font-heading);color:var(--ink)}
+fieldset{border:0;padding:0;margin:0;gap:.65rem}
+legend{padding:0;float:left;font-size:.84rem}
+.switcher{width:11.4rem;border:1px solid var(--edge);border-radius:7px;padding:3px;background:var(--sl-color-bg);gap:2px}
+label{position:relative;display:block;cursor:pointer;flex:1}
+input{opacity:0;width:1px;height:1px;position:absolute}
+label span{display:block;text-align:center;min-width:0;font:500 .84rem/1.5 var(--sl-font-mono,monospace);padding:.25rem .62rem;border-radius:4px}
+label:hover span{color:var(--accent)}
+input:checked+span{background:var(--accent);color:var(--sl-color-bg);font-weight:600}
+input:focus-visible+span{outline:2px solid var(--accent);outline-offset:3px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap);position:relative;padding-top:2rem}
+.pair:before,.pair:after,section:before{content:'';position:absolute}
+.pair:before{height:1rem;left:50%;top:0;border-left:1.5px solid var(--line)}
+.pair:after{top:1rem;height:1rem;left:calc(25% - var(--gap)/4);right:calc(25% - var(--gap)/4);border:1.5px solid var(--line);border-bottom:none;border-radius:7px 7px 0 0}
+section{border:1px solid var(--edge);border-radius:8px;position:relative;background:var(--sl-color-bg)}
+section:before{height:6px;width:6px;border-radius:50%;background:var(--line);left:calc(50% - 3px);top:-3px}
+header{background:var(--soft);padding:.65rem 1rem;gap:.35rem;border-bottom:1px solid var(--edge);border-radius:8px 8px 0 0;justify-content:center}
+header strong{font:600 .9rem/1.4 var(--sl-font-mono,monospace)}
+.examples{padding:0 .95rem}
+.sample{padding:.85rem 0;display:flex;flex-direction:column;gap:.3rem}
+.sample+.sample{border-top:1px solid var(--edge)}
+b{color:var(--ink);font-weight:600}
+.existing,.addition{font-size:.845rem}
+.addition{background:var(--zwt-accent-tint);color:var(--accent);font-weight:500;border-radius:4px;display:flex;gap:.36rem;align-items:baseline;padding:.3rem .5rem}
+.addition span{font:600 1rem/1 var(--sl-font)}
+.visibility:has([value=next]:checked) .current .addition{visibility:hidden}
+.release{display:none}
+.visibility:has([value=current]:checked) .preview{display:none}
+.visibility:has([value=current]:checked) .release{display:inline}
+.explain{text-align:center;margin-top:.88rem;font-size:.86rem;text-wrap:pretty}
+@container(max-width:605px){
+ .controls{flex-direction:column;align-items:stretch;gap:.6rem;padding:.78rem}
+ fieldset{justify-content:space-between;gap:.3rem}
+ .switcher{flex:0 1 60%}
+ label span{min-width:0;font-size:.78rem;padding:.32rem .2rem}
+ .identity strong{font-size:.92rem}
+ .pair{--gap:.45rem;padding-top:1.55rem}
+ .pair:before{height:.75rem}
+ .pair:after{top:.75rem;height:.8rem}
+ .examples{padding:0 .55rem}
+ header{padding:.55rem .22rem;font-size:.79rem}
+ header strong{font-size:.79rem}
+ .sample{padding:.65rem 0;font-size:.82rem;gap:.25rem}
+ .existing,.addition{font-size:.785rem;line-height:1.4}
+ .addition{padding:.28rem;gap:.18rem}
+ .explain{font-size:.82rem;text-align:left}
+}
+@container(max-width:355px){
+ .examples{padding:0 .4rem}
+ .addition span{display:none}
+ .addition{overflow-wrap:anywhere}
+}
+@media print{.interactive{display:none}}
+</style>

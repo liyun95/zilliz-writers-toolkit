@@ -45,7 +45,7 @@ export default defineConfig({
     starlight({
       title: "Zilliz Writers' Toolkit",
       description:
-        'Practical authoring, workflow, and troubleshooting handbook for technical writers and AI agents maintaining Zilliz Cloud user guides and API and SDK references in zdoc.',
+        'A handbook for technical writers who maintain, review, and publish Zilliz Cloud user guides and API references.',
       customCss: [
         './src/styles/custom.css',
         './src/styles/publishing.css',
@@ -67,7 +67,7 @@ export default defineConfig({
         starlightLlmsTxt({
           projectName: "Zilliz Writers' Toolkit",
           description:
-            'Authoritative handbook for technical writers and AI agents maintaining Zilliz Cloud user guides and API and SDK references in zdoc.',
+            'A handbook for technical writers who maintain, review, and publish Zilliz Cloud user guides and API references.',
           promote: ['index*', ...pages.map(({ slug }) => slug)],
           details: pages.map(({ label, slug }) => `- [${label}](${SITE}${BASE}/${slug}.md)`).join('\n'),
           minify: { note: false, details: false, whitespace: false },

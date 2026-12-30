@@ -1,50 +1,174 @@
 ---
-title: How documentation updates work
-description: Follow a guide from a source edit to review, generation, and verification on the Zilliz Cloud documentation sites.
+title: From source to publication
+description: Follow an edit through review, page generation, testing, and release. Learn how to tell which content readers can see.
 ---
 import GuideFlow from '../../../components/GuideFlow.astro';
+import ReleaseMap from '../../../components/ReleaseMap.astro';
+import FeatureVisibility from '../../../components/FeatureVisibility.astro';
 
-Zilliz Cloud publishes user guides and reference docs for APIs, SDKs, and tools on two sites, Global and China. Writers maintain the source in Git. Automation generates the pages, and a release owner deploys the site.
+One source file can supply several pages. To know when readers can see your edit, follow it from the source repository to the public site.
 
-## How does an update reach readers?
+## How does documentation reach readers?
 
-One English guide in [zilliztech/zdoc](https://github.com/zilliztech/zdoc) can supply both the SaaS and Bring Your Own Cloud (BYOC) manuals. For a SaaS-only update, submit a pull request (PR) and check both manuals during user acceptance testing (UAT).
+For a routine English guide update in [zdoc](https://github.com/zilliztech/zdoc), you submit a pull request (PR) to `master`, the branch where writers maintain the source. After the merge, GitHub Actions generates the affected pages on `dev`.
 
+**Deployment is a separate step.** The release owner chooses when to deploy a build from `dev` to the user acceptance testing (UAT) site.
+
+<span id="how-does-an-update-reach-readers" aria-hidden="true"></span>
 <GuideFlow />
 
-A routine edit can go live with the build you verified. To make preview content available to readers, you may need a separate release PR. [Choose a release path](../../workflows/release-status/#choose-a-release-path) before you submit your changes.
+<details id="create-cluster-branches">
+<summary>How do source files on master differ from generated files on dev?</summary>
 
-**A merged PR confirms a source change.** Check the live page to confirm publication.
+Edit the source on a working branch and submit your PR to `master`. Automation can overwrite direct edits to generated files on `dev`.
 
-## Which site and manual are you updating?
+For example, the [Create Cluster guide](../documentation-overview/#how-can-one-source-file-produce-two-guides) uses one source file to generate two pages.
 
-### Global and China sites
+| Branch | File in zdoc | Purpose |
+| --- | --- | --- |
+| `master` | [source.md](https://github.com/zilliztech/zdoc/blob/master/cloud-docs/guides/pages/create-cluster/source.md) | Contains the shared text and deployment-specific instructions. |
+| `dev` | [SaaS page](https://github.com/zilliztech/zdoc/blob/dev/content/en/guides/tutorials/management/clusters/dedicated-cluster/create-cluster.md) | Includes the shared text and SaaS steps. |
+| `dev` | [BYOC page](https://github.com/zilliztech/zdoc/blob/dev/content/en/byoc/tutorials/management/clusters/dedicated-cluster/create-cluster.md) | Includes the shared text and BYOC steps. |
 
-| Site | How writers maintain it |
+</details>
+
+## How is content updated from different sources?
+
+Start with the passage you want to change. Even on the same page, shared text and Cloud-specific instructions can follow different update paths.
+
+<div class="publication-paths">
+
+| Content to update | Where to edit | What happens after merge |
+| --- | --- | --- |
+| [Guides specific to Zilliz Cloud](../../workflows/cloud-only-guides/#edit-an-existing-guide) | [zdoc](https://github.com/zilliztech/zdoc/tree/master/cloud-docs/guides/pages) | The [master-to-dev sync workflow](https://github.com/zilliztech/zdoc/actions/workflows/sync-master-tooling-to-dev.yml) regenerates the affected pages on `dev`. |
+| [Original text shared with Milvus](../../workflows/shared-guides/#how-updates-from-milvus-reach-zilliz-cloud) | [milvus-docs](https://github.com/milvus-io/milvus-docs) | [Shared Guides upstream update](https://github.com/zilliztech/zdoc/actions/workflows/shared-guides-update.yml) checks for changes at **06:37 Beijing time (UTC+8), Monday through Friday**. It groups eligible revisions into a draft PR in zdoc. After the zdoc PR merges, verify the preview and [promote the revision](../../workflows/promote-shared-guides/) for release. |
+| [Cloud customizations in a shared guide](../../workflows/shared-guides/#customize-content-for-zilliz-cloud) | [zdoc](https://github.com/zilliztech/zdoc/tree/master/shared-docs/guides/pages) | The [master-to-dev sync workflow](https://github.com/zilliztech/zdoc/actions/workflows/sync-master-tooling-to-dev.yml) applies your edit to the selected Milvus revision. You can update Cloud text without promoting a new revision. |
+| [Shared Milvus SDK reference](../../workflows/sdk-references/#verify-an-upstream-update) | [web-content](https://github.com/milvus-io/web-content/tree/master/API_Reference) | The [SDK update workflow](https://github.com/zilliztech/zdoc/actions/workflows/shared-docs-manual-update.yml) checks daily at **13:23 Beijing time (UTC+8)** and proposes revisions in zdoc. After the update PR merges, [Fetch](https://github.com/zilliztech/zdoc/actions/workflows/fetch-docs.yml) generates the reference on `dev`. |
+| [REST API, Zilliz Cloud SDK, CLI, and Terraform](../../workflows/reference-overview/#find-what-you-can-edit) | [zdoc](https://github.com/zilliztech/zdoc/tree/master/packages/docs-tooling/src/reference) | The [master-to-dev sync workflow](https://github.com/zilliztech/zdoc/actions/workflows/sync-master-tooling-to-dev.yml) regenerates reference pages from the updated definitions. |
+
+</div>
+
+:::note[Translations]
+Translations follow separate schedules. See [Sites and languages](../documentation-overview/#where-is-zilliz-cloud-documentation-published) for timing and [Chinese guides](../../workflows/chinese-guides/#review-a-translation-pr) for review instructions.
+:::
+
+## What determines when content becomes visible?
+
+Suppose a new **Maintenance window** setting launches next month. You want to preview the new instructions in two guides while keeping the existing steps on the public site. Here’s how the Global site would show those changes before launch.
+
+<ReleaseMap />
+
+### Feature
+
+**Releasing by feature** lets you publish related passages together, even when they appear on different pages. Give the new steps in *Create a cluster* and *Edit a cluster* the same feature ID, `maintenance-window`.
+
+You can merge both edits ahead of launch. One **stage** setting controls when both passages enter the release. You can still publish unrelated corrections on either page independently.
+
+<details id="feature-source">
+<summary>How do two guides share one feature ID?</summary>
+
+In this example, the file `releases/features/maintenance-window.yaml` in zdoc declares the feature and sets its initial stage to `next`.
+
+```yaml wrap
+id: maintenance-window
+summary: Let users set a maintenance window for a cluster
+stage: next
+sites: [en]
+```
+
+In each English Cloud guide’s `source.md`, wrap only the new instruction in a `<Feature>` block. The existing steps stay outside the block.
+
+**Create a cluster**
+
+```markdown wrap
+Choose a region.
+
+<Feature id="maintenance-window">
+
+Set a maintenance window.
+
+</Feature>
+```
+
+**Edit a cluster**
+
+```markdown wrap
+Review the cluster settings.
+
+<Feature id="maintenance-window">
+
+Adjust the maintenance window.
+
+</Feature>
+```
+
+See [Connect content to a feature](../../workflows/feature-based-releases/#connect-content-to-a-feature) for examples of replacing or removing text.
+
+</details>
+
+### Release channel
+
+A build can contain two channels. The `current` channel shows the content selected for release. The `next` channel previews upcoming changes as well.
+
+Switch the **feature stage** below to see which passages the generator includes in each **release channel**.
+
+<FeatureVisibility />
+
+<details id="promote-feature">
+<summary>What changes when the feature is ready for release?</summary>
+
+In a separate PR, replace `stage: next` in `releases/features/maintenance-window.yaml` with the following line. Both guides keep the same feature ID.
+
+```yaml
+stage: current
+```
+
+After the PR merges, the next build includes both new instructions in both channels. [Verify the release](../../workflows/feature-based-releases/#release-or-withdraw-a-feature) before production deployment.
+
+For a whole page with its own release schedule, you can instead [set its channel in the sidebar](../../workflows/release-channels/#preview-and-publish-a-page-or-group). Use either a feature binding or an explicit channel on a page entry.
+
+</details>
+
+### Environment
+
+An **environment** is where the site runs. The release owner deploys a build, and the deployment configuration selects which channel readers see. These are the Global site’s current settings.
+
+| Environment | Release channel |
 | --- | --- |
-| [Global](https://docs.zilliz.com/) | Writers maintain English guides. Japanese guides follow the English structure and use automated translation. Updates can appear at different times. |
-| [China](https://docs.zilliz.com.cn/) | Writers review Simplified Chinese translations and maintain guides written specifically for China. The site has its own release schedule. |
+| UAT ([docs.cloud-uat3.zilliz.com](https://docs.cloud-uat3.zilliz.com/docs/home)) | `next` |
+| Production ([docs.zilliz.com](https://docs.zilliz.com/docs/home)) | `current` |
 
-### SaaS and BYOC manuals
+<details id="check-deployed-channel">
+<summary>How can I check which channel a site serves?</summary>
 
-Both sites have SaaS and BYOC manuals. A single guide can include instructions for both, with some steps specific to one manual.
+Open the site’s runtime configuration and look for `RELEASE_CHANNEL`. For the Global sites, you can check [UAT](https://docs.cloud-uat3.zilliz.com/env.js) and [production](https://docs.zilliz.com/env.js) directly.
 
-For shared instructions, check that the change appears in both manuals. For a change that applies to only one manual, also check that the other manual stays unchanged.
+This excerpt from the UAT configuration identifies the preview channel.
 
-## Where does the content come from?
+```text
+RELEASE_CHANNEL: "next"
+```
 
-Check the source of the passage you want to change. Two paragraphs on the same page can come from different repositories.
+The [deployment script](https://github.com/zilliztech/zdoc/blob/master/deploy/runtime/40-zdoc-env.sh#L22-L29) reads `ZDOC_RELEASE_CHANNEL` when the site starts. Writers can check the value without changing the deployment.
 
-| Content | Where to look first |
+</details>
+
+After a feature moves to `current`, verify that channel on the new build before production deployment. If UAT shows only `next`, ask the release owner how to check `current` on the same build.
+
+## When is an update complete?
+
+An update is complete when you’ve verified the intended changes on the public site. Until then, report the last stage you can confirm.
+
+| Stage | What you can confirm |
 | --- | --- |
-| A guide shared with Milvus | Common text lives in [milvus-io/milvus-docs](https://github.com/milvus-io/milvus-docs). Cloud-specific edits to that text live in zdoc. |
-| An English guide unique to Zilliz Cloud | The Cloud-only guide in zdoc. |
-| A Chinese guide | The Chinese source in zdoc. Check the English source separately if it also needs a correction. |
-| An API, SDK, or tool reference | Check the [specification, upstream project, or configuration](../../workflows/reference-overview/) that supplies the entry. Some overview pages are written directly in Markdown. |
+| PR merged | The source repository contains the edit. |
+| Pages generated | The expected content appears in the generated files on `dev`. |
+| Deployed to UAT | The test site is running a build that includes your change. |
+| Verified on UAT | You checked each affected guide and release channel. Only the intended content changed. |
+| Live | You checked the public URLs for each affected site and language. Readers see the intended content. |
 
-## What should you do next?
+If you verified a preview, the [feature release](../../workflows/feature-based-releases/) or [Milvus revision promotion](../../workflows/promote-shared-guides/) may still be pending.
 
-- **First time working with an agent?** [Check your setup and enable the skill](../ai-agents/).
-- **Have a page URL?** [Find the source files for a page](../routing-map/#identify-the-page).
-- **Waiting for a feature launch?** [Release docs by feature](../../workflows/feature-based-releases/).
-- **Already merged a PR?** [Track a guide](../../workflows/release-status/#check-publication-status) or [follow a reference update](../../workflows/reference-overview/#follow-a-reference-update).
+- Getting ready for your first edit? [Prepare your workspace](../ai-agents/).
+- Already set up? [Find the source files for a page](../routing-map/).
+- Already merged a PR? [Check publication status](../../workflows/release-status/#check-publication-status).

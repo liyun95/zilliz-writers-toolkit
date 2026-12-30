@@ -2,7 +2,11 @@ import assert from 'node:assert/strict';
 import { site } from './baseline.mjs';
 
 const base = new URL(site).pathname;
+const overview = 'get-started/documentation-overview/';
+const publication = 'get-started/writer-walkthrough/';
+const workspace = 'get-started/ai-agents/';
 const source = 'get-started/routing-map/';
+const shared = 'workflows/shared-guides/';
 const cloud = 'workflows/cloud-only-guides/';
 const chinese = 'workflows/chinese-guides/';
 const toc = 'workflows/sidebar-navigation/';
@@ -33,6 +37,73 @@ export async function readerRoutes(page) {
     await page.goto(base);
     await follow(path, page.locator('.zwt-hub-grid'));
   }
+
+  // A first-time writer can reach the source map without installing an agent.
+  await page.goto(base);
+  await page.locator('.hero .primary').click();
+  await page.waitForURL(base + overview);
+  const impact = body.locator('#cluster-impact');
+  for (const [passage, included] of [['both', 2], ['saas', 1], ['byoc', 1]]) {
+    await impact.locator('input[value="' + passage + '"]').check();
+    assert.equal(await impact.locator('.yes:visible').count(), included);
+    if (included === 1) assert.ok(await impact.locator('.out.' + passage + ' .yes').isVisible());
+  }
+  await body.locator('#create-cluster-source summary').click();
+  assert.match(await body.locator('#create-cluster-source pre').innerText(), /target="paas"/);
+  await follow(publication);
+  const visibility = body.locator('#feature-visibility');
+  for (const stage of ['next', 'current', 'next']) {
+    await visibility.locator('input[value="' + stage + '"]').check();
+    assert.equal(await visibility.locator('.current .addition:visible').count(), stage === 'next' ? 0 : 2);
+    assert.equal(await visibility.locator('.next .addition:visible').count(), 2);
+  }
+  await follow(workspace);
+  const checklist = body.locator('.workspace-check input');
+  await checklist.first().check();
+  assert.equal(await checklist.last().isChecked(), false);
+  await follow(source);
+  await body.locator('#find-page-id-manually summary').click();
+  assert.ok(await body.locator('#find-page-id-manually[open]').isVisible());
+
+  // Trace three passages from one page to distinct sources and a real customization.
+  const finder = body.locator('#guide-sources');
+  await finder.locator('.passage-config summary').click();
+  for (const [key, name, field] of [
+    ['intro', 'bm25-function.md', 'source.file'],
+    ['console', 'cloud-web-console.md', 'content.file'],
+    ['python', 'page.yaml', 'content.lines'],
+  ]) {
+    await finder.locator('input[value="' + key + '"]').check();
+    assert.equal((await finder.locator('.file:visible').innerText()).trim(), name);
+    assert.ok((await finder.locator('.field:visible').first().innerText()).includes(field));
+  }
+  await follow(shared + '#python-search-parameter', finder);
+  await follow(shared + '#add-a-new-cloud-customization');
+  const comparison = body.locator('.console-demo');
+  for (const value of ['original', 'cloud']) {
+    await comparison.locator('input[value="' + value + '"]').check();
+    assert.equal(await comparison.locator('.added').isVisible(), value === 'cloud');
+  }
+  await body.locator('#bm25-example summary').click();
+  await body.locator('#bm25-example[open]').waitFor();
+  assert.match(await body.locator('#bm25-example').innerText(), /bm25-create/);
+
+  // Keep a new step in SaaS only and inspect the generated preview before review.
+  await start(source);
+  await follow(cloud + '#edit-an-existing-guide');
+  await follow(cloud + '#update-content-for-a-specific-deployment');
+  const procedure = body.locator('.manual-example');
+  for (const target of ['paas', 'saas']) {
+    await procedure.locator('input[value="' + target + '"]').check();
+    assert.equal(await procedure.locator('li:visible').count(), target === 'saas' ? 3 : 2);
+    assert.equal(await procedure.locator('.specific').isVisible(), target === 'saas');
+  }
+  await follow(cloud + '#verify-and-submit-your-changes');
+  assert.ok(await body.locator('a[href$="/actions/workflows/cloud-docs-validate.yml"]').isVisible());
+  assert.ok(await body.locator('a[href$="#preview-and-validate"]').isVisible());
+  await follow(status + '#preview-your-changes');
+  const preview = body.locator('table').filter({ hasText: 'Choose a region' });
+  assert.match(await preview.innerText(), /SaaS[\s\S]*Choose a region[\s\S]*BYOC/);
 
   // Create a guide in two manuals and check navigation separately.
   await start(source);

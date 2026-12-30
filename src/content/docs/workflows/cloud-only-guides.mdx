@@ -1,0 +1,193 @@
+---
+title: Maintain Cloud-only guides
+description: Edit an English guide for SaaS, BYOC, or both. Add a new page, choose who sees it, and verify the published result.
+---
+
+import ManualExample from '../../../components/ManualExample.astro';
+
+Maintain Cloud-only guides entirely in [zdoc](https://github.com/zilliztech/zdoc). For pages based on Milvus articles, see [shared guides](../shared-guides/).
+
+[Edit a guide](#edit-an-existing-guide) · [Add a guide](#add-a-cloud-only-guide) · [Verify a change](#verify-and-submit-your-changes)
+
+## How a Cloud-only guide is organized
+
+Use the [page ID](../../get-started/routing-map/#identify-the-page) to open [<code>cloud-docs/<wbr/>guides/<wbr/>pages/<wbr/>&lt;page-id&gt;/</code>](https://github.com/zilliztech/zdoc/tree/master/cloud-docs/guides/pages) in zdoc.
+
+<div class="guide-files">
+
+| File | What it controls |
+| --- | --- |
+| `source.md` | The title, description, and text for SaaS, BYOC, or both. |
+| `page.yaml` | The target guides and output paths for the page. |
+
+</div>
+
+To [move or rename a sidebar item](../sidebar-navigation/#update-the-sidebar), edit the [English sidebar](https://github.com/zilliztech/zdoc/tree/master/toc/en/guides). Keep the page ID and output paths unchanged.
+
+## Edit an existing guide
+
+In `page.yaml`, check `publish` to see [which guides include the page](#choose-the-target-manuals). A filter in `source.md` controls [who sees a passage](#update-content-for-a-specific-deployment).
+
+| Deployment | `manual` in `publish` | Filter target |
+| --- | --- | --- |
+| SaaS | `guides` | `saas` |
+| BYOC | `guides-byoc` | `paas` |
+
+### Update content for all target guides
+
+If `publish` lists **one guide**, edit `source.md` directly. To update **both guides**, edit the text outside filters. Check whether a [pending replacement](../feature-based-releases/#add-replace-or-remove-text) needs the same fix.
+
+[Verify the change](#verify-and-submit-your-changes) in each affected guide.
+
+### Update content for a specific deployment
+
+When a step differs between guides, leave `publish` unchanged. For example, only SaaS users choose a region. Switch guides to compare.
+
+<ManualExample />
+
+In `source.md`, edit the text inside the [existing filter](../../write/reuse-and-config/#show-different-content-in-saas-and-byoc). To add a step for SaaS only, wrap just that step in `<include>`. Markdown renumbers the `1.` items after filtering.
+
+```markdown wrap title="source.md"
+1. Enter a resource name.
+
+<include target="saas">
+
+1. Choose a region.
+
+</include>
+
+1. Save the resource.
+```
+
+If the same step needs different wording in each guide, replace the shared step with two `<include>` blocks. Use `target="saas"` for the SaaS version and `target="paas"` for BYOC.
+
+[Check both guides](#verify-and-submit-your-changes). To adapt a code sample, [filter individual lines](../../write/code-examples/#show-different-code-for-saas-and-byoc).
+
+<details id="create-cluster-filters">
+<summary>Compare the prerequisites in Create Cluster</summary>
+
+**Create Cluster** has two entries in [`page.yaml`](https://github.com/zilliztech/zdoc/blob/master/cloud-docs/guides/pages/create-cluster/page.yaml) and one [sidebar entry](https://github.com/zilliztech/zdoc/blob/master/toc/en/guides/management.yaml) under **Dedicated Cluster**.
+
+In [`source.md`](https://github.com/zilliztech/zdoc/blob/master/cloud-docs/guides/pages/create-cluster/source.md), find **Prerequisites**. Compare the two published sections.
+
+| Prerequisite | [SaaS](https://docs.zilliz.com/docs/create-cluster#prerequisites) | [BYOC](https://docs.zilliz.com/docs/byoc/create-cluster#prerequisites) |
+| --- | --- | --- |
+| Register with Zilliz Cloud (`saas`) | Shown | Omitted |
+| Have a BYOC project (`paas`) | Omitted | Shown |
+| Own the organization or project (outside both filters) | Shown | Shown |
+
+To update the project requirement, edit the `paas` block. Leave `publish` unchanged.
+
+</details>
+
+### <span id="choose-the-target-manuals">Change which guides include the page</span>
+
+To extend a SaaS page to BYOC, add `guides-byoc` alongside `guides` under `publish` in `page.yaml`.
+
+<details id="add-byoc-output">
+<summary>Compare page.yaml before and after adding BYOC</summary>
+
+<div class="rc-codepair not-content">
+<div>
+
+```yaml wrap title="Before · SaaS only"
+schema_version: 1
+publish:
+  - manual: guides
+    path: tutorials/setup/create-a-resource
+```
+
+</div>
+<div>
+
+```yaml wrap title="After · SaaS and BYOC" {5-6}
+schema_version: 1
+publish:
+  - manual: guides
+    path: tutorials/setup/create-a-resource
+  - manual: guides-byoc
+    path: tutorials/setup/create-a-resource
+```
+
+</div>
+</div>
+
+</details>
+
+Adapt prerequisites, steps, screenshots, and links in `source.md` as needed. Confirm the [sidebar entry and parent groups](../sidebar-navigation/#how-sidebar-defaults-work) allow BYOC. [Verify both guides](#verify-and-submit-your-changes).
+
+To remove a page, [plan its retirement](../release-channels/#retire-a-page) first.
+
+## Add a Cloud-only guide
+
+On a [zdoc branch](../../get-started/ai-agents/#clone-the-repositories), create `source.md` and `page.yaml`. Include the English sidebar update in the same PR.
+
+1. **Choose a page ID** unique across Cloud-only and shared guides. Use lowercase letters, digits, and single hyphens. Create <code>cloud-docs/<wbr/>guides/<wbr/>pages/<wbr/>&lt;page-id&gt;/</code>. The ID ends the page URL.
+2. **Write `source.md`.** Start with a [title and description](../../write/markdown-and-links/#set-page-metadata). Match the first heading to the title.
+3. **Use the [`page.yaml` template](../../write/reuse-and-config/#cloud-only-guide-template).** Keep one `publish` entry per guide (`guides` for SaaS, `guides-byoc` for BYOC). Set `path` relative to the guide’s output folder. Follow a neighboring page’s pattern and omit the extension.
+4. **Find the [sidebar file](../sidebar-navigation/#sidebar-files).** Choose the parent group and check its [deployments and release channel](../sidebar-navigation/#how-sidebar-defaults-work).
+5. **[Add the sidebar entry](../sidebar-navigation/#add-pages-and-groups).** Use just the page ID to inherit the group’s settings. For a separate preview, [set `channel: next` on the entry](../release-channels/#preview-and-publish-a-page-or-group). For a coordinated launch, [bind it to a feature](../feature-based-releases/#add-or-retire-a-page).
+
+<details id="new-cloud-files">
+<summary>See the three files and resulting URLs</summary>
+
+In this example, the [Setup group](../sidebar-navigation/#pages-groups-and-links) accepts both deployments and uses `current`. The page ID is `create-a-resource`.
+
+```markdown wrap title="cloud-docs/guides/pages/create-a-resource/source.md"
+---
+title: Create a resource
+description: Create a resource and check its status.
+---
+
+# Create a resource
+
+Enter a resource name and select **Save**. Check the status in the resource list.
+```
+
+```yaml wrap title="cloud-docs/guides/pages/create-a-resource/page.yaml"
+schema_version: 1
+publish:
+  - manual: guides
+    path: tutorials/setup/create-a-resource
+  - manual: guides-byoc
+    path: tutorials/setup/create-a-resource
+```
+
+For a single deployment, keep only its entry under `publish`. In the sidebar file, insert the page ID in the existing group’s `pages` list.
+
+```yaml wrap title="toc/en/guides/get-started.yaml (example)" {4}
+pages:
+  - group: Setup
+    pages:
+      - create-a-resource
+      - configure-a-resource
+```
+
+Both guides list **Getting started → Setup → Create a resource**. The URL uses the page ID, so `tutorials/setup/` appears only in the generated file path.
+
+| Guide | URL path |
+| --- | --- |
+| SaaS | `/docs/create-a-resource` |
+| BYOC | `/docs/byoc/create-a-resource` |
+
+</details>
+
+## Verify and submit your changes
+
+Review the diff before [submitting a PR](../release-status/#open-and-review-a-pull-request) to `master` in zdoc. For changes beyond wording, [preview the result](../release-status/#preview-your-changes).
+
+- **On GitHub**, open the PR first, then [download the preview from Checks](https://github.com/zilliztech/zdoc/actions/workflows/cloud-docs-validate.yml).
+- **Locally**, you can [preview before opening the PR](https://github.com/zilliztech/zdoc/blob/master/.agents/skills/zdoc-guides-writer/SKILL.md#preview-and-validate).
+
+Use the preview files to check the generated text. To verify the layout, sidebar, and direct URLs in each affected channel, [open a local or UAT build that includes your changes](../release-status/#preview-your-changes).
+
+| Change | What to verify |
+| --- | --- |
+| Common text | Every target guide shows the correction. |
+| A filtered step | Each guide shows its version of the step once or omits it as intended. |
+| A new page or deployment | The sidebar entry and direct URL work only in the intended guides. |
+| A preview-only change | `next` shows the change. `current` keeps the existing text or hides the new page. |
+
+After merge, [verify the build on UAT](../release-status/#check-publication-status). If the change is only in `next`, [release the feature](../feature-based-releases/#release-or-withdraw-a-feature) or [publish the page](../release-channels/#preview-and-publish-a-page-or-group) once approved. After production deployment, check each public URL.
+
+Need a Chinese version? [Register a translation](../chinese-guides/#translate-an-english-guide) using the English page ID.

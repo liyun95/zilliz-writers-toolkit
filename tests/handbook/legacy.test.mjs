@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { legacyLinksFor, legacySlug, branchGuide } from '../../src/handbook/legacy-links.mjs';
-import { oldAnchors, site } from './baseline.mjs';
+import { articles, oldAnchors, site } from './baseline.mjs';
 
 const base = new URL(site).pathname;
 const retained = new Set([
@@ -18,7 +18,7 @@ const aliases = Object.keys(oldAnchors).flatMap((slug) =>
 test('each published fragment still has exactly one owner', () => {
   const published = Object.entries(oldAnchors).flatMap(([slug, ids]) => ids.map((id) => slug + '#' + id));
   const fallbacks = aliases.map(({ slug, id }) => slug + '#' + id);
-  assert.equal(published.length, 132);
+  assert.equal(published.length, 140);
   assert.deepEqual([...retained, ...fallbacks].sort(), published.sort());
   assert.deepEqual(legacyLinksFor('constructor', base), []);
   assert.deepEqual(legacyLinksFor('write/code-examples', base), []);
@@ -26,7 +26,7 @@ test('each published fragment still has exactly one owner', () => {
 });
 
 test('automatic links go directly to a final handbook location under the configured base', () => {
-  const slugs = new Set([...Object.keys(oldAnchors), 'workflows/promote-shared-guides', 'write/code-examples']);
+  const slugs = new Set(['', ...articles]);
   slugs.delete(legacySlug);
   const sources = new Set(aliases.map(({ slug, id }) => slug + '#' + id));
   let local = 0;
@@ -42,7 +42,7 @@ test('automatic links go directly to a final handbook location under the configu
     if (slug === targetSlug) local++;
     else crossPage++;
   }
-  assert.deepEqual({ local, crossPage }, { local: 96, crossPage: 22 });
+  assert.deepEqual({ local, crossPage }, { local: 98, crossPage: 28 });
 });
 
 test('related tasks resolve by page, including when hosted on another base', () => {
@@ -57,7 +57,8 @@ test('related tasks resolve by page, including when hosted on another base', () 
       'sync-upstream-updates-and-promote-to-production',
       '/docs/workflows/sdk-references/#verify-an-upstream-update',
     ],
-    ['', 'use-with-your-ai-agent', '/docs/#work-with-your-ai-agent'],
+    ['', 'use-with-your-ai-agent', '/docs/get-started/ai-agents/#work-with-an-ai-agent-optional'],
+    ['get-started/writer-walkthrough', 'saas-and-byoc-manuals', '/docs/get-started/documentation-overview/#how-is-the-documentation-organized'],
     ['write/components-and-embeds', 'component-quick-reference', '/docs/write/components-and-embeds/'],
     [
       'write/reuse-and-config',

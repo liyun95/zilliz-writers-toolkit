@@ -4,19 +4,20 @@ export const BASE = '/zilliz-writers-toolkit';
 export const chapters = [
   {
     label: 'Get started',
-    description: 'See how updates reach readers and set up your AI agent.',
+    description: 'Learn how the sites work and get ready for your first edit.',
     items: [
-      { label: 'How documentation updates work', slug: 'get-started/writer-walkthrough' },
-      { label: 'Work with an AI agent', slug: 'get-started/ai-agents' },
+      { label: 'Understand Zilliz Cloud documentation', slug: 'get-started/documentation-overview' },
+      { label: 'From source to publication', slug: 'get-started/writer-walkthrough' },
+      { label: 'Prepare your workspace', slug: 'get-started/ai-agents' },
     ],
   },
   {
     label: 'Maintain user guides',
-    description: 'Find the passage to edit, add a page, or update the sidebar.',
+    description: 'Locate the source, change a guide, or update the sidebar.',
     items: [
       { label: 'Find the source files for a page', slug: 'get-started/routing-map' },
-      { label: 'Guides shared with Milvus', slug: 'workflows/shared-guides' },
-      { label: 'Cloud-only guides', slug: 'workflows/cloud-only-guides' },
+      { label: 'Maintain guides shared with Milvus', slug: 'workflows/shared-guides' },
+      { label: 'Maintain Cloud-only guides', slug: 'workflows/cloud-only-guides' },
       { label: 'Chinese guides (zh-CN)', slug: 'workflows/chinese-guides' },
       { label: 'Organize pages in the sidebar', slug: 'workflows/sidebar-navigation' },
     ],

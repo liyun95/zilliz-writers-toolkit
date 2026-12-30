@@ -1,73 +1,235 @@
 ---
-title: Guides shared with Milvus
-description: Edit a shared guide, add an existing Milvus article to Zilliz Cloud, and check which revision Cloud uses.
+title: Maintain guides shared with Milvus
+description: Edit a shared article, customize it for Zilliz Cloud, add a shared guide, or track a Milvus update through publication.
 ---
+
+import ConsoleTransform from '../../../components/ConsoleTransform.astro';
 import SharedUpdateFlow from '../../../components/SharedUpdateFlow.astro';
 
-A shared guide combines a Milvus article with any instructions specific to Zilliz Cloud.
+A shared guide reuses a Milvus article. Before you edit, decide whether the change applies to both products or only to Zilliz Cloud.
+
+[Edit a guide](#edit-an-existing-guide) · [Add a guide](#add-a-shared-guide) · [Track a Milvus update](#track-an-update-from-milvus)
 
 ## How a shared guide is organized
 
-The original Markdown stays in [milvus-docs](https://github.com/milvus-io/milvus-docs/tree/v3.0.x/site/en/userGuide). Each shared guide has a folder in zdoc under [`shared-docs/guides/pages/`](https://github.com/zilliztech/zdoc/tree/master/shared-docs/guides/pages). The folder name is the page ID.
+In [zdoc](https://github.com/zilliztech/zdoc/tree/master/shared-docs/guides/pages), open <code>shared-docs/<wbr/>guides/<wbr/>pages/<wbr/>&lt;page-id&gt;/</code>. If you only have a URL, [find the page ID](../../get-started/routing-map/#identify-the-page) first.
 
-```text
-<page-id>/
-├── page.yaml
-├── <override>.md  (optional)
-└── lock.yaml
-```
+| File | Purpose |
+| --- | --- |
+| `page.yaml` | Defines the Milvus source (`source.file`), target guides (`publish`), and optional Cloud customization rules (`transforms`). |
+| `*.md` (optional) | Contains Cloud instructions or examples that a transform inserts. |
+| `lock.yaml` | Records the Milvus revision for each release channel, `current` and `next`. |
 
-| File | Purpose | Maintainer |
-| --- | --- | --- |
-| [page.yaml](../../write/reuse-and-config/#shared-guide-template) | Specifies the Milvus source, output paths for each manual, and Cloud overrides. | Writer |
-| `<override>.md` | Adds or replaces text for Cloud. You choose the filename. | Writer |
-| `lock.yaml` | Records the Milvus revision for each view. | Bot |
-
-Create `page.yaml` for every shared guide. If you reuse the Milvus article unchanged, that’s the only file you create in this folder. The bot adds `lock.yaml` to your pull request (PR). Review it, but leave edits to the bot.
+Edit `page.yaml` or the Markdown files it references for Cloud changes. The [lock bot](https://github.com/zilliztech/zdoc/actions/workflows/shared-docs-lock.yml) maintains `lock.yaml`.
 
 ## Edit an existing guide
 
-Suppose you want to update a guide about creating a collection.
-
-| What you want to change | Where to edit |
+| What do you want to do? | Where to make the change |
 | --- | --- |
-| The definition of a collection or a Python example shared by both products | The original article in [milvus-docs](https://github.com/milvus-io/milvus-docs/tree/v3.0.x/site/en/userGuide) |
-| A console step or CLI command specific to Zilliz Cloud | The guide’s Cloud override in [zdoc](https://github.com/zilliztech/zdoc/tree/master/shared-docs/guides/pages) |
+| Correct information shared by both products | [The original Milvus article](#update-the-original-milvus-article) |
+| Update existing Cloud instructions | [The file named in `content.file`](#edit-an-existing-cloud-customization) |
+| Edit a customized line of code | [`content.lines` in the matching rule](#python-search-parameter) |
+| Add, replace, or remove content for Cloud readers | [A new transform in `page.yaml`](#add-a-new-cloud-customization) |
 
-### Update content shared with Milvus
+### <span id="update-content-shared-with-milvus">Update the original Milvus article</span>
 
-Follow `source.file` in `page.yaml` to the Milvus article. If Cloud replaces that passage, review the override too.
+1. Follow `source.file` in `page.yaml` to the article in [milvus-docs](https://github.com/milvus-io/milvus-docs/tree/v3.0.x).
+2. Edit the article and open a pull request (PR) against `v3.0.x`. If Cloud replaces the same passage, [check the replacement](#edit-an-existing-cloud-customization) too.
+3. After the PR merges, [track the update in zdoc](#track-an-update-from-milvus).
 
-Open a PR against `v3.0.x` in milvus-docs. After it merges, [follow the update in zdoc](#how-updates-from-milvus-reach-zilliz-cloud).
+### <span id="customize-content-for-zilliz-cloud">Edit an existing Cloud customization</span>
 
-### Customize content for Zilliz Cloud
+[Find the matching rule](../../get-started/routing-map/#guide-sources) under `transforms` in `page.yaml`.
 
-To correct a console step, find the matching rule under `transforms` in `page.yaml`. Follow `content.file` to the Markdown file in zdoc and edit the step there.
+- **`content.file`** points to a Markdown file beside `page.yaml`. Edit the instructions in that file.
+- <span id="python-search-parameter">**`content.lines`**</span> contains the replacement code. Check `target.language` and edit `content.lines` in place. Keep `target.lines` intact so the rule can still match the original code.
 
-To add, replace, or remove a passage for Cloud, use a [named block](../../write/reuse-and-config/#customize-content-shared-with-milvus). If the block is missing, add it in milvus-docs first. A rule can affect both `current` and `next`.
+[Preview and submit your changes](#check-your-cloud-changes). If there’s no matching rule, [add a transform](#add-a-new-cloud-customization).
 
-**Only changing Cloud wording?** [Preview the guide and open a PR](../release-status/#prepare-your-changes) in zdoc. You can leave the Milvus revision unchanged.
+### <span id="add-a-cloud-customization">Add a new Cloud customization</span>
+
+Choose a transform based on what Cloud readers should see. The Milvus article stays unchanged.
+
+| Operation | When to use it |
+| --- | --- |
+| `add` | Insert Cloud content before or after a passage, as in the example below. |
+| `replace` | [Substitute Cloud instructions](../../write/reuse-and-config/#customize-a-passage) for the original passage. |
+| `remove` | Omit a passage that doesn’t apply to Cloud. Set `target.block` to its block ID and omit `content`. |
+
+For example, a Milvus article explains how to submit a task using an SDK. Switch between **Milvus** and **Zilliz Cloud** to see how an `add` transform inserts a second option for console users.
+
+<ConsoleTransform />
+
+**1. Find the insertion point in Milvus.**
+
+In the article listed in `source.file`, find the comments around the SDK instructions. They mark a **named block** with the ID `sdk-instructions`.
+
+```markdown wrap
+<!-- doc:block:start id="sdk-instructions" -->
+### Using an SDK
+
+Submit the task and save the task ID returned by the SDK.
+<!-- doc:block:end id="sdk-instructions" -->
+```
+
+For an existing guide, check the revisions in `lock.yaml`. By default, both `current` and `next` must contain the block. If the Milvus article has no markers, [add them in Milvus](../../write/reuse-and-config/#customize-a-passage) and [track the update](#track-an-update-from-milvus).
+
+<span id="block-in-next-only">**If only `next` contains the block**,</span> [limit the transform to `next`](../../write/reuse-and-config/#customize-content-shared-with-milvus). In step 3, add `channel: next` on its own line, aligned with `target`. The [promotion PR](../promote-shared-guides/#review-the-promotion-pr) removes this restriction.
+
+**2. Write the console instructions in zdoc.**
+
+Create `web-console.md` beside `page.yaml`. Use the same heading level as the SDK section. Omit front matter and imports. Check [which components you can use](../../write/reuse-and-config/#override-file-support).
+
+```markdown wrap title="web-console.md"
+### Using the web console
+
+Submit the task in the console and copy the task ID.
+```
+
+**3. Add the transform to `page.yaml`.**
+
+Use the block ID and filename from steps 1 and 2. Set `position: after` to insert the file after the closing marker. If `transforms` already exists, append only the list item.
+
+```yaml wrap title="page.yaml"
+transforms:
+  - operation: add
+    target: {block: sdk-instructions}
+    position: after
+    content: {file: web-console.md}
+```
+
+**For a new guide**, [return to the sidebar step](#add-shared-guide-sidebar) before opening your PR.
+
+**4. Verify the result.**
+
+In the Cloud preview, **Using the web console** should appear once, between **Using an SDK** and **Next steps**. In Milvus, **Next steps** still follows the SDK instructions directly.
+
+<details id="bm25-example">
+<summary>See how a shared guide adds console instructions in Zilliz Cloud</summary>
+
+[BM25 Function](../../get-started/routing-map/#guide-sources) uses this pattern to add **Via web console** after the SDK examples for creating a collection.
+
+<span id="bm25-markers" class="shared-anchor"></span>
+
+**1. Locate the block.** Follow `source.file` in [`page.yaml`](https://github.com/zilliztech/zdoc/blob/master/shared-docs/guides/pages/bm25-function/page.yaml#L3-L10) to [the SDK examples in Milvus](https://github.com/milvus-io/milvus-docs/blob/fbb43fec85fd4f5052dbc0b307cab93de826e6c3/site/en/userGuide/embeddings-reranking/embedding-function/bm25-function.md#L555-L667). The block spans all SDK languages.
+
+```markdown wrap
+<!-- doc:block:start id="bm25-create" -->
+…
+<!-- doc:block:end id="bm25-create" -->
+```
+
+**2. Find the console steps.** The [`cloud-web-console.md`](https://github.com/zilliztech/zdoc/blob/master/shared-docs/guides/pages/bm25-function/cloud-web-console.md) file contains the full walkthrough. Here’s the heading and first step.
+
+```markdown wrap title="cloud-web-console.md (excerpt)"
+### Via web console
+
+…
+
+1. Open the Create Collection page.
+
+    In the console, open your cluster and click **Create Collection**.
+```
+
+**3. Check the rule.** The [last transform in `page.yaml`](https://github.com/zilliztech/zdoc/blob/master/shared-docs/guides/pages/bm25-function/page.yaml#L42-L46) connects the file to `bm25-create`.
+
+```yaml wrap title="page.yaml (excerpt)"
+transforms:
+  - operation: add
+    target: {block: bm25-create}
+    position: after
+    content: {file: cloud-web-console.md}
+```
+
+**4. Check [SaaS](https://docs.zilliz.com/docs/bm25-function#via-web-console) and [BYOC](https://docs.zilliz.com/docs/byoc/bm25-function#via-web-console).** In both guides, **Via web console** appears once, between the SDK examples and the paragraph about inserting text.
+
+</details>
+
+<span id="check-your-cloud-changes" class="shared-anchor"></span>
+
+:::note[Preview and submit changes to an existing guide]
+[Preview each guide](../release-status/#preview-your-changes) listed in `publish` on both channels. For a [rule limited to one channel](../../write/reuse-and-config/#customize-content-shared-with-milvus), confirm the other is unchanged.
+
+[Open a PR](../release-status/#open-and-review-a-pull-request) against `master` in zdoc and [verify publication](../release-status/#check-publication-status) after merge. For a change that uses the existing `current` revision, skip promotion. If the rule needs a block only in `next`, [promote the verified revision](../promote-shared-guides/#when-to-promote-a-shared-guide) to release the change.
+:::
 
 ## Add a shared guide
 
-After the Milvus article merges into `v3.0.x`, create a branch inside [zdoc](https://github.com/zilliztech/zdoc) so the bot can commit to it. Choose an unused page ID for the new folder.
+Start with an article on [`v3.0.x` in milvus-docs](https://github.com/milvus-io/milvus-docs/tree/v3.0.x/site/en/userGuide). For a new article, wait for the Milvus PR to merge.
 
-1. Use the [shared guide template](../../write/reuse-and-config/#shared-guide-template) to specify the Milvus file. Under `publish`, add one entry with `manual` and `path` for each target manual.
-2. Add any Cloud overrides alongside `page.yaml`.
-3. Include the [English sidebar entry](../sidebar-navigation/#add-pages-and-groups) in the same PR to `master`. Check which manuals and views should show the page. If you publish to one manual, [check the limits on future promotions](../promote-shared-guides/#when-to-promote-a-shared-guide).
+1. [Create a branch in zdoc](../../get-started/ai-agents/#clone-the-repositories). Choose an unused page ID and create <code>shared-docs/<wbr/>guides/<wbr/>pages/<wbr/>&lt;page-id&gt;/</code>.
+2. Create `page.yaml` from the [shared guide template](../../write/reuse-and-config/#shared-guide-template). Keep `schema_version: 1` and set `source.file` to the path in milvus-docs. Under `publish`, add one entry per target guide (`guides` for SaaS, `guides-byoc` for BYOC). Use a path relative to that guide, without the file extension.
+3. If Cloud needs different content, [configure the transforms](#add-a-new-cloud-customization) and create any files they reference. Then return here for step 4.
+4. <span id="add-shared-guide-sidebar">[Add the English sidebar entry](../sidebar-navigation/#add-pages-and-groups).</span> Check the parent group’s audience and release channel. Submit the guide and sidebar together in a PR to `master`.
 
-:::note[Waiting for an upstream change]
-For urgent changes to existing guides, ask the maintainer about a [temporary snapshot](https://github.com/zilliztech/zdoc/blob/master/runbook/shared-docs-variants.md).
-:::
+<details id="shared-registration">
+<summary>See a registration example for an unchanged article</summary>
 
-## How updates from Milvus reach Zilliz Cloud
+[Drop Collection](https://github.com/zilliztech/zdoc/blob/master/shared-docs/guides/pages/drop-collection/page.yaml) publishes the same article to both SaaS and BYOC. Replace its source and paths with those for your guide.
 
-In `lock.yaml`, compare the Milvus revisions for the current view (`current`) and the preview (`next`).
+```yaml wrap title="page.yaml"
+schema_version: 1
+source:
+  file: site/en/userGuide/collections/drop-collection.md
+publish:
+  - manual: guides
+    path: tutorials/development/collection/drop-collection
+  - manual: guides-byoc
+    path: tutorials/development/collection/drop-collection
+```
 
-Cloud uses revision **A**. What happens when Milvus merges revision **B**?
+The [Development sidebar](https://github.com/zilliztech/zdoc/blob/master/toc/en/guides/development.yaml) uses the same page ID with a shorter label.
+
+```yaml wrap
+- { page: drop-collection, label: Drop }
+```
+
+</details>
+
+**Before merge**, wait for the [lock bot](https://github.com/zilliztech/zdoc/actions/workflows/shared-docs-lock.yml) to add `lock.yaml` to the PR. Check that the selected revision contains any blocks your transforms use. [Preview the page and sidebar](../release-status/#preview-your-changes) in each target guide.
+
+**After merge**, [track page generation and deployment](../release-status/#check-publication-status). Verify that readers can open the published page from the sidebar and by its URL.
+
+<span id="how-updates-from-milvus-reach-zilliz-cloud" class="shared-anchor"></span>
+
+## Track an update from Milvus
+
+<span id="when-does-zdoc-check-for-updates" class="shared-anchor"></span>
+
+[Shared Guides upstream update](https://github.com/zilliztech/zdoc/actions/workflows/shared-guides-update.yml) checks `v3.0.x` **Monday through Friday at 06:37 Beijing time (UTC+8)**. If changes qualify, it opens a batch draft PR in zdoc. The PR updates only `next` in each affected guide’s `lock.yaml`. The workflow doesn’t merge the PR or deploy the site.
+
+### How do I check the batch PR?
+
+1. Open the [batch PR](https://github.com/zilliztech/zdoc/pulls?q=is%3Apr+in%3Atitle+%22Update+the+shared+Guides+batch%22+sort%3Acreated-desc). In **Files changed**, search for your page ID.
+2. Copy the `next` commit ID from the proposed `lock.yaml`. Open the Milvus article at that commit and look for your edit. The batch can include later commits, so its ID may differ from your merge commit.
+3. Check the [batch review requirements](https://github.com/zilliztech/zdoc/blob/master/README.md#scheduled-shared-guides-updates) and confirm the PR has merged into `master`.
+
+### Verify the new revision
+
+Wait for the release owner to deploy a build containing the batch PR to [English UAT](https://docs.cloud-uat3.zilliz.com/docs/home). Check `next` in each affected guide. Verify your edit and any existing Cloud customizations.
+
+The batch PR updated only `next`. **Promotion** makes the verified Milvus revision available in `current` for release.
+
+If you verified both SaaS and BYOC, [check promotion eligibility and promote the revision](../promote-shared-guides/#when-to-promote-a-shared-guide). For a guide in only one manual, ask a maintainer to coordinate the release. After promotion, [verify the release build and public page](../release-status/#check-publication-status).
+
+<details id="how-does-a-new-revision-reach-readers">
+<summary>How do the revisions in lock.yaml change?</summary>
+
+Suppose both channels start at revision **A** and the Milvus fix is in **B**.
 
 <SharedUpdateFlow />
 
-In the update PR, check that the changes apply to Cloud. In the English UAT environment, verify that Cloud additions still appear in the right places and that examples and links work.
+</details>
 
-When the team is ready to release the new Milvus revision, [check whether you can promote this guide](../promote-shared-guides/#when-to-promote-a-shared-guide).
+<details id="what-if-my-change-is-missing">
+<summary>What if my change is missing?</summary>
+
+Check the article at the `current` and `next` commits in your guide’s `lock.yaml` on the [`master` branch of zdoc](https://github.com/zilliztech/zdoc/tree/master/shared-docs/guides/pages).
+
+- **Neither includes the edit.** Check the [scheduled run](https://github.com/zilliztech/zdoc/actions/workflows/shared-guides-update.yml?query=event%3Aschedule) and batch PR. Share the page ID, Milvus PR, and run link with a maintainer if the page is missing.
+- **Only `next` includes it.** Confirm the UAT build and channel. Check whether a [Cloud customization](#edit-an-existing-cloud-customization) replaces the passage.
+- **`current` includes it.** [Check the deployed build](../release-status/#check-publication-status) and [troubleshoot the published page](../troubleshooting/#the-published-page-is-missing-or-incorrect).
+
+For an urgent fix, ask a maintainer about a [temporary snapshot](https://github.com/zilliztech/zdoc/blob/master/runbook/shared-docs-variants.md).
+
+</details>

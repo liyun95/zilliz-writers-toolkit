@@ -1,0 +1,133 @@
+---
+title: Understand Zilliz Cloud documentation
+description: Learn where readers find Zilliz Cloud documentation, how writers maintain it, and how one source file can serve SaaS and BYOC.
+---
+import ClusterImpact from '../../../components/ClusterImpact.astro';
+
+Zilliz Cloud publishes user guides and reference documentation on two sites in three languages. A single guide can reach different readers depending on their language and deployment.
+
+## Where is Zilliz Cloud documentation published?
+
+| Site | Available languages |
+| --- | --- |
+| Global ([docs.zilliz.com](https://docs.zilliz.com/docs/home)) | English and Japanese |
+| China ([docs.zilliz.com.cn](https://docs.zilliz.com.cn/docs/home)) | Simplified Chinese |
+
+The two sites have separate release schedules.
+
+**Japanese**
+
+Japanese guides are automatically translated from English. The [Translation Dispatcher](https://github.com/zilliztech/zdoc/actions/workflows/translation-dispatcher.yml) checks for English updates at 30 minutes past every hour (UTC) and starts translation as needed.
+
+**Simplified Chinese**
+
+For guides translated from English, the [Chinese Guides Translation workflow](https://github.com/zilliztech/zdoc/actions/workflows/translate-zh-guides.yml) checks for changes at 00:00 UTC Monday through Friday. It drafts translations and opens or updates pull requests for [writers to review](../../workflows/chinese-guides/#review-a-translation-pr).
+
+Writers maintain guides specific to the China site directly in Chinese.
+
+## How is the documentation organized?
+
+**User guides** explain concepts and walk readers through tasks. Readers choose a guide based on their deployment.
+
+- With **Zilliz-Managed Cloud (SaaS)**, Zilliz hosts and manages the service.
+- With **Bring Your Own Cloud (BYOC)**, the service runs in the customer’s cloud environment.
+
+**Reference documentation** helps readers look up REST API request fields, SDK method parameters, Zilliz CLI options, and Terraform resource arguments.
+
+## Where does the content come from?
+
+### Guides specific to Zilliz Cloud
+
+Writers maintain each English guide in zdoc, the Zilliz Cloud documentation repository. The [guide’s folder](https://github.com/zilliztech/zdoc/tree/master/cloud-docs/guides/pages) contains the full article in `source.md`.
+
+### Guides shared with Milvus
+
+Zilliz Cloud reuses articles from [milvus-docs](https://github.com/milvus-io/milvus-docs) in two ways.
+
+- **Reuse the entire article.** [Drop Collection](https://docs.zilliz.com/docs/drop-collection) uses the Milvus article without any Cloud-specific edits.
+- **Customize the article.** [BM25 Function](https://docs.zilliz.com/docs/bm25-function#via-web-console) includes a **Via web console** section that appears only in Zilliz Cloud.
+
+Writers define rules called *transforms* in the guide’s `page.yaml` file in zdoc. These rules add, replace, or remove content when Zilliz Cloud builds the page, leaving the Milvus article unchanged.
+
+<details id="bm25-transform">
+<summary>See how Zilliz Cloud adds the Via web console section</summary>
+
+This rule in [page.yaml](https://github.com/zilliztech/zdoc/blob/master/shared-docs/guides/pages/bm25-function/page.yaml#L42-L46) inserts the contents of [cloud-web-console.md](https://github.com/zilliztech/zdoc/blob/master/shared-docs/guides/pages/bm25-function/cloud-web-console.md) immediately after the `bm25-create` block in the Milvus article.
+
+```yaml wrap
+transforms:
+  - operation: add
+    target: {block: bm25-create}
+    position: after
+    content: {file: cloud-web-console.md}
+```
+
+See [Customize content shared with Milvus](../../write/reuse-and-config/#customize-content-shared-with-milvus) for more examples.
+
+</details>
+
+### Reference documentation
+
+Most reference pages are generated from the following sources.
+
+| Reference | Content source |
+| --- | --- |
+| REST API | [OpenAPI specifications](https://github.com/zilliztech/zdoc/tree/master/packages/docs-tooling/src/reference/rest/meta/openapi) in zdoc |
+| Milvus SDKs | Shared Markdown files in [milvus-io/web-content](https://github.com/milvus-io/web-content/tree/master/API_Reference) and Cloud-specific content in [zdoc](https://github.com/zilliztech/zdoc/tree/master/shared-docs) |
+| Zilliz Cloud SDK | [Service and method definitions](https://github.com/zilliztech/zdoc/tree/master/packages/docs-tooling/src/reference/cloud-sdk/meta/services) in zdoc |
+| Zilliz CLI | [Command definitions](https://github.com/zilliztech/zdoc/tree/master/packages/docs-tooling/src/reference/cli/meta/commands) in zdoc |
+| Terraform | [Resource definitions](https://github.com/zilliztech/zdoc/tree/master/packages/docs-tooling/src/reference/terraform/meta/resources) and [data source definitions](https://github.com/zilliztech/zdoc/tree/master/packages/docs-tooling/src/reference/terraform/meta/data-sources) in zdoc |
+
+Writers maintain some overview pages directly. To find the file to edit, see [How reference docs are generated](../../workflows/reference-overview/).
+
+## How can one source file produce two guides?
+
+You can maintain one Markdown file in zdoc and publish it to both the SaaS and BYOC user guides.
+
+For example, these two pages come from the same [Create Cluster source file](https://github.com/zilliztech/zdoc/blob/master/cloud-docs/guides/pages/create-cluster/source.md).
+
+- [Create Cluster for Zilliz-Managed Cloud (SaaS)](https://docs.zilliz.com/docs/create-cluster)
+- [Create Cluster for Bring Your Own Cloud (BYOC)](https://docs.zilliz.com/docs/byoc/create-cluster)
+
+Select a passage to see where it appears.
+
+<ClusterImpact />
+
+<details id="create-cluster-source">
+<summary>View the source for the Create Cluster example</summary>
+
+The `publish` entries in [page.yaml](https://github.com/zilliztech/zdoc/blob/master/cloud-docs/guides/pages/create-cluster/page.yaml#L2-L6) specify which guides include the page. In `source.md`, writers use `<include>` tags to show a passage in only one guide.
+
+This simplified excerpt shows the three passages in the diagram.
+
+```markdown wrap
+# Create Cluster
+
+A Dedicated cluster provides isolated, reserved environments for production workloads that demand consistent and predictable performance.
+
+<include target="paas">
+
+- A BYOC project.
+
+</include>
+
+<include target="saas">
+
+## Create a Dedicated cluster
+
+1. Enter your target project and then click on **Real-Time Serving**.
+
+</include>
+```
+
+- Both guides show the introduction because it sits outside the `<include>` blocks.
+- `target="paas"` shows the project prerequisite only in the BYOC guide.
+- `target="saas"` shows the console step only in the SaaS guide.
+
+See [Show different content in SaaS and BYOC](../../write/reuse-and-config/#show-different-content-in-saas-and-byoc) for more examples.
+
+</details>
+
+When you edit a shared passage, check both guides.
+
+Next, see [From source to publication](../writer-walkthrough/) to follow an edit from the source file to the live site.

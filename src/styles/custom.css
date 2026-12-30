@@ -457,6 +457,33 @@ starlight-toc a[aria-current='true'] {
   max-width: 44rem;
 }
 
+[data-has-hero] .hero .actions {
+  gap: 0.75rem;
+}
+
+@media (max-width: 36rem) {
+  [data-has-hero] .hero {
+    padding-block: 1rem;
+    gap: 1.2rem;
+  }
+  [data-has-hero] .hero .actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    gap: 0.55rem;
+  }
+  [data-has-hero] .hero .actions a {
+    justify-content: center;
+    margin: 0;
+    padding-inline: 0.25rem;
+    font-size: clamp(0.82rem, 3.65vw, 0.94rem);
+    text-align: center;
+  }
+  [data-has-hero] .hero .actions .primary {
+    grid-column: 1 / -1;
+  }
+}
+
 [data-has-hero] .sl-link-button.primary {
   background: var(--sl-color-accent);
   border-color: var(--sl-color-accent);
@@ -629,6 +656,16 @@ starlight-toc a[aria-current='true'] {
   .zwt-title-row h1 {
     min-width: 0;
     flex-basis: 100%;
+    font-size: clamp(1.5rem, 6.9vw, var(--sl-text-h1));
+    text-wrap: pretty;
+  }
+
+  .sl-markdown-content .sl-heading-wrapper {
+    padding-inline-end: 0.8rem;
+    text-wrap: balance;
+  }
+
+  .sl-markdown-content :is(h2, h3) {
     text-wrap: balance;
   }
 }
@@ -644,6 +681,11 @@ starlight-toc a[aria-current='true'] {
     white-space: normal;
     overflow-wrap: anywhere;
   }
+}
+
+/* Keep short filenames intact without forcing long paths off the screen. */
+.sl-markdown-content .guide-files td:first-child code {
+  white-space: nowrap;
 }
 
 /* Reserve space for the site header and mobile table of contents. */
@@ -681,4 +723,48 @@ starlight-toc a[aria-current='true'] {
   .export-only:not([data-pagefind-ignore]) {
     display: block !important;
   }
+}
+
+/* Workspace guide */
+.sl-markdown-content .workspace-check, .workspace-anchor {
+  scroll-margin-top: calc(var(--sl-nav-height) + 4rem);
+}
+.workspace-anchor{display:block;height:0;margin:0!important}
+.sl-markdown-content .workspace-check{
+  margin:1rem 0 1.3rem;padding:.85rem 1.3rem .65rem;
+  border:1px solid var(--sl-color-hairline);border-radius:.55rem;
+  background:var(--zwt-surface-subtle);font-size:.94rem;line-height:1.52;
+}
+.sl-markdown-content .workspace-check p{margin:.24rem 0 .65rem}
+.sl-markdown-content .workspace-check ul{padding:0;margin:0;list-style:none}
+.sl-markdown-content .workspace-check li{margin:0;padding:0;border-top:1px solid var(--sl-color-hairline)}
+.workspace-check label{display:grid;grid-template-columns:1.15rem 1fr;gap:.75rem;padding:.62rem 0;cursor:pointer;align-items:start}
+.sl-markdown-content .workspace-check input{margin:.18rem 0 0;width:1.06rem;height:1.06rem;accent-color:var(--sl-color-text-accent);cursor:pointer}
+.sl-markdown-content .workspace-check label span{margin:0}
+.workspace-check label strong{display:block;font-size:.88rem}
+.workspace-check label:has(input:checked) strong{color:var(--sl-color-text-accent)}
+.setup-table{container-type:inline-size}
+.sl-markdown-content .setup-table table{display:table}
+.setup-table.repositories td:first-child,.setup-table.repositories td:last-child{white-space:nowrap}
+@container(max-width:550px){
+ .sl-markdown-content .setup-table :is(table,tbody){display:block;width:100%}
+ .setup-table thead{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .sl-markdown-content .setup-table tbody tr{display:grid;grid-template-columns:1fr auto;gap:.28rem .45rem;padding:.72rem .42rem;border-top:1px solid var(--sl-color-hairline);margin:0}
+ .sl-markdown-content .setup-table tbody tr td{display:block;border:none;padding:0;margin:0;background:transparent}
+ .setup-table tbody tr:nth-child(even){background:var(--zwt-surface-subtle)}
+ .setup-table tbody tr td:first-child{font-weight:600}
+ .setup-table.repositories tbody td:nth-child(2){grid-column:1/-1;grid-row:2}
+ .setup-table.repositories tbody td:last-child::before{content:'PR to ';font-size:.8rem}
+ .sl-markdown-content .setup-table.methods tbody tr{grid-template-columns:1fr}
+ .sl-markdown-content .workspace-check{padding-inline:.85rem}
+}
+
+.sl-markdown-content .setup-table table{margin:0}
+.setup-table.repositories th:last-child{white-space:nowrap}
+.sl-markdown-content .workspace-check li + li{margin-block-start:0}
+.sl-markdown-content .workspace-check li label{margin:0}
+.sl-markdown-content .workspace-anchor + :is(p,details){margin-top:1rem}
+/* Let the last heading reach the TOC's active area on tall screens. */
+@media screen {
+  main:has(.sl-markdown-content .workspace-check){padding-block-end:max(3vh, calc(100svh - 810px))}
 }

@@ -1,0 +1,65 @@
+<figure class="not-content console-demo" aria-label="Compare the shared instructions with the Cloud guide">
+  <div data-reader-only>
+    <div class="toolbar">
+      <strong>Submit a task</strong>
+      <div class="selector" role="radiogroup" aria-label="Guide to preview">
+        <label><input type="radio" name="console-example" value="original" />Milvus</label>
+        <label><input type="radio" name="console-example" value="cloud" checked />Zilliz Cloud</label>
+      </div>
+    </div>
+    <div class="reading" aria-live="polite">
+      <div class="part">
+        <div class="heading"><strong>Using an SDK</strong><span>Shared</span></div>
+        <p>Submit the task and save the task ID returned by the SDK.</p>
+      </div>
+      <div class="part added">
+        <div class="heading"><strong>Using the web console</strong><span>Cloud only</span></div>
+        <p>Submit the task in the console and copy the task ID.</p>
+      </div>
+      <div class="part">
+        <div class="heading"><strong>Next steps</strong><span>Shared</span></div>
+        <p>Use the task ID to check progress.</p>
+      </div>
+    </div>
+    <figcaption><span class="cloud-caption">The transform inserts <code>web-console.md</code> after the <code>sdk-instructions</code> block.</span><span class="original-caption">In the Milvus article, <b>Next steps</b> follows the SDK instructions directly.</span></figcaption>
+  </div>
+  <div class="export-only"><p><strong>Milvus</strong> shows <strong>Using an SDK</strong> followed by <strong>Next steps</strong>.</p><p><strong>Zilliz Cloud</strong> adds <strong>Using the web console</strong> between those two sections. Both versions end with the same instruction to use the task ID to check progress.</p></div>
+</figure>
+<style>
+.console-demo{container-type:inline-size;margin:1rem 0 1.2rem;border:1px solid var(--sl-color-hairline);border-radius:10px;overflow:hidden;color:var(--sl-color-gray-2);font:400 .9rem/1.55 var(--sl-font);overflow-wrap:anywhere}
+.toolbar,.selector,.heading{display:flex;align-items:center;flex-wrap:wrap;gap:.45rem}
+.toolbar{justify-content:space-between;padding:.7rem 1rem;background:var(--zwt-surface-subtle);border-bottom:1px solid var(--sl-color-hairline)}
+.selector{border:1px solid var(--sl-color-hairline);border-radius:.48rem;padding:3px;gap:3px;background:var(--sl-color-bg)}
+label{position:relative;display:block;padding:.36rem .86rem;border-radius:.32rem;cursor:pointer;font:600 .84rem/1.5 var(--sl-font)}
+input{position:absolute;inset:0;margin:0;width:100%;height:100%;opacity:0;cursor:pointer}
+label:hover{color:var(--sl-color-text-accent)}
+label:has(:checked){background:var(--sl-color-text-accent);color:var(--sl-color-bg)}
+label:has(:focus-visible){outline:2px solid var(--sl-color-white);outline-offset:1px}
+strong,b{color:var(--sl-color-white)}
+strong{font:600 1.02rem/1.4 var(--zwt-font-heading)}
+.reading{padding:.5rem .85rem}
+.part{padding:.75rem .9rem;border-left:3px solid transparent}
+.heading{justify-content:space-between}
+.heading span{font-size:.78rem;line-height:1.3;font-weight:500;color:var(--sl-color-gray-3)}
+.added{background:var(--zwt-accent-tint);border-color:var(--sl-color-text-accent);border-radius:0 .45rem .45rem 0;margin:.25rem 0}
+.added .heading span{color:var(--sl-color-text-accent);font-weight:600}
+code{font:400 .81rem/1.62 var(--sl-font-mono);overflow-wrap:anywhere;white-space:normal}
+.original-caption,.console-demo:has(input[value=original]:checked) :is(.added,.cloud-caption){display:none}
+.console-demo:has(input[value=original]:checked) .original-caption{display:inline}
+p{margin:.24rem 0 0}
+figcaption{padding:.7rem 1.25rem;text-align:left;border-top:1px solid var(--sl-color-hairline);font-size:.81rem;line-height:1.5;margin:0}
+.export-only{padding:1rem}
+@container(max-width:490px){.toolbar,figcaption{padding:.78rem .86rem}.reading{padding:.38rem}.toolbar{flex-direction:column;align-items:stretch}.selector{flex-wrap:nowrap}label{flex:1;text-align:center;padding:.4rem .2rem}.part{padding:.68rem}.heading{gap:.24rem}.heading strong{font-size:.95rem}.heading span{font-size:.74rem}}
+</style>
+<style is:global>
+.sl-markdown-content:has(.console-demo) :is(details[id],.shared-anchor,#python-search-parameter){scroll-margin-top:0}
+.sl-markdown-content:has(.console-demo) .shared-anchor{display:block;height:1px;margin:0}
+.sl-markdown-content:has(.console-demo) :is(p,li,td,summary) code{overflow-wrap:anywhere}
+.sl-markdown-content:has(.console-demo) table:not(.export-only){display:table;width:100%}
+.sl-markdown-content:has(.console-demo) > table:first-of-type :is(td,th):first-child{white-space:nowrap}
+@media(max-width:600px) {
+  .sl-markdown-content:has(.console-demo) > table :is(th,td){font-size:.83rem;padding:.5rem .32rem}
+  .sl-markdown-content:has(.console-demo) > table :is(td,th):first-child{white-space:normal}
+  .sl-markdown-content:has(.console-demo) > table:first-of-type td:first-child code{white-space:nowrap}
+}
+</style>

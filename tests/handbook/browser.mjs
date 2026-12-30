@@ -66,6 +66,12 @@ async function checkReader(page) {
   await input.press('Enter');
   assert.match(await page.locator('.ts-match').innerText(), /TOC_TARGET_EXCEEDS_PAGE/);
 
+  await page.goto(base + '#work-with-your-ai-agent');
+  await page.waitForURL('**/get-started/ai-agents/#work-with-an-ai-agent-optional');
+  await page.goto(base + 'get-started/ai-agents/#work-across-repositories');
+  await page.locator('#cross-repository-skill[open]').waitFor();
+  await page.goto(base + 'get-started/writer-walkthrough/#where-does-the-content-come-from');
+  await page.waitForURL('**/get-started/documentation-overview/#where-does-the-content-come-from');
   await page.goto(base + 'get-started/branches-and-prs/#image-offload-bot');
   await page.waitForURL('**/write/images-and-screenshots/#review-the-image-bots-changes');
   await page.goto(base + 'write/reuse-and-config/#block-level-channel-gating-nextchannel');
@@ -152,6 +158,12 @@ async function checkWithoutScripts(browser, origin) {
   });
   try {
     await page.route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+    await page.goto(base + 'get-started/writer-walkthrough/#global-and-china-sites');
+    await page.locator('#global-and-china-sites a').click();
+    await page.waitForURL('**/get-started/documentation-overview/#where-is-zilliz-cloud-documentation-published');
+    await page.goto(base + 'workflows/cloud-only-guides/');
+    await page.locator('.manual-example input[value="paas"]').check();
+    assert.equal(await page.locator('.manual-example li:visible').count(), 2);
     const templates = base + 'write/reuse-and-config/';
     await page.goto(templates + '#cloud-only-english-guide');
     await page.locator('#cloud-only-english-guide a').click();

@@ -32,6 +32,15 @@ const botReviews = [
 const moves = {
   'get-started/writer-walkthrough': [
     move(
+      'get-started/documentation-overview/#where-is-zilliz-cloud-documentation-published',
+      'Sites and languages',
+      'which-site-and-manual-are-you-updating',
+      'global-and-china-sites',
+    ),
+    move('get-started/documentation-overview/#how-is-the-documentation-organized', 'SaaS and BYOC', 'saas-and-byoc-manuals'),
+    move('get-started/documentation-overview/#where-does-the-content-come-from', 'Content sources', 'where-does-the-content-come-from'),
+    move('#when-is-an-update-complete', 'Check the outcome and next steps', 'what-should-you-do-next'),
+    move(
       'get-started/routing-map/#find-the-editable-source',
       'Find the editable source',
       'choose-the-source',
@@ -44,6 +53,8 @@ const moves = {
     move('workflows/release-status/#share-a-status-update', 'Share a status update', 'close-the-loop'),
   ],
   'get-started/ai-agents': [
+    move('#work-with-an-ai-agent-optional', 'Work with an AI agent (optional)', 'work-in-zdoc'),
+    move('#cross-repository-skill', 'Use the skill across repositories', 'work-across-repositories'),
     move('#set-up-the-guides-skill', 'Set up the Guides skill', 'set-up-the-zdoc-guides-writer-skill'),
     move('#start-your-first-update', 'Start your first update', 'what-to-delegate-vs-what-you-own'),
     move(
@@ -346,7 +357,12 @@ const moves = {
     ...botReviews,
   ],
   '': [
-    move('#work-with-your-ai-agent', 'Work with your AI agent', 'use-with-your-ai-agent'),
+    move(
+      'get-started/ai-agents/#work-with-an-ai-agent-optional',
+      'Work with an AI agent (optional)',
+      'use-with-your-ai-agent',
+      'work-with-your-ai-agent',
+    ),
   ],
 };
 
